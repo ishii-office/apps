@@ -18,7 +18,7 @@
 <meta name="apple-mobile-web-app-title" content="資料回収 事務所">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#0F6E5C">
-<script>window.__PAGE_VER=1795954637;</script>
+<script>window.__PAGE_VER=1795956758;</script>
 <!-- ==================================================================
      事務所の画面（パソコン・スマホ）。1枚で2つの開き方をする：
        アプリ … https://ishii-office.github.io/apps/collect/office.html
@@ -2457,13 +2457,15 @@
   <details open class="rbox" id="rtBox"><summary>🏦 ③ FASコンサルティング（格付け・資金調達力）</summary>
     <p class="note">金融機関から どう 見られているか（FAS格付・債務者区分）を 決算の 数字から 出し、どう 直せば 上がるかを 予算・月次・5ヶ年に つなげます。格付は 簿価ではなく 実態で 見ます。くわしくは 右上の［📖 操作ガイド］。</p>
     <div id="rtCalc"></div>
-    <fieldset class="kyf"><legend>顧問先に 出す 格付け（手で 直す とき）</legend>
+    <details class="kyfd"><summary>✎ 手で 直して 出す とき（ふつうは 使わない。上の［🏦 顧問先の 画面に 出す］で 実態・簿価・推移まで ぜんぶ 出ます）</summary>
+    <fieldset class="kyf"><legend>顧問先に 出す 格付けを 手で 直す</legend>
       <div class="bar"><input id="kgFormal" placeholder="形式的な格付け（試算表から・中だけ）" style="width:14em"><input id="kgLow" placeholder="上げられる幅 低" style="width:7em"><input id="kgHigh" placeholder="高" style="width:7em"><input id="kgShow" placeholder="顧問先に見せる（例：およそ 5〜6）" style="width:16em"></div>
       <input id="kgReason" placeholder="理由（1〜2文。顧問先に出す）" style="width:100%">
       <textarea id="kgPoints" rows="4" aria-label="上げるための点" placeholder="格付けを上げるための点（1行に1つ：指標,いま,目安,どうすれば）&#10;自己資本比率,8%,20%以上,利益を残す"></textarea>
       <textarea id="kgSteps" rows="3" aria-label="判断の過程" placeholder="判断の過程（事務所の中だけ）"></textarea>
       <div class="bar"><label class="note"><input type="checkbox" id="kgPub" checked> 顧問先に出す</label><button type="button" class="btn sm" id="kySaveG">格付けを入れる</button></div>
     </fieldset>
+    </details>
   </details>
   <details open class="rbox" id="kyBox"><summary>💬 ④ 顧問先ごとの 助言（これから 出す 助言）</summary>
     <p class="note">算定は 事務所の仕事です。［🤖 エージェントに渡す（zip）］の［🛡 標準保障額］［🏦 格付け］で 下書きを作ってもらい、［📥 結果と学び］の［経営助言に入れる］で ここに 写して 直してから 入れます。<b>顧問先には「出す」に ✓ したものだけ</b>（算定式・過程・形式的な格付けは 出ません）。<b>保険の提案は 顧問先が［石井事務所に相談する］を 押してから</b>でないと 出せません。</p>
@@ -17253,7 +17255,7 @@
     const nt = el('textarea'); nt.id = 'bgNote'; nt.rows = 2; nt.style.width = '100%'; nt.placeholder = 'どう 決めたか（例：決算の 報告で 社長と 話した。値上げ 5%・人を 1人 増やす。議事録 2026/◯/◯）'; nt.value = BG.note || ''; nt.addEventListener('input', function () { BG.note = nt.value; bgDraftPut(); }); box.appendChild(nt); box.appendChild(el('div', 'note', BG.isDraft ? '✎ 入れた ところは ひとりでに 残しています（まだ 顧問先には 出ていません）' : '')).id = 'bgDraftNote';
     const b2 = el('div', 'hobar'), sv = el('button', 'btn', '📣 顧問先に 表示する'); sv.type = 'button'; sv.id = 'bgSave'; sv.title = 'この 予算を 顧問先の 画面と 試算表の［予実対比］に 出す';
     sv.addEventListener('click', function () { if (BG.busy) return; BG.busy = true; sv.disabled = true; bgSay('保存しています…'); const code0 = S.code, fy0 = BG.fy;
-      gs('budgetSet', code0, fy0, BG.m, BG.note || '').then(function (r2) { BG.busy = false; if (code0 !== S.code || fy0 !== BG.fy) return; BG.r = r2; BG.m = JSON.parse(JSON.stringify(r2.cur.m)); bgDraftDrop(code0, fy0); bgDraw(); bgSay('✓ 顧問先の 画面に 出しました。試算表の［予実対比］（事務所・顧問先）にも 出ます。'); try { TB.d = null; } catch (e) {} }, function (e) { BG.busy = false; sv.disabled = false; bgSay('保存できませんでした。' + e.message, true); }); });
+      gs('budgetSet', code0, fy0, BG.m, BG.note || '').then(function (r2) { BG.busy = false; if (code0 !== S.code || fy0 !== BG.fy) return; BG.r = r2; BG.m = JSON.parse(JSON.stringify(r2.cur.m)); bgDraftDrop(code0, fy0); bgDraw(); bgSay('✓ 顧問先の 画面の［📈 経営助言］に 出しました。試算表の［予実対比］（事務所・顧問先）にも 出ます。'); try { TB.d = null; } catch (e) {} }, function (e) { BG.busy = false; sv.disabled = false; bgSay('保存できませんでした。' + e.message, true); }); });
     const say = el('span', 'note'); say.id = 'bgSay'; b2.appendChild(sv); b2.appendChild(say); box.appendChild(b2);
     pv.addEventListener('click', function () {
       pv.disabled = true; bgSay('前年の 実績を 読んでいます…'); const code0 = S.code, fy0 = BG.fy, nowYm = new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 7), want = TBR.pm(fy0, -1) > nowYm ? nowYm : TBR.pm(fy0, -1);
@@ -17836,7 +17838,7 @@
       body.pub = { show: '実態 ' + m.grade + '（' + rk.n + '）・簿価 ' + A.book.grade, formal: m.grade, reason: A.sum.now, steps: '試算表 ' + A.ym + '・自己資本比率 ' + fasPct(m.eqR) + '・債務償還年数 ' + fasYrs(m) + '・簡易CF ' + fasK(m.cf) + '千円・所要運転資金 ' + fasK(m.wc) + '千円・簿価 ' + A.book.grade,
         points: A.judges.filter(function (j) { return j.c === 'ng' || j.c === 'mid'; }).slice(0, 8).map(function (j) { return { name: j.name.replace(/^FOCUS\d /, ''), now: j.v, good: j.ideal ? j.ideal.lab : '', how: j.t }; }),
         fas: { g: m.grade, n: rk.n, k: rk.k, f: rk.f, b: A.book.grade, bn: (FAS_RANK[A.book.grade] || {}).n || '', prev: A.mp ? A.mp.grade : '', plan: A.mPlan.grade, planN: FAS_RANK[A.mPlan.grade].n, eqR: Math.round(m.eqR * 10) / 10, years: m.years == null ? null : Math.round(m.years * 10) / 10, ym: A.ym, todo: A.sum.todo } }; }
-    gs('fasSave', code, body.inp, body.pub || null).then(function (r) { if (code !== S.code) return; FAS.at = (r && r.at) || ''; fasMsg(pub ? '🏦 顧問先の 画面の 経営助言に 出しました（「更新されました」と 出ます）。' : '💾 保存しました。'); if (pub) kyLoad(); }, function (e) { fasMsg(e.message, true); });
+    gs('fasSave', code, body.inp, body.pub || null).then(function (r) { if (code !== S.code) return; FAS.at = (r && r.at) || ''; fasMsg(pub ? '🏦 顧問先の 画面の［📈 経営助言］に 出しました（実態・簿価・推移。「更新されました」と 出ます）。' : '💾 保存しました。'); if (pub) kyLoad(); }, function (e) { fasMsg(e.message, true); });
   }
   function fasCopy() {
     const A = fasAll(); if (!A) return; const m = A.m;
