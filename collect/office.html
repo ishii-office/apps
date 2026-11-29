@@ -18,7 +18,7 @@
 <meta name="apple-mobile-web-app-title" content="資料回収 事務所">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#0F6E5C">
-<script>window.__PAGE_VER=1795934587;</script>
+<script>window.__PAGE_VER=1795936024;</script>
 <!-- ==================================================================
      事務所の画面（パソコン・スマホ）。1枚で2つの開き方をする：
        アプリ … https://ishii-office.github.io/apps/collect/office.html
@@ -1355,6 +1355,9 @@
   .fdnode .tw { width: 22px; height: 26px; flex: none; border: 0; background: none; padding: 0; color: var(--sub); font-size: 11px; }
   .fdnode .nm { flex: 1; min-width: 0; text-align: left; border: 0; background: none; padding: 5px 4px; font-size: 14px; overflow: hidden; text-overflow: ellipsis; }
   .fdnode.on { background: var(--a-tint); } .fdnode.on .nm { font-weight: 700; color: var(--accent); }
+  .grstock { margin: 6px 0 8px; } .grstock .grcat { margin: 6px 0 2px; font-weight: 700; color: var(--accent); } .grstock .grit { display: flex; gap: 8px; align-items: flex-start; padding: 3px 0; border-bottom: 1px dashed var(--line); } .grstock .grit .tx { flex: 1; white-space: pre-wrap; } .grstock .grit .src { color: var(--sub); font-size: 12px; white-space: nowrap; }
+  .grjudge { display: inline-flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-left: 8px; }
+  .grdocv { white-space: pre-wrap; line-height: 1.7; font-size: 14px; max-height: 70vh; overflow: auto; }
   .fdnode[draggable="true"] .nm { cursor: grab; } .fdnode.dragging { opacity: .45; }
   .fdnode.drop, .fdit.drop { outline: 2px dashed var(--accent); outline-offset: -2px; background: var(--a-tint); }
   .fdkids { margin-left: 14px; }
@@ -2535,10 +2538,11 @@
     <div id="grRepList"></div>
   </details>
   <details open class="rbox" id="grShBox"><summary>📝 書面添付（税理士法33条の2）</summary>
-    <p class="note">毎月の 巡回監査報告書・議事録・仕訳の チェックの 積み重ねから、決算期ごとに 作ります。［🤖 下書きの zip を作る］→ 自分の Claude Code に 渡す → できた zip を 仕訳化タブで 戻すと ここに 下書きが 入ります。</p>
-    <div class="bar"><label class="note">決算期（期末の月）<input type="month" id="grShYm" aria-label="決算期"></label><button type="button" class="btn ghost sm" id="grShZip">🤖 下書きの zip を作る（1年分）</button><span class="note" id="grShInfo"></span></div>
+    <p class="note">議事録が 入るたびに エージェントが 案を 貯めます（下の［🗂 貯めた案］）。決算時に［📝 貯めた案を 書面添付の形に まとめる］→ 直して 保存 → 担当者・所長が 判定。くわしくは 右上の［📖 操作ガイド］。</p>
+    <div class="bar"><label class="note">決算期（期末の月）<input type="month" id="grShYm" aria-label="決算期"></label><button type="button" class="btn ghost sm" id="grShZip">🤖 下書きの zip を作る（1年分）</button><button type="button" class="btn ghost sm" id="grShDoc">📚 書面添付の基礎知識</button><span class="note" id="grShInfo"></span></div>
+    <div id="grStock" class="grstock"></div>
     <textarea id="grShText" rows="12" maxlength="40000" aria-label="書面添付" placeholder="1. 自ら作成・相談を受けた 帳簿書類　2. 計算し整理した 主な事項　3. 相談に応じた事項　4. その他（巡回監査で 確かめたこと）"></textarea>
-    <div class="bar"><button type="button" class="btn sm" id="grShSave">保存（新しい版）</button></div>
+    <div class="bar"><button type="button" class="btn sm" id="grShSave">保存（新しい版）</button><span id="grJudge" class="grjudge"></span></div>
     <span class="pagemsg" id="grShMsg" role="status"></span>
     <div id="grShList"></div>
   </details>
@@ -8724,10 +8728,10 @@
       steps: ['🧭 顧問先からの 助言要望（④ の 下）：顧問先が 書いた（話した）「どんな 助言が ほしいか」＝ 顧問先の 需要。🔔 にも 届く。［✓ 受けた（返事は あとで）］か、返事を 書いて［✎ 返事を 送る］（顧問先の 画面に 出る）。エージェントの zip にも 入る', '🙋 社長に 聞くこと（④ の いちばん上）：エージェントが 出した 問い（数字に 出ない 事情・本当の 目的）。会ったときに 聞いて 答えを 入れ［✓ 答えを 議事録に 入れる］。議事録（社長面談）に 入り、次の 助言に 生きる。聞かない 問いは［聞かない］', '① 予算：期を 選び、［📥 前年の 実績から 入れる］（伸び率も）か 年計を 入れて 月に 割り、直して［✓ この 予算に する］。エージェントの 予算案が あれば［案を 表に 入れる］。決めた 予算は 試算表の［予実対比］に 出る', '② 企業防衛：まず 大前提（事業承継か 清算・廃業か・2番手が いるか）を 選ぶ。［📥 試算表（過去の仕訳）から 入れる］で 負債・運転資金・固定費（販管費＋支払利息）・現預金が 入る', '企業防衛の 中：① 負債は 借入金・社債。リース債務は 原則 入れない（全額 払う ときだけ ✓）。② 必要運転資金は 過去 1年で いちばん 大きい 月で 見る。③ 納税資金（実効税率・繰越欠損金）④ 役員退職金・弔慰金（役員ごと）', '大同生命と 同じ 2列（死亡のとき／就業不能のとき）の 算定書が 出る。［🖨 算定書を 印刷・PDF］・［💾 入力を 保存］・［🛡 顧問先の 画面に 出す（保存して リスクに 入れる）］', '③ FASコンサルティング：決算の 月を 選んで［🏦 試算表から FAS格付を 出す］→ FAS格付（自己資本比率 × 債務償還年数の 表で S〜G）・債務者区分・資金調達の 方向性・5FOCUS と 重要指標（判定・理想金額・あといくら）。簿価・前期・計画到達も 並ぶ', 'FAS の 中：⚙ 設定（業種・役員報酬 600万円 基準・役員借入金）→ ✏ 実態補正（回収できない 売掛金・不良在庫・含み損を 千円で 減らし、根拠を 書く）→ 🏦 借入金一覧（［試算表の 借入金を 並べる］・資金繰り改善シミュレーション）', 'FAS の 計画：🎯 計画到達（方式A 粗利率／方式B 原価 項目別。賃上げは 金額で）→ 📅 月次の 着地見込（今期の 月を 選んで［📅 この 月までの 実績で 着地を 出す］）→ 📈 5ヶ年（成長率・賃上げ率・年間返済）', 'FAS の 仕上げ：［💾 入力を 保存］・［🏦 顧問先の 画面に 出す］（いまの 格付・前期・計画どおりなら・取り組むこと）・［🖨 企業財務診断報告書］・［🖨 決算報告書 兼 経営計画書］・［🖨 面談メモ（職員用）］（顧問先には 出さない）・［↓ 下の 格付けの マスへ 写す］で 手で 直して［格付けを入れる］', '④ 顧問先ごとの 助言：項目ごとに 書いて［助言を出す］（税務判断を 含むものは「担当 石井」と 出る）。下に これから 出す 助言の 一覧', '「💬 顧問先が AI に聞いたこと」… ［✓ この答えで よい］か、直して［✎ 直して 送る］。税額が 大きく 変わりそうな 質問は 先に 確かめる。今月の 費用と 上限（月1万円）も ここ', '同じ ところで 顧問先ごとの 設定：「広げて 答える」に ✓（まず 1〜2社で 試す。担当者に 回すのは 税額・申告の 中身を 決める 判断だけ）と、よく使う 質問（1行に 1つ）を 入れて［💾 この 顧問先の 設定を 保存］', '［📊 全部の 顧問先の やりとり・使われ方・AI の 精度（月ごと）］… 月ごとの 質問の 数・使った 顧問先・担当者が 確かめて そのまま よかった 割合（精度）。はじめの 1か月は ここで 使われているかを 見る'],
       tips: ['計算式と 考え方は エージェントの zip にも 入る（企業防衛_標準保障額の考え方.md・FAS格付の 出し方）。エージェントの 格付け.json の 実態補正・借入金は［経営助言に入れる］で ③ の 入力に 入る', 'FAS格付は F+prus（5FOCUS）と 同じ 式。格付は 3つ（直近決算／計画到達／月次の 着地見込）。「画面に よって 格付が ちがう」と 言われたら まず どの 格付か、次に 実態補正の 有無', '金融機関の 点数式（12指標・1〜10）は ③ の 下の「金融機関の 点数式」に 残っている（金融機関で 配点が ちがう 目安）。業界中央値は いまは「その他の製造業」だけ'] },
     Grt: { t: '保証', lead: '巡回監査報告書・書面添付（税理士法33条の2）・決算書類の 確認を まとめる タブです（TKC の 4大業務の 保証）。議事録は［議事録］タブへ 移りました。',
-      steps: ['「確定申告の 書類集め」… 締切を 入れて［顧問先に 聞きはじめる］。顧問先の 画面に「確定申告の 書類」が 出て、質問に「はい・いいえ・わからない」で 答え、「はい」の 書類だけ 出す（手元に 無ければ「あとで 出す」）。ここには「あと ◯ 件」と 要フォロー（未提出／あとで 提出／答えの 確認が 要る＝わからない）が 出る。次の 年は 去年の 答えを 引き継ぐ。止めるときは［止める］（答えは 残る）', '「巡回監査報告書」… 巡回の月を 選び、書いて［保存（新しい版）］か［保存して 顧問先に 出す］（エージェントの 下書きが あれば 入っている）。議事録の 中身は［議事録］タブの［📎 巡回監査報告書へ 引く］で 足せる', '「書面添付」… 決算期を 選んで［🤖 下書きの zip を作る（1年分）］→ Claude Code に 渡し、できた zip を 仕訳化タブで 戻す → 直して［保存（新しい版）］', '「決算書類の 確認」… 決算期と 書類の名前を 入れて［PDF を 選んで 出す］→ 顧問先が［内容を確認しました］を 押すと ✅ が 付く。［出すのを やめる］で 引っ込める'],
-      tips: ['雛形・書き方（巡回監査報告書・書面添付）は［📚 雛形・書き方を 入れる］から 事務所共通の資料へ。どの顧問先の zip にも 入る'] },
+      steps: ['「確定申告の 書類集め」… 締切を 入れて［顧問先に 聞きはじめる］。顧問先の 画面に「確定申告の 書類」が 出て、質問に「はい・いいえ・わからない」で 答え、「はい」の 書類だけ 出す（手元に 無ければ「あとで 出す」）。ここには「あと ◯ 件」と 要フォロー（未提出／あとで 提出／答えの 確認が 要る＝わからない）が 出る。次の 年は 去年の 答えを 引き継ぐ。止めるときは［止める］（答えは 残る）', '「巡回監査報告書」… 巡回の月を 選び、書いて［保存（新しい版）］か［保存して 顧問先に 出す］（エージェントの 下書きが あれば 入っている）。議事録の 中身は［議事録］タブの［📎 巡回監査報告書へ 引く］で 足せる', '「書面添付」… 議事録（巡回監査・社長面談 など）が 入るたびに エージェントが 案を 3つ（確認整理した事項＝どこを 確認したか／顕著な増減事項＝その うち 増減の 理由／相談に応じた事項）に 分けて「🗂 貯めた案」に 貯める。担当者も その都度［＋ 案を 足す］・要らない 案は［外す］。決算時に 決算期を 選んで［📝 貯めた案を 書面添付の形に まとめる］→ 直して［保存（新しい版）］→［✔ 担当者が 判定した］→ 所長（マスター）が［✔ 所長が 確かめた］→ 書面添付を 付ける（新しい 版に すると 判定は やり直し）。Claude Code で 下書きする ときは［🤖 下書きの zip を作る（1年分）］（基礎知識と 貯めた案も 入る）', '「決算書類の 確認」… 決算期と 書類の名前を 入れて［PDF を 選んで 出す］→ 顧問先が［内容を確認しました］を 押すと ✅ が 付く。［出すのを やめる］で 引っ込める'],
+      tips: ['書き方の 決まりは［📚 書面添付の基礎知識］（エージェントと 職員の 基礎資料。全員 これで 学ぶ）', '雛形・書き方（巡回監査報告書・書面添付）は［📚 雛形・書き方を 入れる］から 事務所共通の資料へ。どの顧問先の zip にも 入る'] },
     Min: { t: '議事録', lead: '顧問先で 話したこと・見てきたことを ぜんぶ 残す タブです。あとから 直せない 記録に 残り、エージェントの zip にも 入って 次の 経営助言・企業防衛の 前提・カルテの もとに なります。',
-      steps: ['「🗓 議事録を 日時順に 見る」に 巡回・公式LINE・メール・電話・写真が LINE の トークの ように 日時順で 1本に 並ぶ（閉じていても 中身の 頭と 写真が 見える。押すと 全文）', 'Notta などで できた 文字起こしは「📥 議事録の 受け口」の［📁 受け口の フォルダを 開く］の フォルダに 置くだけ（録り始めに「606巡回」と 顧問先コードを 言うか、ファイル名の 頭に 付ける。Notta は 保存先を この フォルダ・形式を Google ドキュメントに。10分おきに 拾って まとめる。急ぐときは［いま 取り込む］）', '録音は 右上の［🎙 ハヤト］（巡回・決算検討会・決算報告会・社長面談）。会社の スマホで 行く ときも ハヤトを 起動して 置いておき、帰りに［⏹ 終わる］。日付と 種類は 終わる ときに 直せる（あとで 入れる ときは 会った 日に）', '公式LINE・メール・所内の チャット（職員と 所長の やりとり）も 種類を 選んで 貼るだけで よい（種類「チャット（所内）」は 所内の 議事録で）。たまったら［🤖 議事録を エージェントに 渡す（zip）］→ 自分の Claude Code で 整えて［📥 できあがりを 戻す］。議事録の まとめ・カルテの 案・社長に 聞くこと・助言の 下書き・事務所の 標準の 候補に 振り分けられる', '種類（巡回監査・社長面談・訪問（現物確認）など）・日・題を 選び、OMS などの 議事録を［文字で入れる］か［ファイル・写真で入れる（txt・PDF・Word・音声・写真）］。写真は 何枚でも（車・設備・パソコンや モニターの 様子 など）', '公式LINE・メール・電話の やりとりも 議事録：種類を 選び、やりとりの 日に 合わせて 文を 貼るか スクショを 入れる（公式LINE・メールの スクショは 字を ひとりでに 読んで 本文に する。12けたの 数字が 写っていたら 字は 入れない）。スクショ・ファイルは 枠に ドラッグ＆ドロップで 何枚でも（コピーした 画像は Ctrl+V）。録音は 右上の［🎙 ハヤト］で（「👤 この 顧問先の 議事録」を 選ぶ。止めて［✓ はい（議事録に 入れて まとめる）］で この タブに 入り、すぐ まとまる。集音器などで 録った 音声ファイルは［ファイル・写真で入れる（txt・PDF・Word・音声・写真）］で）。文字起こしの ある 議事録は エージェントの zip に「まとめ まだ」と 入り、エージェントの 議事録まとめ.json（要点・決定事項・やること）が 戻すと「決定事項」に 足される。下の 並べ方を「古い日から（時系列）」に すると、会った 日の 会話と 1本に 並ぶ。「本文も 並べて 読む」で 続けて 読める', '［🔒 本物か確かめる］で いじっていないことを 示せる。決定事項は［＋ 決定事項・やること］で 足す（顧問料の 合意 など 言った 言わないの 証拠にも なる）', '「🔎 議事録を 探す」… ことば・種類で しぼる →［📎 巡回監査報告書へ 引く］［📎 書面添付へ 引く］で 保証タブの 下書きに 引用を 足す', 'エージェントに 渡すと 議事録（写真も）を 読んで、助言の 下書き（経営助言タブの「これから 出す 助言」）・企業防衛の 前提・カルテ案を 直して くる。［✓ 顧問先に 出す］まで 顧問先には 出ない'],
+      steps: ['巡回監査の 議事録は［📋 この回の 巡回監査報告書を 開く］で 保証タブの その月の 巡回監査報告書へ、［📝 書面添付の 案を 見る］で その 決算期の 書面添付（貯めた案）へ', '「🗓 議事録を 日時順に 見る」に 巡回・公式LINE・メール・電話・写真が LINE の トークの ように 日時順で 1本に 並ぶ（閉じていても 中身の 頭と 写真が 見える。押すと 全文）', 'Notta などで できた 文字起こしは「📥 議事録の 受け口」の［📁 受け口の フォルダを 開く］の フォルダに 置くだけ（録り始めに「606巡回」と 顧問先コードを 言うか、ファイル名の 頭に 付ける。Notta は 保存先を この フォルダ・形式を Google ドキュメントに。10分おきに 拾って まとめる。急ぐときは［いま 取り込む］）', '録音は 右上の［🎙 ハヤト］（巡回・決算検討会・決算報告会・社長面談）。会社の スマホで 行く ときも ハヤトを 起動して 置いておき、帰りに［⏹ 終わる］。日付と 種類は 終わる ときに 直せる（あとで 入れる ときは 会った 日に）', '公式LINE・メール・所内の チャット（職員と 所長の やりとり）も 種類を 選んで 貼るだけで よい（種類「チャット（所内）」は 所内の 議事録で）。たまったら［🤖 議事録を エージェントに 渡す（zip）］→ 自分の Claude Code で 整えて［📥 できあがりを 戻す］。議事録の まとめ・カルテの 案・社長に 聞くこと・助言の 下書き・事務所の 標準の 候補に 振り分けられる', '種類（巡回監査・社長面談・訪問（現物確認）など）・日・題を 選び、OMS などの 議事録を［文字で入れる］か［ファイル・写真で入れる（txt・PDF・Word・音声・写真）］。写真は 何枚でも（車・設備・パソコンや モニターの 様子 など）', '公式LINE・メール・電話の やりとりも 議事録：種類を 選び、やりとりの 日に 合わせて 文を 貼るか スクショを 入れる（公式LINE・メールの スクショは 字を ひとりでに 読んで 本文に する。12けたの 数字が 写っていたら 字は 入れない）。スクショ・ファイルは 枠に ドラッグ＆ドロップで 何枚でも（コピーした 画像は Ctrl+V）。録音は 右上の［🎙 ハヤト］で（「👤 この 顧問先の 議事録」を 選ぶ。止めて［✓ はい（議事録に 入れて まとめる）］で この タブに 入り、すぐ まとまる。集音器などで 録った 音声ファイルは［ファイル・写真で入れる（txt・PDF・Word・音声・写真）］で）。文字起こしの ある 議事録は エージェントの zip に「まとめ まだ」と 入り、エージェントの 議事録まとめ.json（要点・決定事項・やること）が 戻すと「決定事項」に 足される。下の 並べ方を「古い日から（時系列）」に すると、会った 日の 会話と 1本に 並ぶ。「本文も 並べて 読む」で 続けて 読める', '［🔒 本物か確かめる］で いじっていないことを 示せる。決定事項は［＋ 決定事項・やること］で 足す（顧問料の 合意 など 言った 言わないの 証拠にも なる）', '「🔎 議事録を 探す」… ことば・種類で しぼる →［📎 巡回監査報告書へ 引く］［📎 書面添付へ 引く］で 保証タブの 下書きに 引用を 足す', 'エージェントに 渡すと 議事録（写真も）を 読んで、助言の 下書き（経営助言タブの「これから 出す 助言」）・企業防衛の 前提・カルテ案を 直して くる。［✓ 顧問先に 出す］まで 顧問先には 出ない'],
       tips: ['★ ハヤトで 録って 止めると すぐ AI が まとめる（1回 20〜30円ほど・月の 上限 3000円）。所内の 議事録は「📘 事務所の 標準に なりそうな こと」の［事務所の 考え方に 足す］（所長・管理者）で 事務所の AI の 考え方に 入る。議事録の まとめ・書面添付の 材料は 決定事項と 共有ドライブ（_議事録/コード/…_まとめ.md）に 入り、「🤖 まとめの 下書き」の［📨 顧問先に ご報告として 出す］［④の 助言に 写す］［カルテに 入れる］は 押した ものだけ 使う。社長に 聞くことは ④の いちばん上へ。まとめて いない 録音は［🤖 いま まとめる（AI・20〜30円ほど）］。AI の 利用を 撤回した 顧問先は まとめない', '議事録は 追記だけ（消せない）。まちがえたら［✎ 直す］（元は 残り、直した 内容が「✎ 直し」として 下に 足される）', '上の［🏢 所内の 議事録（事務所の 中で 話したこと）］に 切り替えると 所内会議・打ち合わせを ためられる（顧問先には 出ない）。新しい 20件が どの 顧問先の エージェントの zip にも「所内議事録/」として 入り、事務所の 考え方・やり方の 材料に なる', '文字起こしは ブラウザの 音声認識（お金は かからない。聞きまちがいが あり得る）。スマホでは 画面を 消すと 止まることが あるので、ハヤトで 録っている あいだは 画面を つけたまま'] },
     Jun: { t: '巡回の 見える化', lead: '議事録は 巡回監査報告書 ── 行って 何を やってきたかの 記録です。訪問ごとに 会計・税務・経営助言・保証・その他の どれを やったかを 分けて、職員ごとに 数えます（見合いっこ）。',
       steps: ['期間（今月〜24か月）を 選ぶ。［↻ 数え直す］で 最新に', '上の 表 … 職員ごとの 訪問の 回数・顧問先の 数・分野ごとの 回数と 割合・4つ ぜんぶ やった 回数', '職員を 選ぶと その人の 訪問だけ 並ぶ。［議事録を 見る］で その 顧問先の 議事録タブへ'],
@@ -16661,9 +16665,18 @@
       bar.appendChild(vb); bar.appendChild(fb); bar.appendChild(cb); bar.appendChild(nb);
       if (x.fid) { const a = el('a', 'btn ghost sm', /写真|現物/.test(x.kind + x.title) ? '🖼 写真・原本を 開く' : '📄 原本を 開く'); a.href = 'https://drive.google.com/file/d/' + encodeURIComponent(x.fid) + '/view'; a.target = '_blank'; a.rel = 'noopener'; bar.appendChild(a); }
       [['report', '📎 巡回監査報告書へ 引く'], ['shomen', '📎 書面添付へ 引く']].forEach(function (k) { const b = el('button', 'btn ghost sm mncite', k[1]); b.type = 'button'; b.addEventListener('click', function () { mnCite(k[0], x); }); bar.appendChild(b); });
+      /* ★★★ 2026-11-29（柳田）：巡回監査の 記録から その回の 巡回監査報告書・書面添付の 案へ */
+      if (x.kind === '巡回監査' && /^\d{4}-\d{2}/.test(String(x.day || ''))) {
+        const ob = el('button', 'btn ghost sm mnjun', '📋 この回の 巡回監査報告書を 開く'); ob.type = 'button'; ob.addEventListener('click', function () { mnOpenGrt('report', x); }); bar.appendChild(ob);
+        const sb = el('button', 'btn ghost sm mnjun', '📝 書面添付の 案を 見る'); sb.type = 'button'; sb.addEventListener('click', function () { mnOpenGrt('shomen', x); }); bar.appendChild(sb);
+      }
       d.appendChild(bar);
       w.appendChild(d);
     });
+  }
+  function mnOpenGrt(kind, x) {
+    const ym = String(x.day).slice(0, 7); selectTab('Grt');
+    setTimeout(function () { const rep = kind === 'report'; $(rep ? 'grRepYm' : 'grShYm').value = rep ? ym : grTermOf(S.code, ym); grtFill(kind); try { $(rep ? 'grRepBox' : 'grShBox').open = true; $(rep ? 'grRepBox' : 'grShBox').scrollIntoView({ block: 'start' }); } catch (e) {} mtMsg(rep ? 'grRepMsg' : 'grShMsg', rep ? x.day + ' の 巡回の 月を 開きました。' : x.day + ' の 巡回が 入る 決算期の 案です。'); }, 300);
   }
   /* 議事録から 保証の 下書きへ 引用を 足す（あとで 直して 保存） */
   function mnCite(kind, x) {
@@ -16931,7 +16944,7 @@
     if (!code) { ['grRepList', 'grShList', 'grDocList'].forEach(function (i) { $(i).innerHTML = '<div class="note">上で 顧問先を 選んでください。</div>'; }); return; }
     const c = (S.clients || []).find(function (x) { return x.code === code; }) || { name: '' }; $('grtClient').textContent = '— ' + code + ' ' + c.name;
     if (!$('grRepYm').value) $('grRepYm').value = (S.per && /^\d{4}-\d{2}$/.test(S.per)) ? S.per : ymNow();
-    if (!$('grShYm').value) $('grShYm').value = ymNow();
+    if (!$('grShYm').value || GR.code !== code) $('grShYm').value = grTermOf(code, ymNow());   /* ★ 2026-11-29：いまの 決算期（期末の月） */
     if (!$('grDocYm').value) $('grDocYm').value = ymNow();
     if (GR.code !== code) { GR.code = code; GR.v = null; grtDraw(); }   /* ★ 総点検：顧問先を 変えたら 前の 顧問先の 文を 残さない（まちがって 別の 顧問先に 保存しない） */
     mnLoad();
@@ -16939,11 +16952,64 @@
     const typing = function () { const a = document.activeElement; return a && /^(grRepText|grShText)$/.test(a.id); };
     warmGo('grtGet', [code], 0).then(function (v) { if (code !== S.code) return; GR.v = v; if (!typing()) grtDraw(); }, function (e) { mtMsg('grRepMsg', e.message, 'err'); });
   }
+  /* ★★★ 2026-11-29（柳田）：その月が 入る 決算期の 期末の月 */
+  function grTermOf(code, ym) { const c = (S.clients || []).find(function (x) { return x.code === code; }) || {}, fy = Number(c.fy) || (GR.v && GR.v.fy) || 3, y = Number(String(ym).slice(0, 4)), m = Number(String(ym).slice(5, 7)); return (m <= fy ? y : y + 1) + '-' + ('0' + fy).slice(-2); }
+  const GR_CAT = { kakunin: '確認整理した事項（どこを 確認したか）', zogen: '顕著な増減事項（確認整理した うち 増減の 理由）', soudan: '相談に応じた事項（要旨と 答え）' };
+  /* 貯めた 案（決算期ごと）。外す・足す・まとめる */
+  function grStockDraw() {
+    const w = $('grStock'); w.textContent = ''; if (!GR.v || !S.code) return;
+    const term = $('grShYm').value, st = (GR.v.stock || []).filter(function (x) { return x.term === term; });
+    const head = el('div', 'bar'); head.appendChild(el('b', null, '🗂 貯めた案（' + term.replace('-', '年') + '月期・' + st.length + '件）'));
+    const mk = el('button', 'btn sm', '📝 貯めた案を 書面添付の形に まとめる'); mk.type = 'button'; mk.id = 'grShMake'; mk.disabled = !st.length;
+    mk.addEventListener('click', function () { grShMake(st); }); head.appendChild(mk); w.appendChild(head);
+    if (!st.length) w.appendChild(el('div', 'note', 'まだ ありません。議事録（巡回監査・社長面談 など）を 入れると エージェントが 貯めます。下で 自分でも 足せます。'));
+    Object.keys(GR_CAT).forEach(function (c) {
+      const xs = st.filter(function (x) { return x.cat === c; }); if (!xs.length) return;
+      w.appendChild(el('div', 'grcat', GR_CAT[c] + '　' + xs.length + '件'));
+      xs.forEach(function (x) {
+        const r = el('div', 'grit'); r.dataset.id = x.id; r.appendChild(el('span', 'tx', x.text));
+        r.appendChild(el('span', 'src', (x.day || x.at).slice(0, 10) + (x.kind ? '・' + x.kind : '') + '・' + (x.who === 'AI' ? '🤖' : x.who)));
+        const off = el('button', 'btn ghost sm', '外す'); off.type = 'button';
+        off.addEventListener('click', function () { off.disabled = true; gs('shomenStockOff', S.code, x.id).then(function (v) { GR.v = v; grtDraw(); mtMsg('grShMsg', '外しました（記録は 残ります）。'); }, function (e) { off.disabled = false; mtMsg('grShMsg', e.message, 'err'); }); });
+        r.appendChild(off); w.appendChild(r);
+      });
+    });
+    const add = el('div', 'bar'); const sel = el('select'); sel.id = 'grStCat'; sel.setAttribute('aria-label', '案の 区分');
+    Object.keys(GR_CAT).forEach(function (c) { const o = el('option', null, GR_CAT[c].replace(/（.*/, '')); o.value = c; sel.appendChild(o); });
+    const inp = el('input'); inp.id = 'grStText'; inp.placeholder = '例：普通預金 … 通帳と 帳簿の 残高の 一致を 確認'; inp.style.cssText = 'flex:1;min-width:14em'; inp.maxLength = 600;
+    const ab = el('button', 'btn ghost sm', '＋ 案を 足す'); ab.type = 'button'; ab.id = 'grStAdd';
+    const go = function () { if (!inp.value.trim()) return; ab.disabled = true; gs('shomenStockAdd', S.code, term, sel.value, inp.value).then(function (v) { GR.v = v; grtDraw(); mtMsg('grShMsg', '案を 足しました。'); }, function (e) { ab.disabled = false; mtMsg('grShMsg', e.message, 'err'); }); };
+    ab.addEventListener('click', go); inp.addEventListener('keydown', function (e) { if (e.key === 'Enter' && !e.isComposing) go(); });
+    add.appendChild(sel); add.appendChild(inp); add.appendChild(ab); w.appendChild(add);
+  }
+  /* 貯めた 案を 様式の 項目の 順に 並べる（AI は 使わない。決算時に 直して 保存） */
+  function grShMake(st) {
+    const ta = $('grShText'), pick = function (c) { const xs = st.filter(function (x) { return x.cat === c; }); return xs.length ? xs.map(function (x) { return '・' + x.text + '（' + (x.day || x.at).slice(0, 10) + '）'; }).join('\n') : '・（記録なし）'; };
+    const t = '3. 計算し、整理した主な事項\n(1) 確認整理した事項\n' + pick('kakunin') + '\n\n(2) (1)のうち顕著な増減事項（増減の理由）\n' + pick('zogen') + '\n\n4. 相談に応じた事項\n' + pick('soudan') + '\n';
+    if (ta.value.trim() && !GR.mkArm) { GR.mkArm = 1; mtMsg('grShMsg', 'もう 書いてあります。もう一度 押すと 下に 足します。'); setTimeout(function () { GR.mkArm = 0; }, 8000); return; }
+    GR.mkArm = 0; ta.value = (ta.value.trim() ? ta.value.replace(/\s+$/, '') + '\n\n' : '') + t; ta.focus();
+    mtMsg('grShMsg', '貯めた案を 並べました。直して［保存（新しい版）］→ 判定へ。');
+  }
+  /* 判定：担当者 → 所長（マスター）。保存した 版ごと */
+  function grJudgeDraw(x) {
+    const w = $('grJudge'); w.textContent = ''; if (!x || x.draft) return;
+    const js = x.judges || [], has = function (n) { return js.filter(function (j) { return j.step === n; })[0]; };
+    [['担当者', 'tanto', '✔ 担当者が 判定した'], ['所長', 'boss', '✔ 所長が 確かめた']].forEach(function (k) {
+      const j = has(k[0]);
+      if (j) { w.appendChild(el('span', 'note', '✅ ' + k[0] + '：' + j.who + '（' + j.at + '）')); return; }
+      if (k[1] === 'boss' && (!has('担当者') || !(GR.v && GR.v.master))) { w.appendChild(el('span', 'note', '⏳ ' + k[0] + 'の 確認待ち')); return; }
+      const b = el('button', 'btn ghost sm', k[2]); b.type = 'button'; b.id = k[1] === 'boss' ? 'grJBoss' : 'grJTanto';
+      b.addEventListener('click', function () { b.disabled = true; gs('shomenJudge', S.code, x.id, k[1]).then(function (v) { GR.v = v; grtDraw(); mtMsg('grShMsg', k[0] + 'の 判定を 残しました。'); }, function (e) { b.disabled = false; mtMsg('grShMsg', e.message, 'err'); }); });
+      w.appendChild(b);
+    });
+    if (has('所長')) w.appendChild(el('b', null, '　→ 書面添付を 付けられます'));
+  }
   function grtFill(kind) {
     const v = GR.v || {}, rep = kind === 'report', ym = $(rep ? 'grRepYm' : 'grShYm').value, ta = $(rep ? 'grRepText' : 'grShText');
     const x = ((rep ? v.reports : v.shomen) || []).filter(function (r) { return r.ym === ym; })[0];
     ta.value = x ? x.text : '';
     $(rep ? 'grRepInfo' : 'grShInfo').textContent = x ? (x.draft ? '🤖 エージェントの 下書き（' + x.at + '）。直して 保存' : '保存 ' + x.at + '・' + x.who + (x.vers > 1 ? '・' + x.vers + '版目' : '') + (rep && x.show ? '・顧問先に 出した' + (x.oks && x.oks.length ? '（✅ ' + x.oks[x.oks.length - 1].name + ' が 確認）' : '') : '')) : 'まだ ありません';
+    if (!rep) { grJudgeDraw(x); grStockDraw(); }
   }
   function grtDraw() {
     if (GR.v && GR.code) warmSet('grtGet', [GR.code], GR.v);
@@ -16981,6 +17047,11 @@
   $('grRepSave').addEventListener('click', function () { grtSaveGo('report', false); });
   $('grRepShow').addEventListener('click', function () { grtSaveGo('report', true); });
   $('grShSave').addEventListener('click', function () { grtSaveGo('shomen', false); });
+  $('grShDoc').addEventListener('click', function () {
+    let d = $('grDocDlg');
+    if (!d) { d = el('dialog'); d.id = 'grDocDlg'; d.style.cssText = 'max-width:760px;width:94vw;border:0;border-radius:12px;padding:16px'; const hb = el('div', 'bar'); hb.appendChild(el('b', null, '📚 書面添付の基礎知識（エージェントと 職員の 基礎資料）')); const x = el('button', 'btn ghost sm', '✕ 閉じる'); x.type = 'button'; x.addEventListener('click', function () { d.close(); }); hb.appendChild(x); d.appendChild(hb); const b = el('div', 'grdocv'); b.id = 'grDocV'; d.appendChild(b); document.body.appendChild(d); }
+    $('grDocV').textContent = (GR.v && GR.v.doc) || '読み込み中…'; try { d.showModal(); } catch (e) { d.setAttribute('open', ''); }
+  });
   $('grShZip').addEventListener('click', function () {
     if (!S.code) return; const ym = $('grShYm').value; if (!/^\d{4}-\d{2}$/.test(ym)) { mtMsg('grShMsg', '決算期（期末の月）を 選んでください。', 'err'); return; }
     const b = this; b.disabled = true; mtMsg('grShMsg', 'zip を作っています…（1〜2分）');
