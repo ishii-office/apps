@@ -18,7 +18,7 @@
 <meta name="apple-mobile-web-app-title" content="資料回収 事務所">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#0F6E5C">
-<script>window.__PAGE_VER=1795942462;</script>
+<script>window.__PAGE_VER=1795951001;</script>
 <!-- ==================================================================
      事務所の画面（パソコン・スマホ）。1枚で2つの開き方をする：
        アプリ … https://ishii-office.github.io/apps/collect/office.html
@@ -2214,14 +2214,7 @@
     <span class="note" id="tbMsg" role="status"></span>
   </div>
   <div class="tbimp" id="tbImp" hidden>
-    <div class="note"><b>自計化先は ① 期首の 残高（はじめに 1回）＋ ② 毎月の 仕訳帳</b>（推移表は 要りません）。仕訳から 試算表・推移表・グラフ・口座別・元帳・取引の 中身まで 出ます。入れた 月は ずっと 残り、同じ 月を 入れ直すと 上書き。</div>
-    <div class="bar"><input type="file" id="tbOpenF" accept=".csv,.txt,.tsv" hidden><button type="button" class="btn sm" id="tbOpenPick">① 期首の 残高を 入れる（勘定科目残高の CSV）</button><input type="file" id="tbJrnF" accept=".csv,.txt,.tsv" multiple hidden><button type="button" class="btn sm" id="tbJrnPick">② 仕訳帳を 入れる（月ごと・上書き）</button></div>
-    <div class="note" id="tbSrcSt"></div>
-    <details class="tbsub" id="tbSubBox"><summary>③ 口座別の 期首（FX からは 出ないので ここで）</summary>
-      <p class="note">口座が 1つの 科目は 科目の 期首を そのまま その 口座に（推測）。2つ 以上は 期首か「◯月末の 残高（通帳）」を 入れると 仕訳帳から 期首に 戻します。入れて いない ぶんは「口座 未入力の 残り」。</p>
-      <div id="tbSubList"></div>
-      <div class="bar"><button type="button" class="btn sm" id="tbSubB">口座別の 期首を 保存</button><span class="note" id="tbSubMsg"></span></div>
-    </details>
+    <div class="note"><b>自計化先・過去の 試算表は［AIの考え方］の「過去の仕訳を入れる口」で 入れます</b>（期首の 試算表 ＋ 仕訳帳）。仕訳から 試算表・推移表・前年の 実績・口座別・元帳まで 出ます。</div>
     <div class="note" style="margin-top:8px"><b>そのほか</b>：推移表・勘定科目残高を そのまま 入れるとき（ふつうは 要りません）は 下へ 貼るか ドラッグして［入れる］。</div>
     <textarea id="tbImpT" rows="5" placeholder="勘定科目,2026年04月,前年比,2026年05月,…"></textarea>
     <div><input type="file" id="tbImpF" accept=".csv,.txt,.tsv" multiple hidden><button type="button" class="btn ghost sm" id="tbImpPick">ファイルを 選ぶ</button><button type="button" class="btn sm" id="tbImpGo">入れる</button></div>
@@ -2620,6 +2613,15 @@
       <div class="fxdrop" id="hDrop">会計システムから書き出した 仕訳（CSV・Excel）を ここへドラッグ＆ドロップ。FX の仕訳データ（借方・貸方の科目コードと 金額・摘要の列があるもの）・FX の一括読込 Excel・会計王の仕訳データ（SIWAKE）が読めます。<b>12か月以上</b>（決算をまたぐと なおよい）
         <label class="btn sm">ファイルを選ぶ<input type="file" id="hIn" multiple accept=".csv,.txt,.xls,.xlsx" hidden></label></div>
       <div class="bar"><button type="button" class="btn ghost sm danger" id="hClear">この顧問先の過去仕訳を消す</button><button type="button" class="btn ghost sm" id="hSync" title="過去仕訳の いちばん新しい12か月から、表に無い科目・補助を足し、科目名を新しい名前に直します（消すことはしません）。過去仕訳を入れたときは ひとりでに合わせます">過去仕訳から 勘定科目と補助の表を更新</button>
+      </div>
+      <div class="bar"><input type="month" id="hOpenYm" aria-label="期首の 月（勘定科目残高の 月）"><input type="file" id="tbOpenF" accept=".csv,.txt,.tsv" hidden><button type="button" class="btn sm" id="tbOpenPick" title="仕訳の いちばん はじめの 月の FX［勘定科目残高］CSV（前月末・当月 の 列）。前月末の 残高を 期首に して、あとは 仕訳から 積みます">期首の 試算表を 入れる（勘定科目残高の CSV）</button></div>
+      <div class="note" id="tbSrcSt"></div>
+    <details class="tbsub" id="tbSubBox"><summary>口座別の 期首（FX からは 出ないので ここで）</summary>
+      <p class="note">口座が 1つの 科目は 科目の 期首を そのまま その 口座に（推測）。2つ 以上は 期首か「◯月末の 残高（通帳）」を 入れると 仕訳帳から 期首に 戻します。入れて いない ぶんは「口座 未入力の 残り」。</p>
+      <div id="tbSubList"></div>
+      <div class="bar"><button type="button" class="btn sm" id="tbSubB">口座別の 期首を 保存</button><span class="note" id="tbSubMsg"></span></div>
+    </details>
+      <div class="bar">
         <span class="note">同じファイルを 何度入れても ふえません（同じ日・同じ科目・同じ金額・同じ摘要の 行は、入っている 数より 多い 分だけ 足します。JR の 往き・帰りのような 同じ形の 2行は 両方 入ります）。科目体系・口座が変わったら［消す］→ 新しい過去仕訳を入れ直すと、表も 新しいほうに合わせます。</span></div>
     </div>
     <div class="mthist">
@@ -6852,15 +6854,18 @@
   function tbSrcLoad() {
     if (!S.code) return; const code = S.code;
     gs('tbSrcInfo', code).then(function (r) { if (code !== S.code) return; const ms = Object.keys(r.months || {}).sort();
-      $('tbSrcSt').textContent = '入っている もの：期首 ' + (r.open ? perLabel(r.open) + '末の 残高（' + r.openAt + ' に 入れた）' : 'まだ（①を 先に）') + '　仕訳帳 ' + (ms.length ? perLabel(ms[0]) + '〜' + perLabel(ms[ms.length - 1]) + '（' + ms.length + 'か月・' + ms.reduce(function (n, m) { return n + r.months[m]; }, 0) + '件）' : 'まだ') + (ms.length ? '。次は ' + perLabel(tbYmNext(ms[ms.length - 1])) + 'を 入れます' : ''); }, function () {});
+      $('tbSrcSt').textContent = '入っている もの：期首 ' + (r.open ? perLabel(r.open) + '末の 残高（' + r.openAt + ' に 入れた）' : 'まだ（期首の 試算表を 入れると 前の 期まで そろいます）') + '　仕訳帳 ' + (ms.length ? perLabel(ms[0]) + '〜' + perLabel(ms[ms.length - 1]) + '（' + ms.length + 'か月・' + ms.reduce(function (n, m) { return n + r.months[m]; }, 0) + '件）' : 'まだ') + (ms.length ? '。次は ' + perLabel(tbYmNext(ms[ms.length - 1])) + 'の 仕訳' : ''); }, function () {});
   }
+  function tbOpenYm() { const v = $('hOpenYm') && $('hOpenYm').value; return /^\d{4}-\d{2}$/.test(v || '') ? v : $('tbYm').value; }
+  window.tbSrcLoad = tbSrcLoad;
+  function tbOpenSay(t, k) { const m = $('rMsg'); if (m) { m.textContent = t || ''; m.className = 'pagemsg' + (k ? ' ' + k : ''); } }
   function tbYmNext(m) { const d = new Date(Number(m.slice(0, 4)), Number(m.slice(5)), 1); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2); }
   $('tbImpB').addEventListener('click', function () { if (!$('tbImp').hidden) tbSrcLoad(); });
   /* ★★★ 2026-11-29（石井）③ 口座別の 期首 */
   function tbSubDraw(r) {
     const w = $('tbSubList'); w.textContent = '';
-    if (!r.open) { w.appendChild(el('div', 'note', '先に ① 期首の 残高を 入れてください。')); return; }
-    if (!r.list.length) { w.appendChild(el('div', 'note', '口座（補助）の ある 科目は まだ ありません（② 仕訳帳を 入れると 出ます）。')); return; }
+    if (!r.open) { w.appendChild(el('div', 'note', '先に 期首の 試算表を 入れてください。')); return; }
+    if (!r.list.length) { w.appendChild(el('div', 'note', '口座（補助）の ある 科目は まだ ありません（過去の仕訳を 入れると 出ます）。')); return; }
     const opt = '<option value="">' + perLabel(r.open) + '末（期首）</option>' + tbYms().filter(function (m) { return m > r.open; }).map(function (m) { return '<option value="' + m + '">' + perLabel(m) + '末の 残高</option>'; }).join('');
     r.list.forEach(function (c) {
       const d = el('div', 'tbsubc'); d.appendChild(el('b', null, c.code + ' ' + c.name + '　期首 ' + Math.abs(c.open).toLocaleString() + '円'));
@@ -6887,28 +6892,10 @@
     const f = this.files[0]; this.value = ''; if (!f || !S.code) return; const code = S.code;
     tbReadText(f).then(function (t) {
       if (!(/前月末/.test(t) && /当月/.test(t))) throw new Error('FX の［勘定科目残高］の CSV（前月末・当月 の 列が ある もの）を 選んでください。');
-      if (!/\d{4}\s*[年\/.-]\s*\d{1,2}\s*[月\/.-]\s*\d{1,2}\s*日?\s*現在|令和\s*(\d{1,2}|元)\s*年\s*\d{1,2}\s*月/.test(t) && !confirm('この CSV には 月が 書いていません。\n' + perLabel($('tbYm').value) + ' の 勘定科目残高（期首の 月）として 入れます。\n\n上の［月分］が 期首の 月（5月決算なら 6月）に なっていますか？')) throw new Error('入れませんでした。上の［月分］を 期首の 月に して もう一度。');
+      if (!/\d{4}\s*[年\/.-]\s*\d{1,2}\s*[月\/.-]\s*\d{1,2}\s*日?\s*現在|令和\s*(\d{1,2}|元)\s*年\s*\d{1,2}\s*月/.test(t) && !confirm('この CSV には 月が 書いていません。\n' + perLabel(tbOpenYm()) + ' の 勘定科目残高（期首の 月）として 入れます。\n\n左の 月が 期首の 月（5月決算なら 6月）に なっていますか？')) throw new Error('入れませんでした。左の 月を 期首の 月に して もう一度。');
       $('tbMsg').textContent = '期首の 残高を 入れています…';
-      return gs('tbOpening', code, t, $('tbYm').value);
-    }).then(function (r) { if (!r) return; $('tbMsg').textContent = '📥 期首の 残高（' + perLabel(r.open) + '末・' + r.n + '科目）を 入れました。' + perLabel(r.from) + 'から 後は 仕訳帳から 積みます（②で 月ごとに 入れてください）。' + (r.fs ? '' : '　⚠ 期首の 月では ない ので、損益は ' + perLabel(r.open) + 'までの 累計から 続けます。'); tbSrcLoad(); tbLoad(true); }, function (e) { $('tbMsg').textContent = e.message; });
-  });
-  $('tbJrnPick').addEventListener('click', function () { $('tbJrnF').click(); });
-  $('tbJrnF').addEventListener('change', function () {
-    const fs = Array.prototype.slice.call(this.files || []); this.value = ''; if (!fs.length || !S.code) return; const code = S.code;
-    Promise.all(fs.map(tbReadText)).then(function (ts) {
-      let list = []; const subNames = {};
-      ts.forEach(function (t) {
-        const rows = tbCsvRows(t), l = hFromRows(rows) || []; list = list.concat(l);
-        const h = (rows[0] || []).map(function (x) { return String(x || '').replace(/[\s　]/g, ''); });
-        [['借方科目コード', '借方補助コード', '借方口座名'], ['貸方科目コード', '貸方補助コード', '貸方口座名']].forEach(function (k) { const a = h.indexOf(k[0]), b = h.indexOf(k[1]), c = h.indexOf(k[2]); if (a < 0 || b < 0 || c < 0) return; rows.slice(1).forEach(function (r) { const ac = String(r[a] || '').trim(), sb = String(r[b] || '').trim(), nm = String(r[c] || '').trim(); if (/^\d{4}$/.test(ac) && sb && nm) subNames[ac + '|' + (sb.length === 1 ? '0' + sb : sb)] = nm; }); });
-      });
-      if (!list.length) throw new Error('仕訳が 読めませんでした。FX の 仕訳帳（月日・借方科目コード・貸方科目コード の 列が ある CSV）を 選んでください。');
-      const months = []; list.forEach(function (x) { const m = String(x.date || '').slice(0, 7).replace('/', '-'); if (/^\d{4}-\d{2}$/.test(m) && months.indexOf(m) < 0) months.push(m); }); months.sort();
-      $('tbMsg').textContent = '仕訳帳（' + months.map(perLabel).join('・') + '）を 入れています…';
-      let q = Promise.resolve(), added = 0, removed = 0;
-      for (let i = 0; i < list.length; i += 2000) { const part = list.slice(i, i + 2000), first = i === 0; q = q.then(function () { return first ? gs('histPutMonth', code, part, 'FX 仕訳帳', { months: months, subNames: subNames }) : gs('histPut', code, part, 'FX 仕訳帳'); }).then(function (x) { added += x.added; removed += x.removed || 0; }); }
-      return q.then(function () { $('tbMsg').textContent = '📥 仕訳帳 ' + months.map(perLabel).join('・') + 'を 入れました（' + added + '件' + (removed ? '。前に 入れて いた ' + removed + '件と 入れ替え' : '') + '）。'; if (months.length && Array.prototype.some.call($('tbYm').options, function (o) { return o.value === months[months.length - 1]; })) $('tbYm').value = months[months.length - 1]; tbSrcLoad(); tbLoad(true); });
-    }).catch(function (e) { $('tbMsg').textContent = e.message; });
+      return gs('tbOpening', code, t, tbOpenYm());
+    }).then(function (r) { if (!r) return; $('tbMsg').textContent = '📥 期首の 残高（' + perLabel(r.open) + '末・' + r.n + '科目）を 入れました。' + perLabel(r.from) + 'から 後は 仕訳帳から 積みます（②で 月ごとに 入れてください）。' + (r.fs ? '' : '　⚠ 期首の 月では ない ので、損益は ' + perLabel(r.open) + 'までの 累計から 続けます。'); tbSrcLoad(); try { TB.d = null; tbLoad(true); } catch (e) {} tbOpenSay($('tbMsg').textContent, 'ok'); }, function (e) { $('tbMsg').textContent = e.message; tbOpenSay(e.message, 'err'); });
   });
   /* ★★ 2026-11-25（石井）：会計システムから 切り出した そのほかの 帳票（仕訳・元帳・CF 計算書 など）を 預ける。まず 貯める */
   function acdDraw(r) {
@@ -8790,7 +8777,7 @@
       steps: ['上の 札で 月分（「◯月分（一括）」で その月分を まとめて）と 箱・小箱を 選ぶ（いくつでも。［全部の箱］で 戻す）', '帯の［🤖 新規に渡す］（まだ 仕訳の ない 月）か［🧪 答え合わせ付きで渡す］（もう 仕訳の ある 月・研究）。その場で zip が できる（マイナンバーの書類は 入りません）', '直すのは［📗 元帳で確かめる・直す］から 手で（T／F2 で 訂正）。辞書で 仕訳する 画面は しまってあります（［📇 辞書の画面を開く］で 出せる）', '確定したものは［取込ファイル］タブへ', '［🤖 エージェントに渡す（zip）］で できた zip は 帯の 右上の［⬇ ダウンロード］で その場で 保存（30MB を 超えるときは 1／2・2／2 に 分かれるので 両方 落として 同じ フォルダに 展開）', 'エージェントは 上の帯で：［🤖 エージェントに渡す（zip）］→ 自分の Claude Code に 渡す → できあがりの zip を［⬆ できあがりを戻す］か 帯へ ドラッグ → ［📥 結果と学び］［📗 元帳で確かめる］（TKC と 同じ 伝票の形・Enter で ✓ して 次へ。写真は 先に 読んでおくので 速く 押しても 追いつきます）'],
       tips: ['スマホの［📗 元帳で確かめる］は 上から 下（上に 科目・下に 元帳／上に 写真・下に 伝票）。下の［✓ 次へ］［‹ 前］［✎ 訂正］［案1］［案2］［↩ 戻る］で 進みます', 'その顧問先だけの 決まりは［AIの考え方］へ'] },
     Tb: { t: '試算表', lead: '仕訳化で 確かめた 仕訳から 試算表（TKC の 勘定科目残高と 同じ 形）を 作る タブです。途中でも 作れます。',
-      steps: ['自計化先（顧問先が 自分で 会計ソフトに 入れている 先）…［📥 会計システムの データを 入れる（自計化先・期首・前年）］を 開き、はじめに 1回だけ［① 期首の 残高を 入れる（勘定科目残高の CSV）］（FX の 勘定科目残高の CSV。その「前月末」が 期首の 残高に なる）', '毎月 …［② 仕訳帳を 入れる（月ごと・上書き）］で FX の 仕訳帳の CSV を 入れる（何か月ぶんでも まとめて 選べる）。同じ 月を 入れ直すと 上書き、入れた 月は ずっと 残る。枠の 下に「入っている もの」と 次に 入れる 月が 出る。仕訳から 試算表・推移表・グラフ・口座別・元帳まで ぜんぶ 出る（推移表の CSV は 要りません）', '口座別の 期首 … FX からは 口座別の 残高が 出ないので、同じ 枠の「③ 口座別の 期首」で 入れる。口座が 1つの 科目は 科目の 期首を その 口座へ（推測）。2つ 以上は 金額と「期首」か「◯月末の 残高（通帳）」を 選んで［口座別の 期首を 保存］（月末の 残高なら 仕訳帳から 期首に 戻す）。入れて いない ぶんは「口座 未入力の 残り」で、科目の 合計とは いつも 合う', 'その月を 確定すると 顧問先の スマホにも 試算表が 出る（企業防衛の 数字にも 使える）。同じ 枠で 仕訳・元帳・キャッシュフロー計算書 などを 月と 種類を 選んで 預けられる（［帳票の ファイルを 選ぶ］）', '月分を 選ぶと 前月末 ＋ 当月の 増減（仕訳化で 確定した 仕訳・元帳で ✓ した 伝票）＝ 当月末。✓ 前の 伝票は 黄色の「仮」', '［勘定科目残高］［残高推移表］［グラフ］と［貸借対照表］［損益計算書］［製造原価報告書］を 切り替える。［内訳表示（口座・取引先）］［0円行を表示］', '科目を ダブルクリック → 口座別 → もう一度 ダブルクリックで 元帳 →［伝票を開く］で 元帳で確かめるの その伝票（写真つき・［✎ 訂正］で 直せる）。仕訳化で 確定した 仕訳は［✎ 仕訳を 直す］で 仕訳化の その 1件へ', '［選んだ 箱だけ（途中の 試算表）］… 回収資料・仕訳化の 札で 選んだ 箱の ぶんだけで 当月を 出す（全部 そろっていなくても 作れる）', '［✓ この月を 確定（顧問先の 画面にも 出す）］… 仮が 無ければ 確定できる。確定した 月が 顧問先の 画面の「📊 試算表」に 出て、経営助言の「📥 確定した 試算表から 入れる」の 材料にも なる', '［🖨 印刷・PDF（A4）］… TKC の 紙と 同じ 形で 印刷'],
+      steps: ['自計化先・過去の 試算表 …［AIの考え方］の「過去の仕訳を入れる口」で 入れる（試算表の［📥 会計システムの データを 入れる（自計化先・期首・前年）］からは 入れない）。はじめに 1回、左の 月を 期首の 月に して［期首の 試算表を 入れる（勘定科目残高の CSV）］（その「前月末」が 期首の 残高）。あとは 仕訳（FX の 仕訳帳 ほか）を ドラッグ。FX の 仕訳帳は 同じ 月を 入れ直すと 入れ替え', '仕訳から 試算表・推移表・グラフ・前年同月・口座別・元帳まで ぜんぶ 出る（推移表の CSV は 要りません）。前の 期の 仕訳を 入れれば 経営助言の 予算の［📥 前年の 実績から 入れる］も 入る', '口座別の 期首 … FX からは 口座別の 残高が 出ないので、同じ ところの「口座別の 期首」で 入れる。口座が 1つの 科目は 科目の 期首を その 口座へ（推測）。2つ 以上は 金額と「期首」か「◯月末の 残高（通帳）」を 選んで［口座別の 期首を 保存］。入れて いない ぶんは「口座 未入力の 残り」', 'その月を 確定すると 顧問先の スマホにも 試算表が 出る（企業防衛の 数字にも 使える）。同じ 枠で 仕訳・元帳・キャッシュフロー計算書 などを 月と 種類を 選んで 預けられる（［帳票の ファイルを 選ぶ］）', '月分を 選ぶと 前月末 ＋ 当月の 増減（仕訳化で 確定した 仕訳・元帳で ✓ した 伝票）＝ 当月末。✓ 前の 伝票は 黄色の「仮」', '［勘定科目残高］［残高推移表］［グラフ］と［貸借対照表］［損益計算書］［製造原価報告書］を 切り替える。［内訳表示（口座・取引先）］［0円行を表示］', '科目を ダブルクリック → 口座別 → もう一度 ダブルクリックで 元帳 →［伝票を開く］で 元帳で確かめるの その伝票（写真つき・［✎ 訂正］で 直せる）。仕訳化で 確定した 仕訳は［✎ 仕訳を 直す］で 仕訳化の その 1件へ', '［選んだ 箱だけ（途中の 試算表）］… 回収資料・仕訳化の 札で 選んだ 箱の ぶんだけで 当月を 出す（全部 そろっていなくても 作れる）', '［✓ この月を 確定（顧問先の 画面にも 出す）］… 仮が 無ければ 確定できる。確定した 月が 顧問先の 画面の「📊 試算表」に 出て、経営助言の「📥 確定した 試算表から 入れる」の 材料にも なる', '［🖨 印刷・PDF（A4）］… TKC の 紙と 同じ 形で 印刷'],
       tips: ['［予実対比］… 経営助言タブの ① 予算で 決めた 予算と 実績を 当月・期首からの 累計で 比べる（差・達成率・期首からの 累計の 折れ線（緑＝実績・橙＝予算））。売上高が マイナスの 月が 出たら 推移表が「当月」の まま 入って いるので、もう一度 貼る（累計に 直して 入る）。顧問先の 画面にも 出ます', '当月の 借方・貸方（計上額）も FX と 同じに 出したいときは、上の 月分で その月を 選んで、FX の［勘定科目残高］の CSV も［📥 会計システムの データを 入れる（自計化先・期首・前年）］から 入れる（前月末・前年同月も 入ります）。CSV に「2026年09月30日現在」などが あれば その 月で 入る。月を まちがえて 入れたら 正しい 月分を 選んで 入れ直す（同じ 月は 上書き）', '途中の 月でも 推移表と グラフは 出ます（確定しなくても 見られる）', 'エージェントが 作った 試算表は 使いません。仕訳化で 確かめた ものだけが 積み上がります'] },
     Out: { t: '取込ファイル', pic: 'g_oout', lead: '確定した仕訳を 会計ソフト（FX）へ 取り込むファイルにする タブです。',
       steps: ['処理済ボックス（月分・箱）を選ぶ', 'ファイルにして 保存する', 'FX で 取り込む'], tips: [] },
@@ -8814,7 +8801,7 @@
       steps: ['期間（今月〜24か月）を 選ぶ。［↻ 数え直す］で 最新に', '上の 表 … 職員（名簿の 人と 所長）ごとの 訪問の 回数・顧問先の 数・分野ごとの 回数', '下の 表 … 訪問ごとに 日付・職員・顧問先・種類と、話した 分野に ●。● か［議事録を 見る］［巡回監査報告書を 見る］を 押すと 議事録（文字起こし）と 巡回監査報告書が 並んで 出る（どちらも 直せない）', '職員を 選ぶと その人の 訪問だけ 並ぶ'],
       tips: ['数えるのは 巡回監査・決算検討会・決算報告会・社長面談・訪問（現物確認）の 議事録（所内は 入れない）', '● は エージェントが 文字起こしから 作った 巡回監査報告書の 中身で 付く。報告書が まだの 訪問は 議事録の ことばで 見る 目安。例：企業防衛・保険・資金繰り → 経営助言／書面添付 → 保証', 'TKC の 巡回監査は 4つ ぜんぶ やるもの。話した ことを ハヤトに 残せば ここに 出ます'] },
     Rule: { t: 'AIの考え方', pic: 'g_orule', lead: 'AI の下書きの 決まり（その顧問先だけの 科目の使い方・迷ったときの扱い）を 決めるタブです。',
-      steps: ['［🤖 基礎資料を エージェントに 渡す（zip）］… 過去の 仕訳（3年分）・仕訳辞書・考え方・原則と例外・引き継ぎメモ・議事録を まとめて 渡し、顧問先カルテ・議事録の まとめ・社長に 聞くことを 作らせる。過去の 仕訳や 引き継ぎメモを 入れた とき・考え方を 変えた ときに 押す。できた zip は［📥 できあがりを 戻す］で 戻すと それぞれの 置き場に 入る（カルテは 承認するまで 案）', '「0. AI の 鍵・消費税」は ふだん 閉じて いる（AI 下書きは いまは 使わない。鍵は ハヤト・議事録の まとめに 使う）', '「原則と例外」… 左に 事務所の標準（原則）、右に この顧問先の 例外（按分の基準 など）。例外には 理由を 書いて［この顧問先の 例外を 保存］（版を 積む・zip の 原則と例外.md に 入る）。原則は 所長だけ が 直せる', 'エージェントが 戻した カルテ.md は【案】。上に「承認待ち」と 出たら［読んで 承認する］→［📥 結果と学び］で 読んで［✓ 承認して カルテに する］か［採らない（いまの カルテの まま）］（承認するまで カルテにも zip にも 入らない）', '決まりを 書いて［考え方を保存］', '仕訳辞書は「仕訳辞書を入れる口」へ 会計システムから 切り出した 辞書を ドラッグ（参考の 材料。［中身を 見る・直す］で 開ける）。経営助言（企業防衛・格付け・助言）は［経営助言］タブへ 移しました', '議事録は［保証］タブへ 移しました', '「顧問先カルテ」… ［雛形を入れる］で 12項目 → 書いて［保存（新しい版）］。Claude Code が作った カルテ.md も ここに貼って 保存（エージェントに渡す zip に いつも入ります）', '過去の仕訳から ルールを見つけるときは ボタンを押したときだけ（費用は 画面に出ます）'], tips: ['マイナンバーの書類は AI に回しません（この決まりは 変えません）'] },
+      steps: ['［🤖 基礎資料を エージェントに 渡す（zip）］… 過去の 仕訳（3年分）・仕訳辞書・考え方・原則と例外・引き継ぎメモ・議事録を まとめて 渡し、顧問先カルテ・議事録の まとめ・社長に 聞くことを 作らせる。過去の 仕訳や 引き継ぎメモを 入れた とき・考え方を 変えた ときに 押す。できた zip は［📥 できあがりを 戻す］で 戻すと それぞれの 置き場に 入る（カルテは 承認するまで 案）', '★1. 材料をそろえる の「過去の仕訳を入れる口」… 仕訳（FX の 仕訳帳 ほか）を ドラッグ。前の 期も 入れると 試算表の 前年同月・推移表・経営助言の 予算の［📥 前年の 実績から 入れる］まで そろう。はじめの 月の 期首は 左に 月を 選んで［期首の 試算表を 入れる（勘定科目残高の CSV）］（試算表の 期首と 仕訳帳は ここ 1か所）', '「0. AI の 鍵・消費税」は ふだん 閉じて いる（AI 下書きは いまは 使わない。鍵は ハヤト・議事録の まとめに 使う）', '「原則と例外」… 左に 事務所の標準（原則）、右に この顧問先の 例外（按分の基準 など）。例外には 理由を 書いて［この顧問先の 例外を 保存］（版を 積む・zip の 原則と例外.md に 入る）。原則は 所長だけ が 直せる', 'エージェントが 戻した カルテ.md は【案】。上に「承認待ち」と 出たら［読んで 承認する］→［📥 結果と学び］で 読んで［✓ 承認して カルテに する］か［採らない（いまの カルテの まま）］（承認するまで カルテにも zip にも 入らない）', '決まりを 書いて［考え方を保存］', '仕訳辞書は「仕訳辞書を入れる口」へ 会計システムから 切り出した 辞書を ドラッグ（参考の 材料。［中身を 見る・直す］で 開ける）。経営助言（企業防衛・格付け・助言）は［経営助言］タブへ 移しました', '議事録は［保証］タブへ 移しました', '「顧問先カルテ」… ［雛形を入れる］で 12項目 → 書いて［保存（新しい版）］。Claude Code が作った カルテ.md も ここに貼って 保存（エージェントに渡す zip に いつも入ります）', '過去の仕訳から ルールを見つけるときは ボタンを押したときだけ（費用は 画面に出ます）'], tips: ['マイナンバーの書類は AI に回しません（この決まりは 変えません）'] },
     Fold: { t: 'Google共有ドライブ', lead: '事務所の Google共有ドライブを この画面から 開く・整理する タブです。',
       steps: ['フォルダを押して 中へ', '［☑ 選ぶ］で 押したものに ✓（何枚でも）。［☑ すべて選ぶ］で ぜんぶ', '写真・PDF を押すと 大きく見る。［✏ 書きこむ］［🔴 ハンコ］', '［📮 送付物へ］で 顧問先へ送る 送付物にする', '［🖨 印刷の受け口］… PDF24 で印刷すると いま開いているフォルダに 入ります', 'フォルダ・ファイルを 移すときは つかんで 別の フォルダの 上に 落とす（右の 並びからでも 左の フォルダの 並びからでも。左の フォルダを 左の 別の フォルダへ 落としても 移ります）'],
       tips: ['🔒 の付いたフォルダ（回収資料）は 見るだけです', 'PDF24 の設定は 説明書「職員向け はじめての設定（Claude と PDF24）」'] },
@@ -16565,6 +16552,7 @@
   const R = { data: null, busy: false };
   function rMsg(t, kind) { $('rMsg').textContent = t || ''; $('rMsg').className = 'pagemsg' + (kind ? ' ' + kind : ''); }
   function rLoad() {
+    try { if (window.tbSrcLoad) window.tbSrcLoad(); } catch (e) {}
     if (!S.code) return;
     const code = S.code;
     const c = (S.clients || []).find(function (x) { return x.code === code; }) || { name: '' };
@@ -17214,7 +17202,7 @@
     sel.addEventListener('change', function () { BG.fy = sel.value; BG.m = null; bgLoad(); });
     bar.appendChild(el('b', null, '期')); bar.appendChild(sel);
     const gr = el('input'); gr.id = 'bgGrow'; gr.value = '0'; gr.size = 4; gr.inputMode = 'decimal'; gr.setAttribute('aria-label', '伸び率（%）');
-    const pv = el('button', 'btn sm', '📥 前年の 実績から 入れる'); pv.type = 'button'; pv.id = 'bgPrev'; pv.title = '前の 期の 同じ 月の 実績（試算表の 各月発生）に 伸び率を 掛けて 入れる。そのあと 直す';
+    const pv = el('button', 'btn sm', '📥 前年の 実績から 入れる'); pv.type = 'button'; pv.id = 'bgPrev'; pv.title = '前の 期の 同じ 月の 実績（AI の考え方の 過去の仕訳から 組んだ 試算表の 各月発生）に 伸び率を 掛けて 入れる。そのあと 直す';
     bar.appendChild(pv); const gl = el('label', 'note', '伸び率 '); gl.appendChild(gr); gl.appendChild(document.createTextNode(' %')); bar.appendChild(gl); box.appendChild(bar);
     box.appendChild(el('div', 'note', r.cur ? '✓ いまの 予算：' + r.cur.at + '・' + r.cur.by + '（試算表の［予実対比］に 出ています。顧問先の 画面にも）' : 'この 期の 予算は まだ 決まっていません。'));
     if (r.draft) { const d = el('div', 'hoalert'); d.id = 'bgDraft'; d.appendChild(el('b', null, '🤖 エージェントの 予算案（' + r.draft.at + '）')); if (r.draft.note) d.appendChild(el('div', 'note', r.draft.note)); const ub = el('button', 'btn sm', '案を 表に 入れる'); ub.type = 'button'; ub.addEventListener('click', function () { BG.m = JSON.parse(JSON.stringify(r.draft.m)); BG.note = r.draft.note || ''; bgDraw(); bgSay('案を 入れました。確かめて［✓ この 予算に する］を 押すと 予算に なります。'); }); d.appendChild(ub); box.appendChild(d); }
@@ -17240,7 +17228,7 @@
       pv.disabled = true; bgSay('前年の 実績を 読んでいます…'); const code0 = S.code, fy0 = BG.fy, nowYm = new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 7), want = TBR.pm(fy0, -1) > nowYm ? nowYm : TBR.pm(fy0, -1);
       gs('tbGet', code0, want, {}).then(function (d) { pv.disabled = false; if (code0 !== S.code || fy0 !== BG.fy) return; const k = 1 + (Number(String($('bgGrow').value).replace(/[^\d.\-]/g, '')) || 0) / 100, rows = (d.trend || {}).rows || {}; let n = 0;
         BG_IN.forEach(function (x) { const r0 = rows['pl:' + x[0]] || { mon: {} }; for (let i = 0; i < 12; i++) { const v = r0.mon[TBR.pm(fy0, i - 12)]; if (v != null) n++; BG.m[x[0]][i] = Math.round((Number(v) || 0) * k); } });
-        bgDraw(); bgSay(n ? '前年の 実績' + (k !== 1 ? ' × ' + k.toFixed(2) : '') + ' を 入れました（実績の ない 月は 0）。直して［✓ この 予算に する］。' : '前年の 実績が 試算表に ありません（FX の 推移表を 入れると 使えます）。手で 入れて ください。', !n); },
+        bgDraw(); bgSay(n ? '前年の 実績' + (k !== 1 ? ' × ' + k.toFixed(2) : '') + ' を 入れました（実績の ない 月は 0）。直して［✓ この 予算に する］。' : '前年の 実績が ありません。［AIの考え方］の 過去の仕訳に 前の 期の 仕訳を 入れると 出ます（手で 入れても よい）。', !n); },
         function (e) { pv.disabled = false; bgSay('読めませんでした。' + e.message, true); });
     });
   }
@@ -18604,10 +18592,15 @@
       p = p.then(function () { return kkRows(f); }).then(function (rows) {
         const list = hFromRows(rows || []);
         if (!list || !list.length) { bad.push(f.name); return; }
+        /* ★★★ 2026-11-29（石井）FX の 仕訳帳（口座名の 列が ある）は 月ごとに 入れ替え・口座名も 拾う（試算表の 口座別へ） */
+        const subNames = {}, h = ((rows || [])[0] || []).map(function (x) { return String(x || '').replace(/[\s　]/g, ''); });
+        [['借方科目コード', '借方補助コード', '借方口座名'], ['貸方科目コード', '貸方補助コード', '貸方口座名']].forEach(function (k) { const a = h.indexOf(k[0]), b = h.indexOf(k[1]), c = h.indexOf(k[2]); if (a < 0 || b < 0 || c < 0) return; rows.slice(1).forEach(function (r) { const ac = String(r[a] || '').trim(), sb = String(r[b] || '').trim(), nm = String(r[c] || '').trim(); if (/^\d{4}$/.test(ac) && sb && nm) subNames[ac + '|' + (sb.length === 1 ? '0' + sb : sb)] = nm; }); });
+        const jrn = Object.keys(subNames).length > 0, months = [];
+        if (jrn) list.forEach(function (x) { const m = String(x.date || '').slice(0, 7).replace('/', '-'); if (/^\d{4}-\d{2}$/.test(m) && months.indexOf(m) < 0) months.push(m); });
         let q = Promise.resolve();
         for (let i = 0; i < list.length; i += 2000) {
-          const part = list.slice(i, i + 2000);
-          q = q.then(function () { rMsg(f.name + '：' + (i + part.length) + '／' + list.length + '件 送っています…'); return gs('histPut', code, part, f.name); })
+          const part = list.slice(i, i + 2000), first = i === 0;
+          q = q.then(function () { rMsg(f.name + '：' + (i + part.length) + '／' + list.length + '件 送っています…'); return jrn && first ? gs('histPutMonth', code, part, f.name, { months: months, subNames: subNames }) : gs('histPut', code, part, f.name); })
             .then(function (x) { added += x.added; skipped += x.skipped; });
         }
         return q;
