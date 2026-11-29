@@ -18,7 +18,7 @@
 <meta name="apple-mobile-web-app-title" content="資料回収 事務所">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#0F6E5C">
-<script>window.__PAGE_VER=1795966269;</script>
+<script>window.__PAGE_VER=1795967395;</script>
 <!-- ==================================================================
      事務所の画面（パソコン・スマホ）。1枚で2つの開き方をする：
        アプリ … https://ishii-office.github.io/apps/collect/office.html
@@ -2480,6 +2480,19 @@
     </fieldset>
     <span class="pagemsg" id="kyMsg" role="status"></span>
     <div id="kyList"></div>
+  </details>
+  <!-- ★★★ 2026-11-29（石井）：標準に 無い 顧問先 特有の 表（オリジナルの 試算表・キャッシュフロー 等）は ここに 置く。Excel で 別に 作らない -->
+  <details class="rbox" id="xtBox"><summary>📐 その他の 試算表（顧問先 オリジナルの 表）</summary>
+    <p class="note">標準に 無い 表（一覧表・オリジナルの キャッシュフロー 等）は <b>ここに 作って 置く</b>。毎月の 試算表から ひとりでに 出ます。<b>Excel で 別に 作らない</b>。作り方は 右上の［📖 操作ガイド］</p>
+    <div id="xtList"></div>
+    <fieldset class="kyf"><legend id="xtLeg">新しい 表</legend>
+      <input id="xtName" placeholder="表の 名前（例：部門別 粗利）" style="width:100%" aria-label="表の 名前">
+      <textarea id="xtDef" rows="8" style="width:100%;font-family:monospace" aria-label="表の 中身（式）" placeholder="売上 = 月(4111)&#10;原価 = 月(5211)&#10;*粗利 = [売上] - [原価]&#10;粗利率% = [粗利] / [売上] * 100&#10;@合計"></textarea>
+      <input id="xtNote" placeholder="顧問先に 添える 一言（なくてよい）" style="width:100%" aria-label="添える 一言">
+      <div class="bar"><button type="button" class="btn ghost sm" id="xtAsk">📋 自分の Claude に 頼む 文を コピー</button><button type="button" class="btn ghost sm" id="xtTry">▶ 試しに 出す</button><button type="button" class="btn sm" id="xtSave">💾 この 表を 残す</button><button type="button" class="btn ghost sm" id="xtNew">＋ 新しい 表</button></div>
+      <span class="pagemsg" id="xtMsg" role="status"></span>
+      <div id="xtPrev"></div>
+    </fieldset>
   </details>
   <!-- ★★ 2026-11-26（石井）：顧問先の［🧭 助言要望］＝ 顧問先の 需要。読んで 受ける／返事を 書く（顧問先に 出る） -->
   <details open class="rbox" id="jyBox"><summary>🧭 顧問先からの 助言要望（どんな 助言が ほしいか）<b class="jyn" id="jyN" hidden></b></summary>
@@ -8820,7 +8833,7 @@
     Prog: { t: '進捗', lead: '顧問先 × 月分で いま どの 工程まで 来ているかを 見る タブです（担当先だけ・上の 👥 で 選ぶ）。',
       steps: ['数えるのは 毎月の箱だけ（年末調整 などの スポットの箱は 数えない）。顧問先の 名前の［🙈 非表示］で 進捗から 外し、［非表示に した 顧問先も 出す］で また 出せる', '資料回収 → 資料チェック → エージェント → 元帳チェック → 取込ファイル化 → 会計システムへ計上 の 順に 並ぶ（緑＝済み・黄＝途中・灰＝まだ。太い枠が いま 止まっている 工程）', 'ブロックを 押すと その工程の 画面へ（資料は 回収資料・エージェント／元帳は 仕訳化・取込ファイル化は 取込ファイル）', '会計システム（FX）へ 取り込んだら「会計システムへ計上」を 押す（もう一度 押すと 取り消し）。最後まで 済んだ 月分は たたむ（［終わった 月分も 出す］で 出す）'], tips: ['会計システムへ計上 の 右は 経営助言（丸の 1〜4＝予算・企業防衛・格付け・助言。緑が 済み。押すと その島へ）と 議事録の 追加（入れた 議事録は 次の 月の エージェントの zip に 入る）', '期間は 3・6・12か月'] },
     Advice: { t: '経営助言', lead: '経営助言は 4つの 島：① 予算（向こう 1年）② 企業防衛（標準保障額）③ FASコンサルティング（格付け・資金調達力）④ 顧問先ごとの 助言。作って 顧問先の 画面の 経営助言に 出す タブです。',
-      steps: ['🧭 顧問先からの 助言要望（④ の 下）：顧問先が 書いた（話した）「どんな 助言が ほしいか」＝ 顧問先の 需要。🔔 にも 届く。［✓ 受けた（返事は あとで）］か、返事を 書いて［✎ 返事を 送る］（顧問先の 画面に 出る）。エージェントの zip にも 入る', '🙋 社長に 聞くこと（④ の いちばん上）：エージェントが 出した 問い（数字に 出ない 事情・本当の 目的）。会ったときに 聞いて 答えを 入れ［✓ 答えを 議事録に 入れる］。議事録（社長面談）に 入り、次の 助言に 生きる。聞かない 問いは［聞かない］', '① 予算：期を 選び、［📥 前年の 実績から 入れる］（伸び率も）か 年計を 入れて 月に 割り、直して［📣 顧問先に 表示する］（当初の 予算。表示中に もう一度 押すと 外す）。当初の 予算は 直せない。途中は 表を 直して［📈 上方修正・下方修正として 出す］（当初と 修正後の 両方が 残る）。「🛬 着地点」で 実績 ＋ 残りの 予算の 着地・税金（概算）・このままの ペース・毎月の キャッシュフロー（先の 月は 見込）。エージェントの 予算案が あれば［案を 表に 入れる］。決めた 予算は 試算表の［予実対比］に 出る', '② 企業防衛：まず 大前提（事業承継か 清算・廃業か・2番手が いるか）を 選ぶ。負債・運転資金・固定費（販管費＋支払利息）・現預金は 試算表（期首 ＋ 過去の仕訳）から ひとりでに 入る。「数字の もと」で 直前の 決算か いちばん 新しい 月（期中に 借りた とき）を 選べる', '企業防衛の 中：① 負債は 借入金・社債。リース債務は 原則 入れない（全額 払う ときだけ ✓）。② 必要運転資金は 過去 1年で いちばん 大きい 月で 見る。③ 納税資金（実効税率・繰越欠損金）④ 役員退職金・弔慰金（役員ごと）', '大同生命と 同じ 2列（死亡のとき／就業不能のとき）の 算定書が 出る。［🖨 算定書を 印刷・PDF］・入れた ところは ひとりでに 残る・［📣 顧問先に 表示する］（もう一度 押すと 外す）', '③ FASコンサルティング：開くと ひとりでに 出る（簿価〔形式〕＝ 直前の 決算で 1年 決まる・実態 ＝ 選んだ 月までの 試算表を 補正した もの）→ FAS格付（自己資本比率 × 債務償還年数の 表で S〜G）・債務者区分・資金調達の 方向性・5FOCUS と 重要指標（判定・理想金額・あといくら）。簿価・前期・計画到達も 並ぶ', 'FAS の 中：⚙ 設定（業種・役員報酬 600万円 基準・役員借入金・債務償還年数の 上限〔既定 15年〕。結果の「🏦 資金調達力」に あと いくら 借りられるか）→ ✏ 実態補正（回収できない 売掛金・不良在庫・含み損を 千円で 減らし、根拠を 書く）→ 🏦 借入金一覧（［試算表の 借入金を 並べる］・資金繰り改善シミュレーション）', 'FAS の 計画：🎯 計画到達（方式A 粗利率／方式B 原価 項目別。賃上げは 金額で）→ 📅 月次の 着地見込（今期の 月を 選んで［📅 この 月までの 実績で 着地を 出す］）→ 📈 5ヶ年（成長率・賃上げ率・年間返済）', 'FAS の 仕上げ：［📣 顧問先に 表示する］（入れた ところは この 端末に ひとりでに 残る。表示中に もう一度 押すと 外す）（いまの 格付・前期・計画どおりなら・取り組むこと）・［🖨 企業財務診断報告書］・［🖨 決算報告書 兼 経営計画書］・［🖨 面談メモ（職員用）］（顧問先には 出さない）・［↓ 下の 格付けの マスへ 写す］で 手で 直して［格付けを入れる］。顧問先に 見せる 文が 空でも、試算表から 出した 実態と 簿価（形式的な 格付け）を そのまま 出す。顧問先の 画面には「実態（いま）」と「簿価（決算書の まま）」の 2つが 並ぶ', '④ 顧問先ごとの 助言：項目ごとに 書いて［助言を出す］（税務判断を 含むものは「担当 石井」と 出る）。下に これから 出す 助言の 一覧', '「💬 顧問先が AI に聞いたこと」… ［✓ この答えで よい］か、直して［✎ 直して 送る］。税額が 大きく 変わりそうな 質問は 先に 確かめる。今月の 費用と 上限（月1万円）も ここ', '同じ ところで 顧問先ごとの 設定：「広げて 答える」に ✓（まず 1〜2社で 試す。担当者に 回すのは 税額・申告の 中身を 決める 判断だけ）と、よく使う 質問（1行に 1つ）を 入れて［💾 この 顧問先の 設定を 保存］', '［📊 全部の 顧問先の やりとり・使われ方・AI の 精度（月ごと）］… 月ごとの 質問の 数・使った 顧問先・担当者が 確かめて そのまま よかった 割合（精度）。はじめの 1か月は ここで 使われているかを 見る'],
+      steps: ['🧭 顧問先からの 助言要望（④ の 下）：顧問先が 書いた（話した）「どんな 助言が ほしいか」＝ 顧問先の 需要。🔔 にも 届く。［✓ 受けた（返事は あとで）］か、返事を 書いて［✎ 返事を 送る］（顧問先の 画面に 出る）。エージェントの zip にも 入る', '🙋 社長に 聞くこと（④ の いちばん上）：エージェントが 出した 問い（数字に 出ない 事情・本当の 目的）。会ったときに 聞いて 答えを 入れ［✓ 答えを 議事録に 入れる］。議事録（社長面談）に 入り、次の 助言に 生きる。聞かない 問いは［聞かない］', '① 予算：期を 選び、［📥 前年の 実績から 入れる］（伸び率も）か 年計を 入れて 月に 割り、直して［📣 顧問先に 表示する］（当初の 予算。表示中に もう一度 押すと 外す）。当初の 予算は 直せない。途中は 表を 直して［📈 上方修正・下方修正として 出す］（当初と 修正後の 両方が 残る）。「🛬 着地点」で 実績 ＋ 残りの 予算の 着地・税金（概算）・このままの ペース・毎月の キャッシュフロー（先の 月は 見込）。エージェントの 予算案が あれば［案を 表に 入れる］。決めた 予算は 試算表の［予実対比］に 出る', '② 企業防衛：まず 大前提（事業承継か 清算・廃業か・2番手が いるか）を 選ぶ。負債・運転資金・固定費（販管費＋支払利息）・現預金は 試算表（期首 ＋ 過去の仕訳）から ひとりでに 入る。「数字の もと」で 直前の 決算か いちばん 新しい 月（期中に 借りた とき）を 選べる', '企業防衛の 中：① 負債は 借入金・社債。リース債務は 原則 入れない（全額 払う ときだけ ✓）。② 必要運転資金は 過去 1年で いちばん 大きい 月で 見る。③ 納税資金（実効税率・繰越欠損金）④ 役員退職金・弔慰金（役員ごと）', '大同生命と 同じ 2列（死亡のとき／就業不能のとき）の 算定書が 出る。［🖨 算定書を 印刷・PDF］・入れた ところは ひとりでに 残る・［📣 顧問先に 表示する］（もう一度 押すと 外す）', '③ FASコンサルティング：開くと ひとりでに 出る（簿価〔形式〕＝ 直前の 決算で 1年 決まる・実態 ＝ 選んだ 月までの 試算表を 補正した もの）→ FAS格付（自己資本比率 × 債務償還年数の 表で S〜G）・債務者区分・資金調達の 方向性・5FOCUS と 重要指標（判定・理想金額・あといくら）。簿価・前期・計画到達も 並ぶ', 'FAS の 中：⚙ 設定（業種・役員報酬 600万円 基準・役員借入金・債務償還年数の 上限〔既定 15年〕。結果の「🏦 資金調達力」に あと いくら 借りられるか）→ ✏ 実態補正（回収できない 売掛金・不良在庫・含み損を 千円で 減らし、根拠を 書く）→ 🏦 借入金一覧（［試算表の 借入金を 並べる］・資金繰り改善シミュレーション）', 'FAS の 計画：🎯 計画到達（方式A 粗利率／方式B 原価 項目別。賃上げは 金額で）→ 📅 月次の 着地見込（今期の 月を 選んで［📅 この 月までの 実績で 着地を 出す］）→ 📈 5ヶ年（成長率・賃上げ率・年間返済）', 'FAS の 仕上げ：［📣 顧問先に 表示する］（入れた ところは この 端末に ひとりでに 残る。表示中に もう一度 押すと 外す）（いまの 格付・前期・計画どおりなら・取り組むこと）・［🖨 企業財務診断報告書］・［🖨 決算報告書 兼 経営計画書］・［🖨 面談メモ（職員用）］（顧問先には 出さない）・［↓ 下の 格付けの マスへ 写す］で 手で 直して［格付けを入れる］。顧問先に 見せる 文が 空でも、試算表から 出した 実態と 簿価（形式的な 格付け）を そのまま 出す。顧問先の 画面には「実態（いま）」と「簿価（決算書の まま）」の 2つが 並ぶ', '④ 顧問先ごとの 助言：項目ごとに 書いて［助言を出す］（税務判断を 含むものは「担当 石井」と 出る）。下に これから 出す 助言の 一覧', '📐 その他の 試算表（④ の 下）：標準に 無い この 顧問先 特有の 表（一覧表・オリジナルの キャッシュフロー 等）は ここに 置く。Excel で 別に 作らない。作りたい 表の 名前を 入れて［📋 自分の Claude に 頼む 文を コピー］→ 自分の Claude に 貼る → 返ってきた 式を 欄に 貼って［▶ 試しに 出す］→［💾 この 表を 残す］→［📣 顧問先に 表示する］（顧問先の［📈 経営助言］の「📐 その他の 試算表」に 毎月 ひとりでに 出る）。式の 書き方：名前 = 式（月(コード) 発生額・残(コード) 残高・累(コード) 期首から・[名前] 上の 行・前月(式)・前年(式)・# 題・> 一言・* 太字・% 率・@合計・@直近12）', '「💬 顧問先が AI に聞いたこと」… ［✓ この答えで よい］か、直して［✎ 直して 送る］。税額が 大きく 変わりそうな 質問は 先に 確かめる。今月の 費用と 上限（月1万円）も ここ', '同じ ところで 顧問先ごとの 設定：「広げて 答える」に ✓（まず 1〜2社で 試す。担当者に 回すのは 税額・申告の 中身を 決める 判断だけ）と、よく使う 質問（1行に 1つ）を 入れて［💾 この 顧問先の 設定を 保存］', '［📊 全部の 顧問先の やりとり・使われ方・AI の 精度（月ごと）］… 月ごとの 質問の 数・使った 顧問先・担当者が 確かめて そのまま よかった 割合（精度）。はじめの 1か月は ここで 使われているかを 見る'],
       tips: ['計算式と 考え方は エージェントの zip にも 入る（企業防衛_標準保障額の考え方.md・FAS格付の 出し方）。エージェントの 格付け.json の 実態補正・借入金は［経営助言に入れる］で ③ の 入力に 入る', 'FAS格付は F+prus（5FOCUS）と 同じ 式。格付は 3つ（直近決算／計画到達／月次の 着地見込）。「画面に よって 格付が ちがう」と 言われたら まず どの 格付か、次に 実態補正の 有無', '銀行の 点数式（12指標・1〜10）は ③ の 下の「参考：銀行の 点数式（12指標）で 見た 点数」に 残っている（FAS格付とは 別の 物差し。金融機関で 配点が ちがう 目安）。業界中央値は いまは「その他の製造業」だけ'] },
     Grt: { t: '保証', lead: '巡回監査報告書・書面添付（税理士法33条の2）・決算書類の 確認を まとめる タブです（TKC の 4大業務の 保証）。議事録は［議事録］タブへ 移りました。',
       steps: ['「確定申告の 書類集め」… 締切を 入れて［顧問先に 聞きはじめる］。顧問先の 画面に「確定申告の 書類」が 出て、質問に「はい・いいえ・わからない」で 答え、「はい」の 書類だけ 出す（手元に 無ければ「あとで 出す」）。ここには「あと ◯ 件」と 要フォロー（未提出／あとで 提出／答えの 確認が 要る＝わからない）が 出る。次の 年は 去年の 答えを 引き継ぐ。止めるときは［止める］（答えは 残る）', '「巡回監査報告書」… 所長への 報告（事務所の 中だけ。顧問先には 出さない）。議事録（文字起こし）が 入ると エージェントが 会計・税務・経営助言・保証の 分野ごとに 話した ことだけを 正直に まとめて 作る。だれも 直せない（議事録と 同じ 記録の 鎖に 入る）。巡回の月を 選ぶと その月の 訪問ぶんが 並ぶ。［議事録と 並べて 見る］で 文字起こしと 見くらべる', '「書面添付」… 議事録（巡回監査・社長面談 など）が 入るたびに エージェントが 案を 3つ（確認整理した事項＝どこを 確認したか／顕著な増減事項＝その うち 増減の 理由／相談に応じた事項）に 分けて「🗂 貯めた案」に 貯める。担当者も その都度［＋ 案を 足す］・要らない 案は［外す］。案ごとの［📚 文例］で TKC の 文例データベース（法人税・所得税・消費税・相続税）から 近い 言い回しが 出る（中身は 事実だけに 直す）。決算時に 決算期を 選んで［📝 貯めた案を 書面添付の形に まとめる］（総合所見には 文例の 案が 添わる）→ 直して［保存（新しい版）］→［✔ 担当者が 判定した］→ 所長（マスター）が［✔ 所長が 確かめた］→ 書面添付を 付ける（新しい 版に すると 判定は やり直し）。Claude Code で 下書きする ときは［🤖 下書きの zip を作る（1年分）］（基礎知識と 貯めた案も 入る）', '「決算書類の 確認」… 決算期と 書類の名前を 入れて［PDF を 選んで 出す］→ 顧問先が［内容を確認しました］を 押すと ✅ が 付く。［出すのを やめる］で 引っ込める'],
@@ -17344,6 +17357,107 @@
     out.cf = cf;
     return out;
   }
+  /* ★★★ 2026-11-29 その他の 試算表：式（def）＋ 試算表の 推移（trend）→ 表。事務所と 顧問先で 同じ（見張り tools/tbjrn.mjs で 突き合わせ）
+     書き方：1行に「名前 = 式」。式は 数・＋ − × ÷（* /）・かっこ と、
+       月(4111) その月の 発生額 ／ 残(1111) 月末の 残高 ／ 累(4111) 期首から その月までの 合計 ／ [名前] 上の 行 ／ 前月(式) ／ 前年(式)
+     （ ）の 中は 科目コードか 科目名。# で 始まる 行は 表の 題・// は メモ（出さない）・> は 表の 下に 出す 一言・
+     名前が * で 始まると 太字・% で 終わると 率（小数 1けた）・@直近12 で 直近12か月・@合計 で 右に 合計 */
+  function xtbCalc(def, trend, fyStart, ym) {
+    const rows = (trend && trend.rows) || {}, out = { title: '', notes: [], cols: [], rows: [], err: [], sum: false };
+    const lines = String(def || '').split(/\r?\n/), defs = [];
+    let lastN = 0;
+    lines.forEach(function (ln, i) {
+      const s = ln.replace(/^\s+|\s+$/g, ''); if (!s || /^\/\//.test(s)) return;
+      if (/^#/.test(s)) { if (!out.title) out.title = s.replace(/^#+\s*/, ''); return; }
+      if (/^>/.test(s)) { out.notes.push(s.replace(/^>\s*/, '')); return; }
+      if (/^[@＠]/.test(s)) { const t = s.replace(/^[@＠]\s*/, ''); let mm; if ((mm = /^直近\s*(\d+)/.exec(t))) lastN = Math.min(36, Number(mm[1]) || 12); else if (/^合計/.test(t)) out.sum = true; else out.err.push((i + 1) + '行目：' + t + ' は 読めません'); return; }
+      const k = s.search(/[=＝]/); if (k < 1) { out.err.push((i + 1) + '行目：「名前 = 式」の 形に してください'); return; }
+      let name = s.slice(0, k).replace(/\s+$/, ''), bold = false; if (/^[*＊]/.test(name)) { bold = true; name = name.replace(/^[*＊]\s*/, ''); }
+      defs.push({ name: name, bold: bold, pct: /[%％]$/.test(name), src: s.slice(k + 1).replace(/^\s+/, ''), line: i + 1 });
+    });
+    const all = (trend && trend.months || []).filter(function (m) { return !ym || m <= ym; }).sort();
+    out.cols = lastN ? all.slice(-lastN) : all.filter(function (m) { return !fyStart || m >= fyStart; });
+    const shift = function (m, d) { const y = Number(m.slice(0, 4)), x = Number(m.slice(5)) - 1 + d, yy = y + Math.floor(x / 12), mo = ((x % 12) + 12) % 12 + 1; return yy + '-' + ('0' + mo).slice(-2); };
+    const find = function (a) { a = String(a || '').replace(/^\s+|\s+$/g, ''); if (rows['pl:' + a]) return rows['pl:' + a]; if (rows['bs:' + a]) return rows['bs:' + a]; let hit = null; Object.keys(rows).forEach(function (q) { const r = rows[q]; if (!hit && r && String(r.name || '') === a) hit = r; }); return hit; };
+    const fyOf = function (m) { if (!fyStart) return all[0] || m; let f = fyStart; while (f > m) f = shift(f, -12); while (shift(f, 12) <= m) f = shift(f, 12); return f; };
+    /* 字句 → 構文（eval は 使わない） */
+    const lex = function (src) {
+      const t = []; let i = 0; src = String(src).replace(/[×＊]/g, '*').replace(/[÷／]/g, '/').replace(/＋/g, '+').replace(/[−－]/g, '-').replace(/（/g, '(').replace(/）/g, ')').replace(/［/g, '[').replace(/］/g, ']');
+      while (i < src.length) {
+        const c = src[i];
+        if (/\s/.test(c)) { i++; continue; }
+        if (/[0-9.]/.test(c)) { let j = i; while (j < src.length && /[0-9.,]/.test(src[j])) j++; t.push({ k: 'n', v: Number(src.slice(i, j).replace(/,/g, '')) }); i = j; continue; }
+        if ('+-*/()'.indexOf(c) >= 0) { t.push({ k: c }); i++; continue; }
+        if (c === '[') { const j = src.indexOf(']', i); if (j < 0) throw new Error('［ の 閉じが ありません'); t.push({ k: 'r', v: src.slice(i + 1, j).replace(/^\s+|\s+$/g, '') }); i = j + 1; continue; }
+        let j = i; while (j < src.length && !/[\s()+\-*/[\]]/.test(src[j])) j++;
+        const w = src.slice(i, j);
+        if (['月', '残', '累'].indexOf(w) >= 0) { if (src[j] !== '(') throw new Error(w + ' の あとに ( が 要ります'); const e = src.indexOf(')', j); if (e < 0) throw new Error(') が ありません'); t.push({ k: 'a', f: w, v: src.slice(j + 1, e) }); i = e + 1; continue; }
+        if (w === '前月' || w === '前年') { t.push({ k: 'f', v: w }); i = j; continue; }
+        throw new Error('「' + w + '」が 読めません（科目は 月(コード)・残(コード)、上の 行は [名前]）');
+      }
+      return t;
+    };
+    const parse = function (t) {
+      let p = 0;
+      const prim = function () {
+        const x = t[p++]; if (!x) throw new Error('式が 途中で 終わっています');
+        if (x.k === 'n') return { n: x.v }; if (x.k === 'r') return { r: x.v }; if (x.k === 'a') { if (!find(x.v)) throw new Error('科目「' + x.v + '」が 試算表に ありません'); return { acc: x.f, c: x.v }; }
+        if (x.k === '-') return { neg: prim() };
+        if (x.k === 'f') { if ((t[p] || {}).k !== '(') throw new Error(x.v + ' の あとに ( が 要ります'); p++; const e = sum(); if ((t[p++] || {}).k !== ')') throw new Error(') が ありません'); return { sh: x.v === '前年' ? -12 : -1, e: e }; }
+        if (x.k === '(') { const e = sum(); if ((t[p++] || {}).k !== ')') throw new Error(') が ありません'); return e; }
+        throw new Error('「' + x.k + '」の 置き場所が 変です');
+      };
+      const prod = function () { let a = prim(); while (t[p] && (t[p].k === '*' || t[p].k === '/')) { const o = t[p++].k; a = { o: o, a: a, b: prim() }; } return a; };
+      const sum = function () { let a = prod(); while (t[p] && (t[p].k === '+' || t[p].k === '-')) { const o = t[p++].k; a = { o: o, a: a, b: prod() }; } return a; };
+      const e = sum(); if (p < t.length) throw new Error('式の 終わりが 変です'); return e;
+    };
+    const byName = {}; defs.forEach(function (d) { try { d.ast = parse(lex(d.src)); } catch (e) { out.err.push(d.line + '行目（' + d.name + '）：' + e.message); } byName[d.name] = d; });
+    const val = function (r, f, m) {
+      if (f === '月') return r.mon && r.mon[m] != null ? Number(r.mon[m]) || 0 : 0;
+      if (f === '残') return r.cum && r.cum[m] != null ? Number(r.cum[m]) || 0 : 0;
+      let s = 0, q = fyOf(m); while (q <= m) { if (r.mon && r.mon[q] != null) s += Number(r.mon[q]) || 0; q = shift(q, 1); } return s;
+    };
+    const memo = {}, busy = {};
+    const ev = function (n, m) {
+      if (n == null) return null;
+      if ('n' in n) return n.n;
+      if (n.neg) { const v = ev(n.neg, m); return v == null ? null : -v; }
+      if (n.acc) return val(find(n.c), n.acc, m);
+      if (n.sh) return ev(n.e, shift(m, n.sh));
+      if ('r' in n) return rowAt(n.r, m);
+      const a = ev(n.a, m), b = ev(n.b, m); if (a == null || b == null) return null;
+      if (n.o === '+') return a + b; if (n.o === '-') return a - b; if (n.o === '*') return a * b; return b === 0 ? null : a / b;
+    };
+    const rowAt = function (name, m) {
+      const d = byName[name]; if (!d) throw new Error('［' + name + '］の 行が ありません');
+      const key = name + '|' + m; if (key in memo) return memo[key]; if (busy[key]) throw new Error('［' + name + '］が 自分を 使っています'); busy[key] = 1;
+      const v = d.ast ? ev(d.ast, m) : null; delete busy[key]; memo[key] = v; return v;
+    };
+    defs.forEach(function (d) {
+      const vals = []; let bad = '';
+      out.cols.forEach(function (m) { try { vals.push(rowAt(d.name, m)); } catch (e) { bad = e.message; vals.push(null); } });
+      if (bad && d.ast) out.err.push(d.line + '行目（' + d.name + '）：' + bad);
+      let tot = null; if (out.sum && !d.pct && !/残\s*\(|[%％]/.test(d.src)) { tot = 0; vals.forEach(function (v) { tot += v || 0; }); }
+      out.rows.push({ name: d.name, bold: d.bold, pct: d.pct, vals: vals, sum: tot });
+    });
+    return out;
+  }
+  function xtbDraw(w, R) {
+    const mk3 = function (t, c, x) { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
+    const f = function (v, pct) { if (v == null || !isFinite(v)) return '—'; return pct ? (Math.round(v * 10) / 10).toFixed(1) + '%' : Math.round(v).toLocaleString('ja-JP'); };
+    if (R.title) w.appendChild(mk3('b', null, R.title));
+    if (!R.cols.length) { w.appendChild(mk3('div', 'note', 'まだ 試算表の 月が ありません。')); }
+    else {
+      const sc = mk3('div'); sc.style.cssText = 'overflow-x:auto'; const t = mk3('table', 'xtbt'); t.style.cssText = 'border-collapse:collapse;font-size:13px;white-space:nowrap';
+      const hr = mk3('tr'); hr.appendChild(mk3('th', null, '')); R.cols.forEach(function (m) { hr.appendChild(mk3('th', null, Number(m.slice(5)) + '月')); }); if (R.sum) hr.appendChild(mk3('th', null, '合計')); t.appendChild(hr);
+      R.rows.forEach(function (r) { const tr = mk3('tr'); const th = mk3('th', null, r.name); th.style.textAlign = 'left'; if (r.bold) th.style.fontWeight = '800'; tr.appendChild(th);
+        r.vals.forEach(function (v) { const td = mk3('td', null, f(v, r.pct)); td.style.cssText = 'text-align:right;padding:2px 6px;border-bottom:1px solid #e3ddd0' + (r.bold ? ';font-weight:800' : '') + (v < 0 ? ';color:#b42318' : ''); tr.appendChild(td); });
+        if (R.sum) { const td = mk3('td', null, r.sum == null ? '' : f(r.sum, false)); td.style.cssText = 'text-align:right;padding:2px 6px;border-bottom:1px solid #e3ddd0;font-weight:700'; tr.appendChild(td); }
+        t.appendChild(tr); });
+      sc.appendChild(t); w.appendChild(sc);
+    }
+    R.notes.forEach(function (n) { w.appendChild(mk3('div', 'note', n)); });
+  }
   function cfLandDraw(w, trend, fy, orig, rev, nowYm) {
     const mk2 = function (t, c, x) { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
     const n = function (v) { return v == null ? '—' : Math.round(v).toLocaleString('ja-JP'); };
@@ -18055,7 +18169,41 @@
     if (!S.code || !HO.inp || HO.busy) return; HO.busy = 1; const code = S.code; hoMsg('保存しています…');
     gs('hoshoSave', code, HO.inp, !!pub).then(function (r) { HO.busy = 0; if (pub) { try { localStorage.removeItem('hoDraft:' + code); } catch (e) {} HO.dirty = false; try { kyLoad(); } catch (e) {} } warmSet('hoshoBase', [code], r.base); if (code !== S.code) return; HO.base = r.base; hoMsg(pub ? '🛡 保存して 顧問先の 画面の リスクに 入れました（「更新されました」と 出ます）。' : '💾 保存しました。'); if (pub) kyLoad(); }, function (e) { HO.busy = 0; hoMsg(e.message, true); });
   }
-  function kyLoad() { const code = S.code; if (!code) return; warmGo('kyoGet', [code], 0).then(function (r) { if (code !== S.code) return; kyDraw(r); }, function (e) { mtMsg('kyMsg', e.message, 'err'); }); }
+  /* ★★★ 2026-11-29 その他の 試算表（事務所）：一覧・直す・表示切替・試す・Claude に 頼む 文 */
+  const XT = { list: [], id: '', code: '' };
+  const xtSay = function (t, bad) { mtMsg('xtMsg', t, bad ? 'err' : ''); };
+  const xtTb = function () { const code = S.code, now = new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 7); return gs('tbGet', code, now, {}).then(function (d) { return { d: d, ym: now }; }); };
+  function xtLoad() { const code = S.code; if (!code || !document.getElementById('xtList')) return; if (XT.code !== code) { XT.code = code; XT.id = ''; xtForm(null); } gs('xtbGet', code).then(function (r) { if (code !== S.code) return; XT.list = r.list || []; xtList(); }, function (e) { xtSay(e.message, true); }); }
+  function xtForm(x) { XT.id = x ? x.id : ''; document.getElementById('xtName').value = x ? x.name : ''; document.getElementById('xtDef').value = x ? x.def : ''; document.getElementById('xtNote').value = x ? x.note : ''; document.getElementById('xtLeg').textContent = x ? '直す：' + x.name : '新しい 表'; document.getElementById('xtPrev').textContent = ''; }
+  function xtList() {
+    const w = document.getElementById('xtList'); w.textContent = '';
+    if (!XT.list.length) { w.appendChild(el('div', 'note', 'まだ ありません（無ければ 無いで よい）。')); return; }
+    XT.list.forEach(function (x) {
+      const b = el('div', 'bar'); b.appendChild(el('b', null, x.name)); b.appendChild(el('small', 'note', '（' + String(x.at || '').slice(0, 10) + (x.by ? '・' + x.by : '') + '）'));
+      const ed = el('button', 'btn ghost sm', '✎ 直す'); ed.type = 'button'; ed.onclick = function () { xtForm(x); document.getElementById('xtName').focus(); };
+      const pb = el('button', 'btn sm' + (x.pub ? ' pubon' : ''), x.pub ? '✓ 表示中（押すと 顧問先の 画面から 外す）' : '📣 顧問先に 表示する'); pb.type = 'button';
+      pb.onclick = function () { pb.disabled = true; gs('pubSet', S.code, 'xtb:' + x.id, !x.pub).then(function () { xtLoad(); }, function (e) { pb.disabled = false; xtSay(e.message, true); }); };
+      const dl = el('button', 'btn ghost sm', '🗑 消す'); dl.type = 'button';
+      dl.onclick = function () { if (dl.dataset.go !== '1') { dl.dataset.go = '1'; dl.textContent = 'もう一度 押すと 消す'; return; } gs('xtbDel', S.code, x.id).then(function (r) { XT.list = r.list || []; if (XT.id === x.id) xtForm(null); xtList(); xtSay('消しました'); }, function (e) { xtSay(e.message, true); }); };
+      b.appendChild(ed); b.appendChild(pb); b.appendChild(dl); w.appendChild(b);
+    });
+  }
+  function xtBind() {
+    const g = function (i) { return document.getElementById(i); }; if (!g('xtSave') || g('xtSave').dataset.on) return; g('xtSave').dataset.on = '1';
+    g('xtNew').onclick = function () { xtForm(null); };
+    g('xtTry').onclick = function () { const pv = g('xtPrev'); pv.textContent = '試算表を 読んでいます…'; xtTb().then(function (t) { pv.textContent = ''; const R = xtbCalc(g('xtDef').value, t.d.trend, t.d.fyStart, t.ym); if (R.err.length) { const e = el('div', 'note'); e.style.color = '#b42318'; e.textContent = R.err.join(' ／ '); pv.appendChild(e); } xtbDraw(pv, R); }, function (e) { pv.textContent = '読めませんでした。' + e.message; }); };
+    g('xtSave').onclick = function () { const b = g('xtSave'); b.disabled = true; gs('xtbSave', S.code, XT.id, g('xtName').value, g('xtDef').value, g('xtNote').value).then(function (r) { b.disabled = false; XT.list = r.list || []; const me = XT.list.filter(function (x) { return x.name === g('xtName').value.trim(); }).pop(); if (me) XT.id = me.id; xtList(); xtSay('残しました。［📣 顧問先に 表示する］で 顧問先の 画面に 出ます'); }, function (e) { b.disabled = false; xtSay(e.message, true); }); };
+    g('xtAsk').onclick = function () {
+      xtSay('試算表の 科目を 読んでいます…');
+      xtTb().then(function (t) {
+        const rows = (t.d.trend && t.d.trend.rows) || {}, ac = Object.keys(rows).filter(function (k) { return !rows[k].t; }).map(function (k) { return k.replace(/^(pl|bs):/, '') + ' ' + (rows[k].name || '') + '（' + (/^bs:/.test(k) ? '残高' : '発生') + '）'; });
+        const txt = ['資料回収アプリ（Ism agent）の［経営助言］→［📐 その他の 試算表］に 貼る「表の 中身（式）」を 書いてください。', '', '■ 作りたい 表：' + (g('xtName').value || '（ここに 書く。例：部門別の 粗利と 粗利率を 毎月）'), '', '■ 書き方（この 形だけ。1行に 1つ）', '名前 = 式', '・式は 数と ＋ − * / と かっこ', '・月(科目コード) … その月の 発生額　残(科目コード) … 月末の 残高　累(科目コード) … 期首から その月までの 合計', '・[名前] … 上の 行の 値　前月(式) … 1か月前　前年(式) … 12か月前', '・# で 始まる 行は 表の 題、// は メモ、> は 表の 下に 出す 一言', '・名前が * で 始まると 太字、% で 終わると 率（小数1けた）', '・@直近12 で 直近12か月、@合計 で 右に 合計の 列', '', '■ この 顧問先の 試算表に ある 科目（コード 名前）', ac.join('\n'), '', '■ 出して ほしい もの：式の 行だけ（説明は 要らない）'].join('\n');
+        const ok = function () { xtSay('コピーしました。自分の Claude に 貼って、返ってきた 式を 上の 欄に 貼って［▶ 試しに 出す］'); };
+        if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(ok, function () { g('xtPrev').textContent = txt; xtSay('下の 文を コピーしてください'); }); else { g('xtPrev').textContent = txt; xtSay('下の 文を コピーしてください'); }
+      }, function (e) { xtSay('読めませんでした。' + e.message, true); });
+    };
+  }
+  function kyLoad() { const code = S.code; if (!code) return; xtBind(); xtLoad(); warmGo('kyoGet', [code], 0).then(function (r) { if (code !== S.code) return; kyDraw(r); }, function (e) { mtMsg('kyMsg', e.message, 'err'); }); }
   /* エージェントの リスク.json／格付け.json を 下のマスに 写す（直してから 入れる） */
   function kyFill(kind, text) {
     let o = null; try { o = JSON.parse(String(text || '').replace(/^```(json)?|```$/gm, '')); } catch (e) {}
