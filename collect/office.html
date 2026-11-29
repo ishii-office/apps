@@ -18,7 +18,7 @@
 <meta name="apple-mobile-web-app-title" content="資料回収 事務所">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#0F6E5C">
-<script>window.__PAGE_VER=1795929517;</script>
+<script>window.__PAGE_VER=1795931432;</script>
 <!-- ==================================================================
      事務所の画面（パソコン・スマホ）。1枚で2つの開き方をする：
        アプリ … https://ishii-office.github.io/apps/collect/office.html
@@ -1355,6 +1355,7 @@
   .fdnode .tw { width: 22px; height: 26px; flex: none; border: 0; background: none; padding: 0; color: var(--sub); font-size: 11px; }
   .fdnode .nm { flex: 1; min-width: 0; text-align: left; border: 0; background: none; padding: 5px 4px; font-size: 14px; overflow: hidden; text-overflow: ellipsis; }
   .fdnode.on { background: var(--a-tint); } .fdnode.on .nm { font-weight: 700; color: var(--accent); }
+  .fdnode[draggable="true"] .nm { cursor: grab; } .fdnode.dragging { opacity: .45; }
   .fdnode.drop, .fdit.drop { outline: 2px dashed var(--accent); outline-offset: -2px; background: var(--a-tint); }
   .fdkids { margin-left: 14px; }
   /* 事務所フォルダのファイルを 大きく見るとき：回収資料用のボタンは 出さない */
@@ -4013,7 +4014,7 @@
     }
     box.scrollTop = top;
   }
-  function fdNode(id, name, isRoot, drive) {
+  function fdNode(id, name, isRoot, drive, parent) {
     const wrap = el('div'), open = isRoot || !!FD.open[id], kids = FD.kids[id];
     const row = el('div', 'fdnode' + (id === FD.cur && !FD.search ? ' on' : '') + (drive ? ' drv' : '')); row.dataset.id = id;
     const tw = el('button', 'tw', isRoot || (kids && !kids.length) ? '' : open ? '▼' : '▶'); tw.type = 'button'; tw.tabIndex = -1; tw.setAttribute('aria-label', open ? 'とじる' : 'ひらく');
@@ -4021,10 +4022,21 @@
     const nm = el('button', 'nm'); nm.appendChild(el('span', 'ic', '📁')); nm.appendChild(document.createTextNode(' ' + name)); nm.type = 'button'; nm.title = name + (drive ? '\n共有ドライブ（事務所の正本の置き場）' : '');
     nm.onclick = function () { if (FD.move) { fdMoveTo(id); return; } fdTreeHide(); fdGo(id); };
     row.appendChild(tw); row.appendChild(nm); if (id !== 'ALL') { fdDropBind(row, id); row.addEventListener('pointerenter', function () { fdHover({ id: id, kind: 'folder' }); }); } wrap.appendChild(row);
+    /* ★ 2026-11-29（柳田「左の フォルダの 並びで、フォルダを つかんで 別の フォルダの 上に 落とすと その中へ 移せるように」）：
+       左の 木の フォルダも つかめる（共有ドライブ・いちばん上・作っている途中の ものは つかめない）。落とす先は 前から ある fdDropBind */
+    if (!isRoot && !drive && parent && parent !== 'ALL' && id !== 'ALL' && !fdTmp(id)) {
+      row.draggable = true; nm.draggable = true;
+      row.addEventListener('dragstart', function (ev) {
+        ev.stopPropagation(); FD.drag = [{ id: id, kind: 'folder', name: name, from: parent }];
+        try { ev.dataTransfer.effectAllowed = 'move'; ev.dataTransfer.setData('text/plain', name); } catch (x) {}
+        row.classList.add('dragging');
+      });
+      row.addEventListener('dragend', function () { FD.drag = null; row.classList.remove('dragging'); fdDropClear(); });
+    }
     if (open) {
       const kb = el('div', 'fdkids');
       if (!kids) { const w = el('div', 'fdnode'); w.appendChild(el('span', 'nm', '…')); kb.appendChild(w); fdKidsLoad(id); }
-      else kids.forEach(function (k) { kb.appendChild(fdNode(k.id, k.name, false, k.drive)); });
+      else kids.forEach(function (k) { kb.appendChild(fdNode(k.id, k.name, false, k.drive, id)); });
       wrap.appendChild(kb);
     }
     return wrap;
@@ -4185,7 +4197,7 @@
     node.addEventListener('dragover', function (ev) {
       const files = ev.dataTransfer && Array.prototype.indexOf.call(ev.dataTransfer.types || [], 'Files') >= 0;
       if (!FD.drag && !files) return;
-      if (FD.drag && FD.drag.some(function (x) { return x.id === folderId; })) return;
+      if (FD.drag && FD.drag.some(function (x) { return x.id === folderId || x.from === folderId || (x.kind === 'folder' && fdUnder(folderId, x.id)); })) return;   /* ★ 自分・自分の 中・いま 入っている フォルダには 落とせない */
       ev.preventDefault(); ev.stopPropagation(); try { ev.dataTransfer.dropEffect = FD.drag ? 'move' : 'copy'; } catch (x) {}
       fdDropClear(); node.classList.add('drop');
     });
@@ -4196,6 +4208,8 @@
       const fs = ev.dataTransfer && ev.dataTransfer.files; if (fs && fs.length) fdUpload(fs, folderId);
     });
   }
+  /* id の フォルダが anc の 中（何段 下でも）に あるか。左の 木で 読んだ 分だけで 見る（読んでいない 所は サーバが 断る） */
+  function fdUnder(id, anc, n) { const ks = FD.kids[anc]; if (!ks || (n || 0) > 40) return false; return ks.some(function (k) { return k.id === id || fdUnder(id, k.id, (n || 0) + 1); }); }
   function fdDropClear() { document.querySelectorAll('#paneFold .drop, #paneFold .insb, #paneFold .insa, #paneFold .joinon').forEach(function (e) { e.classList.remove('drop', 'insb', 'insa', 'joinon'); }); $('fdWork').classList.remove('over'); }
   /* 外へ出せる大きさなら 中身を読んでおく（12MB まで。Google のスプレッドシートは エクセルの形で） */
   function fdOutReady(it) {
@@ -4267,7 +4281,7 @@
   function fdOpEnd(id) { fdOps = Math.max(0, fdOps - 1); if (!fdOps) fdSync(id); }
   function fdMove(items, toId) {
     if (!items || !items.length) return;
-    if (toId === FD.cur && !FD.search) { fdMsg('もう このフォルダの中にあります。'); return; }
+    if (items.every(function (x) { return x.from ? x.from === toId : toId === FD.cur && !FD.search; })) { fdMsg('もう このフォルダの中にあります。'); return; }
     if (toId === 'ALL') { fdMsg('いちばん上には 移せません。中のフォルダを選んでください。', 'err'); return; }
     if (fdTmp(toId) || items.some(function (x) { return fdTmp(x.id); })) { fdMsg('いま 作っている フォルダです。少し待ってから もう一度。', 'err'); return; }
     const send = items.map(function (x) { return { id: x.id, kind: x.kind }; });
@@ -4278,14 +4292,21 @@
     }
     const pick = {}; items.forEach(function (x) { pick[x.id] = 1; });
     const sn = fdSnap(), cur = FD.cur, gone = sn.folders.filter(function (x) { return pick[x.id]; });
+    /* ★ 左の 木から つかんだ ものは、元の フォルダの 並びから すぐ 消して、落とした 先を ひらいておく（2026-11-29 柳田） */
+    const froms = {}, inPath = ((FD.data && FD.data.path) || []).some(function (p) { return pick[p.id]; });
+    items.forEach(function (x) { if (x.from && x.from !== cur) { froms[x.from] = 1; if (FD.kids[x.from]) FD.kids[x.from] = FD.kids[x.from].filter(function (k) { return !pick[k.id]; }); delete FD.cache[x.from]; } });
+    if (Object.keys(froms).length && toId !== FD.info.root.id) { FD.open[toId] = 1; fdSave(); }
+    const treeBack = function () { Object.keys(froms).forEach(fdForget); fdTreeDraw(); };
     FD.data.folders = sn.folders.filter(function (x) { return !pick[x.id]; }); FD.data.files = sn.files.filter(function (x) { return !pick[x.id]; });
     FD.sel = {}; fdKeep(); fdForget(toId); gone.forEach(function (x) { fdForget(x.id); }); fdDraw(); fdBtns();
-    fdMsg(items.length + '件を 移しました。', 'ok'); fdOps++;
+    fdMsg(items.length === 1 && items[0].from ? '「' + items[0].name + '」を 移しました。' : items.length + '件を 移しました。', 'ok'); fdOps++;
     gs('foldMove', send, toId).then(function (r) {
       const k = (r.kept || []).length; fdForget(toId);
-      if (k) { fdMsg(r.moved + '件を 移しました。（' + k + '件は 移せませんでした：' + r.kept[0] + '）', 'err'); fdOps = Math.max(0, fdOps - 1); if (FD.cur === cur) fdBack(sn); fdSync(cur); return; }
+      if (k) { fdMsg(r.moved + '件を 移しました。（' + k + '件は 移せませんでした：' + r.kept[0] + '）', 'err'); fdOps = Math.max(0, fdOps - 1); if (FD.cur === cur) fdBack(sn); treeBack(); fdSync(cur); return; }
+      if (inPath) { fdOps = Math.max(0, fdOps - 1); fdReload(); return; }   /* いま 開いている フォルダ（か その 上）ごと 移したときは 道すじが 変わるので 読み直す */
+      if (Object.keys(froms).length) { fdOps = Math.max(0, fdOps - 1); if (toId === cur) fdSync(cur); else fdTreeDraw(); return; }   /* 落とした 先の 中身を 読み直して 木に 出す */
       fdOpEnd(cur);
-    }, function (e) { fdOps = Math.max(0, fdOps - 1); fdBack(sn); fdMsg('移せませんでした（元に 戻しました）。' + e.message, 'err'); });
+    }, function (e) { fdOps = Math.max(0, fdOps - 1); fdBack(sn); treeBack(); fdMsg('移せませんでした（元に 戻しました）。' + e.message, 'err'); });
   }
   function fdMoveTo(id) { const its = FD.move, cp = FD.mvCopy; FD.move = null; FD.mvCopy = false; fdTreeHide(); fdBtns(); if (cp) fdCopy(its, id); else fdMove(its, id); }
   /* ★★ コピーを置く（2026-11-16）：元は そのまま。見るだけ（回収資料）の中のものも コピーできる */
@@ -8704,7 +8725,7 @@
     Rule: { t: 'AIの考え方', pic: 'g_orule', lead: 'AI の下書きの 決まり（その顧問先だけの 科目の使い方・迷ったときの扱い）を 決めるタブです。',
       steps: ['［🤖 基礎資料を エージェントに 渡す（zip）］… 過去の 仕訳（3年分）・仕訳辞書・考え方・原則と例外・引き継ぎメモ・議事録を まとめて 渡し、顧問先カルテ・議事録の まとめ・社長に 聞くことを 作らせる。過去の 仕訳や 引き継ぎメモを 入れた とき・考え方を 変えた ときに 押す。できた zip は［📥 できあがりを 戻す］で 戻すと それぞれの 置き場に 入る（カルテは 承認するまで 案）', '「0. AI の 鍵・消費税」は ふだん 閉じて いる（AI 下書きは いまは 使わない。鍵は ハヤト・議事録の まとめに 使う）', '「原則と例外」… 左に 事務所の標準（原則）、右に この顧問先の 例外（按分の基準 など）。例外には 理由を 書いて［この顧問先の 例外を 保存］（版を 積む・zip の 原則と例外.md に 入る）。原則は 所長だけ が 直せる', 'エージェントが 戻した カルテ.md は【案】。上に「承認待ち」と 出たら［読んで 承認する］→［📥 結果と学び］で 読んで［✓ 承認して カルテに する］か［採らない（いまの カルテの まま）］（承認するまで カルテにも zip にも 入らない）', '決まりを 書いて［考え方を保存］', '仕訳辞書は「仕訳辞書を入れる口」へ 会計システムから 切り出した 辞書を ドラッグ（参考の 材料。［中身を 見る・直す］で 開ける）。経営助言（企業防衛・格付け・助言）は［経営助言］タブへ 移しました', '議事録は［保証］タブへ 移しました', '「顧問先カルテ」… ［雛形を入れる］で 12項目 → 書いて［保存（新しい版）］。Claude Code が作った カルテ.md も ここに貼って 保存（エージェントに渡す zip に いつも入ります）', '過去の仕訳から ルールを見つけるときは ボタンを押したときだけ（費用は 画面に出ます）'], tips: ['マイナンバーの書類は AI に回しません（この決まりは 変えません）'] },
     Fold: { t: 'Google共有ドライブ', lead: '事務所の Google共有ドライブを この画面から 開く・整理する タブです。',
-      steps: ['フォルダを押して 中へ', '［☑ 選ぶ］で 押したものに ✓（何枚でも）。［☑ すべて選ぶ］で ぜんぶ', '写真・PDF を押すと 大きく見る。［✏ 書きこむ］［🔴 ハンコ］', '［📮 送付物へ］で 顧問先へ送る 送付物にする', '［🖨 印刷の受け口］… PDF24 で印刷すると いま開いているフォルダに 入ります'],
+      steps: ['フォルダを押して 中へ', '［☑ 選ぶ］で 押したものに ✓（何枚でも）。［☑ すべて選ぶ］で ぜんぶ', '写真・PDF を押すと 大きく見る。［✏ 書きこむ］［🔴 ハンコ］', '［📮 送付物へ］で 顧問先へ送る 送付物にする', '［🖨 印刷の受け口］… PDF24 で印刷すると いま開いているフォルダに 入ります', 'フォルダ・ファイルを 移すときは つかんで 別の フォルダの 上に 落とす（右の 並びからでも 左の フォルダの 並びからでも。左の フォルダを 左の 別の フォルダへ 落としても 移ります）'],
       tips: ['🔒 の付いたフォルダ（回収資料）は 見るだけです', 'PDF24 の設定は 説明書「職員向け はじめての設定（Claude と PDF24）」'] },
     Send: { t: '送付物', pic: 'g_osend', lead: '申告書の控え・請求書などを 顧問先へ送るタブです。顧問先の画面の［📨 事務所から］に 届きます。',
       steps: ['顧問先を選ぶ', 'ファイルを選んで 送付ボックスを決める', '［送る］（メールでも 知らせられます）'], tips: ['送付ボックスは 顧問先の箱と同じ作り方です。［＋中に］で 箱の中に箱（例：確定申告 › 2025年分）、↑↓で並べ替え、名前を押すと変えられます。×で外しても もう送ったものは消えません。「その他」は いつも最後。箱を決めていない顧問先は 事務所の標準を使います', '承認がほしい書類は 長押し（右クリック）→［✍ 承認をお願いする］。顧問先は お名前と 登録メールに届く確認コード（二段階の本人確認）で承認し、承認証明書（PDF）が 書類と同じところにできます。顧問先と事務所に 控えのメールが届き、記録は 書き替えられない形で シート「承認ログ」に残ります', '顧問先が開くと 開いた日時が 出ます'] },
