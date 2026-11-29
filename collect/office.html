@@ -18,7 +18,7 @@
 <meta name="apple-mobile-web-app-title" content="資料回収 事務所">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#0F6E5C">
-<script>window.__PAGE_VER=1795940538;</script>
+<script>window.__PAGE_VER=1795942462;</script>
 <!-- ==================================================================
      事務所の画面（パソコン・スマホ）。1枚で2つの開き方をする：
        アプリ … https://ishii-office.github.io/apps/collect/office.html
@@ -17449,7 +17449,7 @@
     const sumN = function (rows, re, ex) { return rows.filter(function (x) { return !x.t && re.test(x.name || '') && !(ex && ex.test(x.name || '')); }).reduce(function (a, x) { return a + (Number(x.cur) || 0); }, 0); };
     const an = 12 / Math.max(1, Math.min(12, Number(mon) || 12));
     const allow = sumN(bs, /貸倒引当金/);
-    const recv = sumN(bs, /売掛金|受取手形|電子記録債権|完成工事未収入金|未収売上/, /貸倒/) - Math.abs(allow);
+    const recv = sumN(bs, /売掛金|受取手形|電子記録債権|工事未収入金|未収売上/, /貸倒/) - Math.abs(allow);
     const inv = has(bs, '1120') ? g(bs, '1120') : sumN(bs, /商品|製品|半製品|原材料|仕掛品|貯蔵品|未成工事支出金|材料/);
     const pay = sumN(bs, /買掛金|支払手形|電子記録債務|工事未払金/);
     const ex = /役員|代表者|関係会社|従業員|社長/;
@@ -17485,7 +17485,7 @@
       const n = Math.max(1, Math.round(Number(inp.officerN) || 1)), d = Math.round(p.execPay - 6000000 * n);
       if (d) { q.ord += d; q.pre += d; q.ordKeep = d; rows.push({ k: 'PL', name: '役員報酬 600万円（' + n + '名）基準', v: d, why: '役員報酬 ' + Math.round(p.execPay / 1000).toLocaleString('ja-JP') + '千円 を 基準と くらべて 経常利益を 補正（金融機関の 見方）', auto: 1 }); }
     }
-    if (inp.officerLoanEq && p.officerLoan > 0) { q.eq += p.officerLoan; rows.push({ k: 'BS', name: '役員借入金を 自己資本と みなす', v: p.officerLoan, why: '返済を 求めない 確認が あれば 金融機関が 自己資本と みる ことが ある', auto: 1, eqOnly: 1 }); }
+    if (inp.officerLoanEq && p.officerLoan > 0) { q.eq += p.officerLoan; q.officerLoan = 0;   /* ★ 2026-11-30：F+prus と 同じく ふだんは 有利子負債。自己資本と みなす ときだけ 借入から 外す */ rows.push({ k: 'BS', name: '役員借入金を 自己資本と みなす', v: p.officerLoan, why: '返済を 求めない 確認が あれば 金融機関が 自己資本と みる ことが ある', auto: 1, eqOnly: 1 }); }
     q.adjRows = rows; return q;
   }
   function fasGrade(eqR, eq, capital, net, years) {
@@ -17498,7 +17498,7 @@
   }
   /** 指標と 格付（p … fasPick か fasAdjust の あと）。repay … 年間 返済額（円・借入金一覧から） */
   function fasMetrics(p, repay) {
-    const wc = Math.max(0, p.recv + p.inv - p.pay), debt = p.st + p.lt, yosho = Math.max(0, debt - wc), cf = p.ord + p.dep - p.tax;
+    const wc = Math.max(0, p.recv + p.inv - p.pay), debt = p.st + p.lt + (p.officerLoan || 0), yosho = Math.max(0, debt - wc), cf = p.ord + p.dep - p.tax;
     const years = yosho <= 0 ? 0 : cf > 0 ? yosho / cf : null, eqR = p.asset ? p.eq / p.asset * 100 : 0, mS = p.sales / 12;
     const gr = fasGrade(eqR, p.eq, p.capital, p.net, years);
     return { wc: wc, debt: debt, yosho: yosho, cf: cf, years: years, eqR: eqR, kesson: p.eq >= 0 && p.capital > 0 && p.eq < p.capital,
@@ -17617,7 +17617,7 @@
   /** 業界中央値と くらべる 指標（業種の 表が ある ときだけ）。[名前, 値, 中央値, 単位, 高いほど 良いか] */
   function fasMedRows(p, ind) {
     const md = FAS_MED[ind]; if (!md) return [];
-    const S = p.sales, A = p.asset, P = function (a, b) { return b ? a / b * 100 : null; }, debt = p.st + p.lt;
+    const S = p.sales, A = p.asset, P = function (a, b) { return b ? a / b * 100 : null; }, debt = p.st + p.lt + (p.officerLoan || 0);
     return [['売上高総利益率', P(p.gp, S), md.gp, '%', 1], ['売上高営業利益率', P(p.op, S), md.opR, '%', 1], ['売上高経常利益率', P(p.ord, S), md.ordR, '%', 1], ['売上高販管費率', P(p.sga, S), md.sgaR, '%', 0],
       ['総資本経常利益率', P(p.ord, A), md.roaOrd, '%', 1], ['自己資本当期純利益率', p.eq > 0 ? P(p.net, p.eq) : null, md.roe, '%', 1], ['総資本回転率', A ? S / A : null, md.turn, '回', 1],
       ['売上債権回転日数', S ? p.recv / S * 365 : null, md.arDays, '日', 0], ['棚卸資産回転日数', S ? p.inv / S * 365 : null, md.invDays, '日', 0], ['買入債務回転日数', S ? p.pay / S * 365 : null, md.apDays, '日', 0],
