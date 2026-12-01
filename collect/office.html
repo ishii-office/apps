@@ -18,7 +18,7 @@
 <meta name="apple-mobile-web-app-title" content="資料回収 事務所">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#0F6E5C">
-<script>window.__PAGE_VER=1796091869;</script>
+<script>window.__PAGE_VER=1796104826;</script>
 <!-- ==================================================================
      事務所の画面（パソコン・スマホ）。1枚で2つの開き方をする：
        アプリ … https://ishii-office.github.io/apps/collect/office.html
@@ -11914,6 +11914,8 @@
     const a = document.createElement('a'); a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
     setTimeout(function () { URL.revokeObjectURL(url); }, 60000);
   }
+  /* ★ 2026-12-01（柳田）：保存した ファイルの 開き方。アプリの窓では ↓ボタンが 消えることがあるので、Ctrl＋J を 添える */
+  const DL_HINT = '　→ 保存した ファイルは Ctrl＋J（ダウンロードの 一覧）で 開けます';
   let PDF_BUSY = false;
   async function cutPdf(items, tag) {
     if (!items.length || PDF_BUSY) return;
@@ -11937,12 +11939,12 @@
       if (made.length === 1) {
         const fname = pdfFname((tag ? tag + '_' : '') + made[0].name.replace(/\.pdf$/, ''));
         saveBlob(made[0].file, fname);
-        dcMsg('PDFを切り出しました：' + fname + '（' + made[0].pages + 'ページ）' + sk);
+        dcMsg('PDFを切り出しました：' + fname + '（' + made[0].pages + 'ページ）' + sk + DL_HINT);
         return;
       }
       const zname = pdfFname(tag, '.zip');
       saveBlob(await zipFiles(made, zname), zname);
-      dcMsg('PDF ' + made.length + '個を ZIP 1つにして保存しました：' + zname + '（まとめた書類は その束で1つ、ほかは1枚ずつ）' + sk);
+      dcMsg('PDF ' + made.length + '個を ZIP 1つにして保存しました：' + zname + '（まとめた書類は その束で1つ、ほかは1枚ずつ）' + sk + DL_HINT);
     } catch (e) {
       dcMsg('PDFを作れませんでした。' + e.message, true);
     } finally { PDF_BUSY = false; btns.forEach(function (b) { b.disabled = false; }); docsTools(); }
