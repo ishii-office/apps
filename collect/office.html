@@ -18,7 +18,7 @@
 <meta name="apple-mobile-web-app-title" content="資料回収 事務所">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#0F6E5C">
-<script>window.__PAGE_VER=1796001305;</script>
+<script>window.__PAGE_VER=1796087271;</script>
 <!-- ==================================================================
      事務所の画面（パソコン・スマホ）。1枚で2つの開き方をする：
        アプリ … https://ishii-office.github.io/apps/collect/office.html
@@ -5322,6 +5322,8 @@
     $('dictTitle').textContent = '仕訳辞書の登録・編集：' + (c ? c.code + '　' + c.name : '');
     /* 回収ボックスの選び肢：その顧問先の箱 ＋ その他 ＋ 共通（どの箱にも出す） */
     S.boxes = (c ? c.boxes : []).filter(function (b) { return b !== 'その他' && b !== '年末調整書類（マイナンバー記載あり）'; }).concat(['その他']);   /* マイナンバー記載の箱は AI に回さないので 辞書の選び肢にも出さない */
+    /* ★ K-0386（2026-12-01）：回収資料の 箱の一覧・別の箱へ移す では、顧問先タブで 足した「年末調整書類（マイナンバー記載あり）」も 出す（辞書の選び肢だけ 外す。AI に回さない守りは サーバが そのまま） */
+    S.dBoxes = (c ? c.boxes : []).filter(function (b) { return b !== 'その他'; }).concat(['その他']);
     /* ★ 顧問先の箱で【非表示】にした箱（とその下の箱）は 仕訳辞書の選び肢にも出さない（2026-10-15）。
          ただし その箱の辞書を開いたとき・その箱の辞書を直すときは 選び肢に足す（足さないと 保存で「共通」に変わってしまう） */
     S.hideB = (c && c.hidden) || [];
@@ -6580,7 +6582,7 @@
     if (todo) t.classList.add('todo'); if (!items.length) t.classList.add('none');
     const ck = el('label', 'dgpk'); const ci = el('input'); ci.type = 'checkbox'; ci.checked = pkHas(b); ck.appendChild(ci); ck.appendChild(document.createTextNode(' 選ぶ')); ck.title = '仕訳化・エージェント・AI 下書きに 使う 箱に 選ぶ（いくつでも）';
     ck.addEventListener('click', function (e) { e.stopPropagation(); }); ci.addEventListener('change', function () { pkToggle(b, ci.checked); });
-    t.appendChild(ck);
+    if (b !== '年末調整書類（マイナンバー記載あり）') t.appendChild(ck);   /* ★ K-0386：マイナンバー記載の箱は AI に回さないので［選ぶ］を出さない */
     t.addEventListener('click', function () { S.dvBox = b; S.dvOff = false; docsDraw(); window.scrollTo(0, 0); });
     return t;
   }
@@ -7046,7 +7048,7 @@
   }
   function docsGrid(body, all, c) {
     const done = function (x) { return !!x.chk || stTag(x)[0] === 'gone'; };   /* 未確認の 数え方は 月分の 見出し（dMonCount）と 同じ */
-    const tops = (S.boxes || []).filter(function (b) { return b.indexOf('/') < 0; });
+    const tops = (S.dBoxes || S.boxes || []).filter(function (b) { return b.indexOf('/') < 0; });
     all.forEach(function (x) { const t = String(x.box || '').split('/')[0]; if (t && tops.indexOf(t) < 0) tops.push(t); });
     const g = el('div', 'dbgrid');
     const col = function (t, cls) { const c0 = el('div', 'dgcol ' + cls); c0.appendChild(el('div', 'dgh', t)); g.appendChild(c0); return c0; };
@@ -7120,7 +7122,7 @@
     if (S.trashView) { trashDraw(body); dcBar(); return; }
     /* ★★ 2026-11-22（石井）：回収資料は プルダウンで 年・月分・箱を 選ばず、顧問先の 画面と 同じ「箱の 一覧」から 開く。開いた 箱の 中は 年分 › 月分（スポットの 箱は 月分 なし） */
     /* ★★ 小箱（2026-11-22 石井）：中に 小箱が ある 箱を 開くと 顧問先の 画面と 同じく 小箱の 札を 出し、資料は 小箱を 開いて 見る（親の 箱に じかに 入った 資料だけ 下に 並べる） */
-    const dvKids = (S.dvBox && S.dvBox !== '*' && !S.dvOff) ? (function () { const out = [], pre = S.dvBox + '/'; (S.boxes || []).concat((S.docs || []).map(function (x) { return String(x.box || ''); })).forEach(function (b) { b = String(b || ''); if (b.indexOf(pre) !== 0) return; const k = pre + b.slice(pre.length).split('/')[0]; if (out.indexOf(k) < 0) out.push(k); }); return out; })() : [];
+    const dvKids = (S.dvBox && S.dvBox !== '*' && !S.dvOff) ? (function () { const out = [], pre = S.dvBox + '/'; (S.dBoxes || S.boxes || []).concat((S.docs || []).map(function (x) { return String(x.box || ''); })).forEach(function (b) { b = String(b || ''); if (b.indexOf(pre) !== 0) return; const k = pre + b.slice(pre.length).split('/')[0]; if (out.indexOf(k) < 0) out.push(k); }); return out; })() : [];
     const dvIn = function (b) { b = String(b || ''); if (dvKids.length) return b === S.dvBox; return !S.dvBox || S.dvBox === '*' || b === S.dvBox || b.indexOf(S.dvBox + '/') === 0; };
     try { pkBar(); } catch (e) {}
     const dvAll = S.dvBox === '*';
@@ -7176,7 +7178,7 @@
     }
     if (!both.length) { body.appendChild(el('div', 'cbox muted', 'この箱には まだ資料は届いていません。')); return; }
     /* 箱の並び：顧問先の箱（親 → 中の箱）＋ 資料にだけある箱（前の名前など） */
-    const order = (S.boxes || []).slice();
+    const order = (S.dBoxes || S.boxes || []).slice();
     both.forEach(function (it) {
       const segs = it.box.split('/');
       for (let i = 1; i <= segs.length; i++) { const p = segs.slice(0, i).join('/'); if (order.indexOf(p) < 0) order.push(p); }
@@ -11294,7 +11296,8 @@
     dmvFix();
     const bs = $('dmvBox'); bs.textContent = '';
     if (many) { const o0 = el('option', null, '（箱はそのまま）'); o0.value = ''; bs.appendChild(o0); }
-    (S.boxes || []).concat(!many && (S.boxes || []).indexOf(it.box) < 0 ? [it.box] : []).forEach(function (b) {
+    const dbs = S.dBoxes || S.boxes || [];
+    dbs.concat(!many && dbs.indexOf(it.box) < 0 ? [it.box] : []).forEach(function (b) {
       const o = el('option', null, '　'.repeat(b.split('/').length - 1) + (b.indexOf('/') >= 0 ? '└ ' : '') + bxDisp(b.split('/').pop())); o.value = b; bs.appendChild(o); });
     bs.value = many ? '' : it.box;
     $('dmvNow').textContent = many ? list.length + '件を移します' : 'いま：' + perLabel(it.period) + '［' + boxLabel(it.box) + '］　' + it.name.replace(/^\d{8}_\d{6}_/, '');
