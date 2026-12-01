@@ -18,7 +18,7 @@
 <meta name="apple-mobile-web-app-title" content="資料回収 事務所">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#0F6E5C">
-<script>window.__PAGE_VER=1796091049;</script>
+<script>window.__PAGE_VER=1796091869;</script>
 <!-- ==================================================================
      事務所の画面（パソコン・スマホ）。1枚で2つの開き方をする：
        アプリ … https://ishii-office.github.io/apps/collect/office.html
@@ -7197,6 +7197,8 @@
       const tIn = tlist.filter(function (x) { return x.box === bx; });
       const sub = list.filter(function (x) { return x.box === bx || x.box.indexOf(bx + '/') === 0; });
       const sec = el('section', 'dbox' + (depth ? ' sub' : '')); sec.dataset.box = bx;
+      /* ★ 公式LINEから の箱は 何年何月分に分けない（2026-10-27）。1つの並びにまとめる */
+      const noPer = bx === LINE_BOX || dSpot(cc0, bx);   /* ★ 2026-11-22：スポットの 箱（年末調整 など）も 月分に 分けない */
       const hd = el('div', 'dbox-h'); hd.innerHTML = D_ICON;
       const h3 = el('h3', null, bxDisp(segs[depth])); if (depth) h3.title = boxLabel(bx); hd.appendChild(h3);
       hd.appendChild(el('span', 'dbox-c', sub.length + '件'));
@@ -7217,7 +7219,7 @@
           /* ★ 大きい箱は 中の箱もいっしょに（2026-10-28） */
           const kids = sub.some(function (x) { return x.box !== bx; });
           const wb = el('button', 'dmon-b', '↗ 別ウィンドウ'); wb.type = 'button'; wb.title = 'この箱' + (kids ? '（中の箱も）' : '') + 'を 大きな作業場（別の窓）で開く。並べ替え・まとめ・バラす・名前の書き換え・PDF。ほかの箱も 別の窓で並べて開けます';
-          wb.addEventListener('click', function () { wsGo('o:' + S.code + ':' + bx + (kids ? ':sub' : ''), wsOfficeAd(S.code, bx, { sub: kids })); });
+          wb.addEventListener('click', function () { wsGo('o:' + S.code + ':' + bx + (kids ? ':sub' : ''), wsOfficeAd(S.code, bx, { sub: kids, flat: noPer })); });
           hd.appendChild(wb);
         }
       }
@@ -7225,8 +7227,6 @@
       const bIn = blist.filter(function (x) { return x.box === bx; });
       if (bIn.length) sec.appendChild(backSection(bx, bIn));
       const pers = [];
-      /* ★ 公式LINEから の箱は 何年何月分に分けない（2026-10-27）。1つの並びにまとめる */
-      const noPer = bx === LINE_BOX || dSpot(cc0, bx);   /* ★ 2026-11-22：スポットの 箱（年末調整 など）も 月分に 分けない */
       const pOf = function (x) { return noPer ? '' : x.period; };
       inBox.concat(tIn).forEach(function (x) { if (pers.indexOf(pOf(x)) < 0) pers.push(pOf(x)); });
       if (!inBox.length) pers.sort().reverse();
@@ -7308,7 +7308,7 @@
           /* ★ 小さい箱（月分）だけを 別ウィンドウで（2026-10-28） */
           if (wsOk()) {
             const wb = el('button', 'dmon-b', '↗ 別ウィンドウ'); wb.type = 'button'; wb.title = 'この月分だけを 別の窓で開く（並べ替え・まとめ・バラす・名前・PDF）';
-            wb.addEventListener('click', function () { wsGo('o:' + S.code + ':' + bx + ':p' + p, wsOfficeAd(S.code, bx, { per: p })); });
+            wb.addEventListener('click', function () { wsGo('o:' + S.code + ':' + bx + (noPer ? ':flat' : ':p' + p), wsOfficeAd(S.code, bx, noPer ? { flat: true } : { per: p }));   /* ★ 2026-12-01（林）：月分に分けない箱（公式LINEから・スポット）は 月で絞らない（前は 0枚になっていた） */ });
             row.appendChild(wb);
           }
           const can = items.filter(function (x) { return x.status !== 'done'; });
@@ -7760,7 +7760,7 @@
           o.sel = {};
           const z = zone(e); o.drag = null;
           if (z === 'c') { if (lock || dg.mem.some(ad.locked)) { wsMsg(key, '確定済みのものは まとめられません。', true); wsDraw(key); return; } const jl = [lead].concat(mem.slice(1), dg.mem), single = mem.length === 1 && dg.mem.every(function (x) { return (wsMemOf(o, ad.key(x)) || [x]).length <= 1; }); ad.join(jl); wsRec(key, '1つにまとめた', ad.split && single ? function () { ad.split(lead); } : null, function () { ad.join(jl); }); }
-          else if (ad.per(dg.mem[0]) !== ad.per(lead)) { wsMsg(key, '並べ替えは 同じ月分の中だけです（別の月分へは まん中へ落として まとめるか、移すで）。', true); wsDraw(key); }
+          else if (ad.per(dg.mem[0]) !== ad.per(lead) || (ad.ordPer && ad.ordPer(dg.mem[0]) !== ad.ordPer(lead))) { wsMsg(key, '並べ替えは 同じ月分の中だけです（別の月分へは まん中へ落として まとめるか、移すで）。', true); wsDraw(key); }
           else { const os = ad.ordSnap ? ad.ordSnap(dg.mem) : null, rm = dg.mem.slice(), bf = z === 'l'; ad.reorder(dg.mem, lead, bf); wsRec(key, '並べ替えた', os ? function () { ad.ordRestore(os); } : null, function () { ad.reorder(rm, lead, bf); }); }
         });
         g.appendChild(c);
@@ -8113,13 +8113,13 @@
       labSet: function (mem, l, say) { mem.forEach(function (it) { it.lab = l; }); try { aNchkSync(); } catch (e) {} gs('workLabel', code, mem.map(function (it) { return it.id; }), l).then(function () {}, function (e) { say('ラベルを 残せませんでした。' + e.message, true); }); },   /* ★ 2026-11-17：列「ラベル」（顧問先と 同じ色が見える） */
       qText: function (it) { return [it.name, it.memo, it.party, it.note, it.amount, it.amt].filter(function (x) { return x != null && x !== ''; }).join(' '); },
       alive: function () { return S.code === code; },
-      title: function () { return cname + '　' + boxLabel(box) + (opt.sub ? '（中の箱も）' : '') + (opt.per != null ? '　' + perLabel(opt.per) : ''); },
+      title: function () { return cname + '　' + boxLabel(box) + (opt.sub ? '（中の箱も）' : '') + (opt.per != null && !opt.flat ? '　' + perLabel(opt.per) : ''); },
       /* ★ 破棄済みも 薄く並べる（サムネイルと同じ。2026-10-29） */
-      items: function () { if (S.code !== code) return []; const hit = function (it) { return inBox(it) && (opt.per == null || it.period === opt.per); }; return (S.docs || []).filter(hit).sort(dSort).concat((S.trash || []).filter(hit)); },
+      items: function () { if (S.code !== code) return []; const hit = function (it) { return inBox(it) && (opt.flat || opt.per == null || it.period === opt.per); }; return (S.docs || []).filter(hit).sort(dSort).concat((S.trash || []).filter(hit)); },
       key: function (it) { return it.id; }, doc: function (it) { return it.set && it.setOf > 1 ? it.set : ''; }, pageN: function (it) { return it.setN || 0; },
       /* 中の箱もいっしょのときは 箱ごと・月分ごとに 区切る（並べ替えは その中だけ） */
-      per: function (it) { return opt.sub ? (it.period || '') + '\u0001' + it.box : it.period || ''; },
-      perLabel: function (p) { const a = String(p).split('\u0001'); return perLabel(a[0]) + (a.length > 1 ? '［' + boxLabel(a[1]) + '］' : ''); },
+      per: function (it) { const pp = opt.flat ? '' : it.period || ''; return opt.sub ? pp + '\u0001' + it.box : pp; },
+      perLabel: function (p) { const a = String(p).split('\u0001'); return (opt.flat ? '届いたもの（年月の区切りなし）' : perLabel(a[0])) + (a.length > 1 ? '［' + boxLabel(a[1]) + '］' : ''); },
       split: function (it) { dSplit(it); },
       splitOne: function (it, x) { dSplit(it, [x.id]); },   /* ★ 2026-11-18（ロードマップ 3）：この1枚だけ 外す */
       rotate: function (it, test, done) { const ok = !isT(it) && !fileKind(it.name); if (test || !ok) return ok; rotSet(it.id, ((S.rot[it.id] || 0) + 90) % 360); if (done) done(); return true; },
@@ -8159,6 +8159,7 @@
         if (IMG[it.id]) go(); else dWant(it.id, true, go);
       },
       reorder: function (list, to, before) { dReorder(list, to.id, before); },
+      ordPer: opt.flat ? function (it) { return it.period || ''; } : null,   /* ★ 2026-12-01：月分に分けない箱でも 並べ替えは 同じ月分の中だけ（dReorder が 月分ごと） */
       stampMany: function (mem, say) {   /* ★ 2026-11-18（ロードマップ 11）：選んだ書類の 1ページ目（まとめた書類は 先頭の1枚）の右上に 今日の受付印 */
         const leads = {}; mem.forEach(function (it) { if (isT(it) || fileKind(it.name)) return; const d = it.set || it.id; if (!leads[d]) leads[d] = it; });
         const list = Object.keys(leads).map(function (k) { return leads[k]; }); if (!list.length) { say('印を押せる書類が ありません（破棄したもの・エクセルなどは 押せません）。', true); return; }
