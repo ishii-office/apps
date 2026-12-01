@@ -18,7 +18,7 @@
 <meta name="apple-mobile-web-app-title" content="資料回収 事務所">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#0F6E5C">
-<script>window.__PAGE_VER=1796104826;</script>
+<script>window.__PAGE_VER=1796106819;</script>
 <!-- ==================================================================
      事務所の画面（パソコン・スマホ）。1枚で2つの開き方をする：
        アプリ … https://ishii-office.github.io/apps/collect/office.html
@@ -3398,7 +3398,7 @@
   let BOOT_WAIT = null;
   /* お手本の解析は ひと月ぶんを読むので 長く待つ（GAS は 6分で止まる） */
   /* ★ 2026-11-08：AI の下書き（通帳2枚を明細で読む など）は 1分を超える。60秒で切ると サーバは読み終えたのに「返事がありません」になっていた */
-  const LONG_FN = { foldUp: 300000, foldClients: 300000, tehonAnalyze: 370000, kaizenShot: 120000, aiRead: 370000, aiCheck: 370000, officeBookFromPhoto: 370000, officeDayRead: 300000, officeDayCheck: 300000, officeEspAiDate: 370000, officeEspAiDay: 370000, memoWrite: 370000, agentPack: 370000, agentReturn: 300000, agentDocAdd: 300000, agentLearnApply: 120000, minutesAdd: 300000 };
+  const LONG_FN = { foldUp: 300000, foldClients: 300000, tehonAnalyze: 370000, kaizenShot: 120000, aiRead: 370000, aiCheck: 370000, officeBookFromPhoto: 370000, officeDayRead: 300000, officeDayCheck: 300000, officeEspAiDate: 370000, officeEspAiDay: 370000, memoWrite: 370000, agentPack: 370000, agentReturn: 300000, agentDocAdd: 300000, agentLearnApply: 120000, minutesAdd: 300000, histPutMonth: 300000, histPut: 300000, acctSyncHist: 300000 };   /* ★ S1201-林-03：過去仕訳の 入れ替えは 1分を 超える ことが ある */
   /* ★ 総点検（2026-10-26）：読むだけのものは 通信がこけたら 1回だけ自動でやり直す（打ち直させない）。
      書き込みは やり直さない（二度入るので）。GAS の中（LIVE）でも 返事が来なければ時間切れにする（固まらない） */
   const NETERR = /サーバの返事がありませんでした|サーバにつながりませんでした|Failed to fetch|NetworkError|Load failed|network/i;
@@ -19027,7 +19027,7 @@
           .then(function (x) { added += x.added; skipped += x.skipped || 0; removed += x.removed || 0; });
       }
       return q;
-    }).catch(function (e) { bad = f.name + '（' + e.message + '）'; }).then(function () {
+    }).catch(function (e) { bad = f.name + '（' + e.message + '）。途中で 止まりました。同じ ファイルを もう一度 入れてください（ファイルに ある 月は 入れ替えなので ふえません）'; }).then(function () {
       const head = '過去仕訳（' + job.name + '・' + f.name + '）を ' + added.toLocaleString() + '件 入れました' + (removed ? '（同じ 月に 前に 入っていた ' + removed.toLocaleString() + '件と 入れ替え）' : '') + (skipped ? '（日付の無い行・同じ ファイル内の 重なり ' + skipped + '件は 入れず）' : '') + (bad ? '。' + bad : '') + '。';
       const more = HJ.q.length;
       /* ★ 過去仕訳から 勘定科目と補助の表を 新しいほうに合わせる（2026-11-08）。顧問先を 切り替えても その 顧問先の ぶんは 合わせる */
