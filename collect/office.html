@@ -18,7 +18,7 @@
 <meta name="apple-mobile-web-app-title" content="資料回収 事務所">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#0F6E5C">
-<script>window.__PAGE_VER=1796172197;</script>
+<script>window.__PAGE_VER=1796173426;</script>
 <!-- ==================================================================
      事務所の画面（パソコン・スマホ）。1枚で2つの開き方をする：
        アプリ … https://ishii-office.github.io/apps/collect/office.html
@@ -2218,6 +2218,7 @@
     <label>月分 <select id="tbYm" aria-label="何月分の 試算表か"></select></label>
     <span class="seg" id="tbView" role="group" aria-label="見るもの"><button type="button" data-v="bal" aria-pressed="true">勘定科目残高</button><button type="button" data-v="trend" aria-pressed="false">残高推移表</button><button type="button" data-v="graph" aria-pressed="false">グラフ</button><button type="button" data-v="yj" aria-pressed="false">予実対比</button></span>
     <span class="seg" id="tbSheet" role="group" aria-label="表"><button type="button" data-s="bs" aria-pressed="true">貸借対照表</button><button type="button" data-s="pl" aria-pressed="false">損益計算書</button><button type="button" data-s="mfg" aria-pressed="false">製造原価報告書</button></span>
+    <span class="seg" id="tbEx" role="group" aria-label="税込か 税抜か" title="税抜 … 課税の 取引の 消費税（四捨五入）を 仮払消費税等・仮受消費税等へ 分けて 出す（FX の 税抜経理と 同じ）"><button type="button" data-x="0" aria-pressed="true">税込</button><button type="button" data-x="1" aria-pressed="false">税抜</button></span>
     <label class="tbck"><input type="checkbox" id="tbSub"> 内訳表示（口座・取引先）</label>
     <label class="tbck"><input type="checkbox" id="tbZero"> 0円行を表示</label>
     <label class="tbck" id="tbModeL" hidden>表示 <select id="tbMode"><option value="cum">累計残高</option><option value="mon">各月発生</option></select></label>
@@ -6841,7 +6842,9 @@
     }
   };
   /* ★★★ 試算表タブ（2026-11-22 石井） */
-  const TB = { d: null, code: '', ym: '', view: 'bal', sheet: 'bs', open: {}, gcode: '', gkind: 'mon' };
+  const TB = { d: null, code: '', ym: '', view: 'bal', sheet: 'bs', open: {}, gcode: '', gkind: 'mon', ex: false };
+  /* ★★★ S1202-林-02：試算表の［税込］［税抜］（すべての 顧問先。元帳で確かめるの［税込］［税抜］と 同じ 覚え ＝ その パソコンで 覚える） */
+  try { TB.ex = localStorage.getItem('ledEx') === '1'; } catch (e) {}
   function tbYms() {
     const out = []; const now = new Date(); let ym = now.getFullYear() + '-' + ('0' + (now.getMonth() + 1)).slice(-2);
     for (let i = 0; i < 24; i++) { out.push(ym); ym = TBR.pm(ym, -1); }
@@ -6852,11 +6855,11 @@
     const sel = $('tbYm');
     if (!sel.options.length || TB.code !== S.code) { sel.textContent = ''; tbYms().forEach(function (m) { const o = el('option', null, perLabel(m)); o.value = m; sel.appendChild(o); }); sel.value = (S.per && S.per.length === 7 && tbYms().indexOf(S.per) >= 0) ? S.per : TBR.pm(tbYms()[0], -1); }
     const code = S.code, ym = sel.value, boxes = $('tbPick').checked ? ((S.bsel || []).length ? S.bsel : (S.box ? [S.box] : [])) : [];
-    if (!force && TB.d && TB.code === code && TB.ym === ym && JSON.stringify(TB.boxes || []) === JSON.stringify(boxes)) { tbDraw(); return; }
+    if (!force && TB.d && TB.code === code && TB.ym === ym && !!TB.d.ex === !!TB.ex && JSON.stringify(TB.boxes || []) === JSON.stringify(boxes)) { tbDraw(); return; }
     $('tbMsg').textContent = '作っています…';
     if (TB.code !== code) TB.d = null; TB.code = code; TB.ym = ym; TB.boxes = boxes;
     if (!TB.d) $('tbBody').innerHTML = '<div class="cbox muted">作っています…</div>';
-    gs('tbGet', code, ym, { boxes: boxes }).then(function (d) { if (code !== S.code || ym !== $('tbYm').value) return; TB.d = d; $('tbMsg').textContent = ''; tbDraw(); }, function (e) { $('tbMsg').textContent = '作れませんでした。' + e.message; });
+    const ex = !!TB.ex; gs('tbGet', code, ym, { boxes: boxes, ex: ex }).then(function (d) { if (code !== S.code || ym !== $('tbYm').value || ex !== !!TB.ex) return; TB.d = d; $('tbMsg').textContent = ''; tbDraw(); }, function (e) { $('tbMsg').textContent = '作れませんでした。' + e.message; });
   }
   function tbClient() { return (S.clients || []).find(function (c) { return c.code === S.code; }) || { code: S.code, name: '' }; }
   function tbDraw() {
@@ -6864,6 +6867,7 @@
     const d = TB.d, body = $('tbBody'); if (!d) return; body.textContent = '';
     document.querySelectorAll('#tbView button').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.v === TB.view)); });
     document.querySelectorAll('#tbSheet button').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.s === TB.sheet)); });
+    document.querySelectorAll('#tbEx button').forEach(function (b) { b.setAttribute('aria-pressed', String((b.dataset.x === '1') === !!TB.ex)); });
     $('tbModeL').hidden = TB.view !== 'trend' || TB.sheet === 'bs';   /* ★★ 2026-11-30 貸借対照表は 月末残高だけ */ $('tbSheet').hidden = TB.view === 'graph' || TB.view === 'yj';
     /* もと・そろい具合・確定 */
     const inf = $('tbInfo'); inf.textContent = '';
@@ -6955,6 +6959,7 @@
   $('tbYm').addEventListener('change', function () { $('tbDrill').hidden = true; tbLoad(); });
   $('tbView').addEventListener('click', function (e) { const b = e.target.closest('button'); if (!b) return; TB.view = b.dataset.v; tbDraw(); });
   $('tbSheet').addEventListener('click', function (e) { const b = e.target.closest('button'); if (!b) return; TB.sheet = b.dataset.s; tbDraw(); });
+  $('tbEx').addEventListener('click', function (e) { const b = e.target.closest('button'); if (!b) return; const x = b.dataset.x === '1'; if (x === !!TB.ex) return; TB.ex = x; try { localStorage.setItem('ledEx', x ? '1' : '0'); } catch (e2) {} try { LED.ex = x; } catch (e3) {} document.querySelectorAll('#tbEx button').forEach(function (y) { y.setAttribute('aria-pressed', String((y.dataset.x === '1') === x)); }); tbLoad(true); });
   ['tbSub', 'tbZero', 'tbMode'].forEach(function (i) { $(i).addEventListener('change', tbDraw); });
   $('tbPick').addEventListener('change', function () { tbLoad(); });
   /* ★★★ 2026-11-29（石井）予算と 同じ 言い方：［📣 この月を 確定して 顧問先に 表示する］→［✓ 表示中（押すと やめる）］ */
@@ -6967,7 +6972,7 @@
     if ((TB.d.confirmed || []).some(function (x) { return x.ym === TB.d.ym; })) { b.disabled = true; const ym0 = TB.d.ym; gs('pubSet', S.code, 'tb:' + ym0, true).then(function (pb) { b.disabled = false; if (TB.d && TB.d.ym === ym0) TB.d.pub = pb; $('tbMsg').textContent = '✓ ' + perLabel(ym0) + 'を 顧問先の 画面に 表示しました。'; tbConfPaint(); }, function (e) { b.disabled = false; $('tbMsg').textContent = e.message; }); return; }
     if (b.dataset.ok !== '1') { b.dataset.ok = '1'; b.textContent = 'もう一度 押すと ' + perLabel(TB.d.ym) + 'を 確定'; setTimeout(function () { b.dataset.ok = ''; tbConfPaint(); }, 6000); return; }
     b.dataset.ok = ''; b.disabled = true;
-    gs('tbConfirm', S.code, TB.d.ym).then(function (r) { b.disabled = false; TB.d.confirmed = r.confirmed; TB.d.pub = Object.assign({}, TB.d.pub || {}); TB.d.pub['tb:' + TB.d.ym] = true; $('tbMsg').textContent = '✓ ' + perLabel(TB.d.ym) + 'を 確定しました。顧問先の 画面にも 出ます。'; tbDraw(); }, function (e) { b.disabled = false; b.textContent = '✓ この月を 確定（顧問先の 画面にも 出す）'; $('tbMsg').textContent = e.message; });
+    gs('tbConfirm', S.code, TB.d.ym, { ex: !!TB.d.ex }).then(function (r) { b.disabled = false; TB.d.confirmed = r.confirmed; TB.d.pub = Object.assign({}, TB.d.pub || {}); TB.d.pub['tb:' + TB.d.ym] = true; $('tbMsg').textContent = '✓ ' + perLabel(TB.d.ym) + 'を 確定しました。顧問先の 画面にも 出ます。'; tbDraw(); }, function (e) { b.disabled = false; b.textContent = '✓ この月を 確定（顧問先の 画面にも 出す）'; $('tbMsg').textContent = e.message; });
   });
   $('tbImpB').addEventListener('click', function () { $('tbImp').hidden = !$('tbImp').hidden; });
   /* ★★★ 2026-11-29（石井）自計化先：① 期首の 残高（1回）＋ ② 毎月の 仕訳帳（同じ 月は 上書き） */
@@ -7065,7 +7070,7 @@
   $('tbPrint').addEventListener('click', function () {
     if (!TB.d) return; const d = TB.d;
     const t = TB.view === 'trend' ? TBR.trend(d.trend, TB.sheet, $('tbMode').value, { from: d.fyStart, zero: $('tbZero').checked }) : TBR.table(d.sheets[TB.sheet] || [], { ym: d.ym, sub: $('tbSub').checked, zero: $('tbZero').checked, open: TB.open });
-    if (!TBR.print(TBR.SN[TB.sheet], tbClient(), TB.sheet === 'bs' ? TBR.end(d.ym) + '現在' : TBR.ymL(d.fyStart) + '/01〜' + TBR.end(d.ym), t)) $('tbMsg').textContent = '印刷の 窓が 開けませんでした（ポップアップを 許してください）。';
+    if (!TBR.print(TBR.SN[TB.sheet], tbClient(), TB.sheet === 'bs' ? TBR.end(d.ym) + '現在' : TBR.ymL(d.fyStart) + '/01〜' + TBR.end(d.ym) + (d.ex ? '（税抜）' : '（税込）'), t)) $('tbMsg').textContent = '印刷の 窓が 開けませんでした（ポップアップを 許してください）。';
   });
   /* ★★ 仕訳化の 箱・月分の 札（上の［箱］の プルダウンの 代わり。2026-11-22 石井）。月分の 札＝その月分を 一括。箱・小箱は いくつでも */
   /* ★★ 2026-11-22：月分の 札は エージェントの 島に（箱は 下の 箱の 札の［選ぶ］で。同じものを 2つ 出さない） */
@@ -8909,7 +8914,7 @@
       steps: ['上の 札で 月分（「◯月分（一括）」で その月分を まとめて）と 箱・小箱を 選ぶ（いくつでも。［全部の箱］で 戻す）', '帯の［🤖 新規に渡す］（まだ 仕訳の ない 月）か［🧪 答え合わせ付きで渡す］（もう 仕訳の ある 月・研究）。その場で zip が できる（マイナンバーの書類は 入りません）', '直すのは［📗 元帳で確かめる・直す］から 手で（T／F2 で 訂正）。辞書で 仕訳する 画面は しまってあります（［📇 辞書の画面を開く］で 出せる）', '確定したものは［取込ファイル］タブへ', '［🤖 エージェントに渡す（zip）］で できた zip は 帯の 右上の［⬇ ダウンロード］で その場で 保存（30MB を 超えるときは 1／2・2／2 に 分かれるので 両方 落として 同じ フォルダに 展開）', 'エージェントは 上の帯で：［🤖 エージェントに渡す（zip）］→ 自分の Claude Code に 渡す → できあがりの zip を［⬆ できあがりを戻す］か 帯へ ドラッグ → ［📥 結果と学び］［📗 元帳で確かめる］（TKC と 同じ 伝票の形・Enter で ✓ して 次へ。写真は 先に 読んでおくので 速く 押しても 追いつきます）'],
       tips: ['スマホの［📗 元帳で確かめる］は 上から 下（上に 科目・下に 元帳／上に 写真・下に 伝票）。下の［✓ 次へ］［‹ 前］［✎ 訂正］［案1］［案2］［↩ 戻る］で 進みます', 'その顧問先だけの 決まりは［AIの考え方］へ'] },
     Tb: { t: '試算表', lead: '仕訳化で 確かめた 仕訳から 試算表（TKC の 勘定科目残高と 同じ 形）を 作る タブです。途中でも 作れます。',
-      steps: ['★ 2026-11-30 貸借対照表の 推移表・グラフは 月末残高（グラフは［月末残高］［月の 増減］）。科目を ダブルクリック（スマホは ダブルタップ）で グラフ。▸ の 付いた 科目は 1回目で 口座ごとの 行が 開き、口座を ダブルクリックで その 口座の グラフ。スマホで 横に スライドしても 科目の 列は 左に 止まる', '自計化先・過去の 試算表 …［AIの考え方］の 3つの 入れ口（過去の仕訳・期首の 試算表・新しい 月の 仕訳帳）で 入れる（試算表の［📥 会計システムの データを 入れる（自計化先・期首・前年）］からは 入れない）。期首は いくつでも、仕訳は 月ごとに 入れ替え', '仕訳から 試算表・推移表・グラフ・前年同月・口座別・元帳まで ぜんぶ 出る（推移表の CSV は 要りません）。前の 期の 仕訳を 入れれば 経営助言の 予算の［📥 前年の 実績から 入れる］も 入る', '口座別の 期首 … FX からは 口座別の 残高が 出ないので、同じ ところの「口座別の 期首」で 入れる。口座が 1つの 科目は 科目の 期首を その 口座へ（推測）。2つ 以上は 金額と「期首」か「◯月末の 残高（通帳）」を 選んで［口座別の 期首を 保存］。入れて いない ぶんは「口座 未入力の 残り」', 'その月を 確定すると 顧問先の スマホにも 試算表が 出る（企業防衛の 数字にも 使える）。同じ 枠で 仕訳・元帳・キャッシュフロー計算書 などを 月と 種類を 選んで 預けられる（［帳票の ファイルを 選ぶ］）', '月分を 選ぶと 前月末 ＋ 当月の 増減（仕訳化で 確定した 仕訳・元帳で ✓ した 伝票）＝ 当月末。✓ 前の 伝票は 黄色の「仮」', '［勘定科目残高］［残高推移表］［グラフ］と［貸借対照表］［損益計算書］［製造原価報告書］を 切り替える。［内訳表示（口座・取引先）］［0円行を表示］', '科目を ダブルクリック → 口座別 → もう一度 ダブルクリックで 元帳 →［伝票を開く］で 元帳で確かめるの その伝票（写真つき・［✎ 訂正］で 直せる）。仕訳化で 確定した 仕訳は［✎ 仕訳を 直す］で 仕訳化の その 1件へ', '［選んだ 箱だけ（途中の 試算表）］… 回収資料・仕訳化の 札で 選んだ 箱の ぶんだけで 当月を 出す（全部 そろっていなくても 作れる）', '［📣 この月を 確定して 顧問先に 表示する］… 仮が 無ければ 確定できる。確定した 月が 顧問先の 画面の「📊 試算表」に 出て、経営助言の「📥 確定した 試算表から 入れる」の 材料にも なる', '［🖨 印刷・PDF（A4）］… TKC の 紙と 同じ 形で 印刷'],
+      steps: ['★ 2026-11-30 貸借対照表の 推移表・グラフは 月末残高（グラフは［月末残高］［月の 増減］）。科目を ダブルクリック（スマホは ダブルタップ）で グラフ。▸ の 付いた 科目は 1回目で 口座ごとの 行が 開き、口座を ダブルクリックで その 口座の グラフ。スマホで 横に スライドしても 科目の 列は 左に 止まる', '自計化先・過去の 試算表 …［AIの考え方］の 3つの 入れ口（過去の仕訳・期首の 試算表・新しい 月の 仕訳帳）で 入れる（試算表の［📥 会計システムの データを 入れる（自計化先・期首・前年）］からは 入れない）。期首は いくつでも、仕訳は 月ごとに 入れ替え', '仕訳から 試算表・推移表・グラフ・前年同月・口座別・元帳まで ぜんぶ 出る（推移表の CSV は 要りません）。前の 期の 仕訳を 入れれば 経営助言の 予算の［📥 前年の 実績から 入れる］も 入る', '口座別の 期首 … FX からは 口座別の 残高が 出ないので、同じ ところの「口座別の 期首」で 入れる。口座が 1つの 科目は 科目の 期首を その 口座へ（推測）。2つ 以上は 金額と「期首」か「◯月末の 残高（通帳）」を 選んで［口座別の 期首を 保存］。入れて いない ぶんは「口座 未入力の 残り」', 'その月を 確定すると 顧問先の スマホにも 試算表が 出る（企業防衛の 数字にも 使える）。同じ 枠で 仕訳・元帳・キャッシュフロー計算書 などを 月と 種類を 選んで 預けられる（［帳票の ファイルを 選ぶ］）', '月分を 選ぶと 前月末 ＋ 当月の 増減（仕訳化で 確定した 仕訳・元帳で ✓ した 伝票）＝ 当月末。✓ 前の 伝票は 黄色の「仮」', '［勘定科目残高］［残高推移表］［グラフ］と［貸借対照表］［損益計算書］［製造原価報告書］を 切り替える。［内訳表示（口座・取引先）］［0円行を表示］', '［税込］［税抜］… 税抜は 課税の 取引の 消費税を 仮払消費税等・仮受消費税等へ 分けて 出す（FX の 税抜経理と 同じ）。選んだ ほうを その パソコンで 覚える（元帳で確かめると 同じ）。確定するときは 選んでいる ほうで 顧問先の 画面に 出る。FX の 仕訳帳が 入っている 月は それだけで 作る（エージェントの 元帳は 足さない）', '科目を ダブルクリック → 口座別 → もう一度 ダブルクリックで 元帳 →［伝票を開く］で 元帳で確かめるの その伝票（写真つき・［✎ 訂正］で 直せる）。仕訳化で 確定した 仕訳は［✎ 仕訳を 直す］で 仕訳化の その 1件へ', '［選んだ 箱だけ（途中の 試算表）］… 回収資料・仕訳化の 札で 選んだ 箱の ぶんだけで 当月を 出す（全部 そろっていなくても 作れる）', '［📣 この月を 確定して 顧問先に 表示する］… 仮が 無ければ 確定できる。確定した 月が 顧問先の 画面の「📊 試算表」に 出て、経営助言の「📥 確定した 試算表から 入れる」の 材料にも なる', '［🖨 印刷・PDF（A4）］… TKC の 紙と 同じ 形で 印刷'],
       tips: ['［予実対比］… 経営助言タブの ① 予算で 決めた 予算と 実績を 当月・期首からの 累計で 比べる（差・達成率・期首からの 累計の 折れ線（緑＝実績・橙＝予算））。売上高が マイナスの 月が 出たら 推移表が「当月」の まま 入って いるので、もう一度 貼る（累計に 直して 入る）。顧問先の 画面にも 出ます', '当月の 借方・貸方（計上額）も FX と 同じに 出したいときは、上の 月分で その月を 選んで、FX の［勘定科目残高］の CSV も［📥 会計システムの データを 入れる（自計化先・期首・前年）］から 入れる（前月末・前年同月も 入ります）。CSV に「2026年09月30日現在」などが あれば その 月で 入る。月を まちがえて 入れたら 正しい 月分を 選んで 入れ直す（同じ 月は 上書き）', '途中の 月でも 推移表と グラフは 出ます（確定しなくても 見られる）', 'エージェントが 作った 試算表は 使いません。仕訳化で 確かめた ものだけが 積み上がります'] },
     Out: { t: '取込ファイル', pic: 'g_oout', lead: '確定した仕訳を 会計ソフト（FX）へ 取り込むファイルにする タブです。',
       steps: ['処理済ボックス（月分・箱）を選ぶ', 'ファイルにして 保存する', 'FX で 取り込む'], tips: [] },
