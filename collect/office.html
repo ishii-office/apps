@@ -18,7 +18,7 @@
 <meta name="apple-mobile-web-app-title" content="資料回収 事務所">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#0F6E5C">
-<script>window.__PAGE_VER=1796169701;</script>
+<script>window.__PAGE_VER=1796171103;</script>
 <!-- ==================================================================
      事務所の画面（パソコン・スマホ）。1枚で2つの開き方をする：
        アプリ … https://ishii-office.github.io/apps/collect/office.html
@@ -2929,7 +2929,7 @@
     <button type="button" id="fdSend" disabled title="選んだファイルを 顧問先の 送付ボックスへ入れる（顧問先には まだ見えない。送るのは［送付物］タブで）">📮 送付物へ</button>
     <button type="button" id="fdDel" disabled>🗑 ゴミ箱へ</button>
     <button type="button" id="fdMail" disabled title="選んだファイルを Gmail の下書きに 添付する（Gmail へは つかんで落としても 渡せないので ここから）">✉ Gmailに添付</button>
-    <button type="button" id="fdJoin" disabled title="選んだ PDF・画像を 並んでいる順に 1つの PDF にまとめる（元のファイルは そのまま）">🧷 まとめる</button>
+    <button type="button" id="fdJoin" disabled title="選んだ PDF・画像を 選んだ順に 1つの PDF に 束ねる（DocuWorks の 束ねる。元のファイルは そのまま）">🗂 束ねる</button><button type="button" id="fdBara" disabled title="選んだ PDF を 1ページずつの PDF に ばらす（同じフォルダに 置く。元のファイルは そのまま）">✂ ばらす</button>
     <select id="fdConv" disabled aria-label="選んだファイルを 別の形に変換する" title="選んだファイルを 別の形にして 同じフォルダに置く（元は そのまま）"><option value="">🔁 変換…</option><option value="pdf">PDF にする（画像・ワードから）</option><option value="jpg">画像（JPEG）にする（PDF・ワードから。ページごと）</option><option value="docx">ワードにする（PDF・画像から。文字を読み取る）</option><option value="mkpdf">書きこみ入りの PDF にする（✏ のある PDF・画像から）</option></select>
     <button type="button" id="fdDrive" title="いま開いているフォルダを Google ドライブで開く">↗ Google ドライブで開く</button>
     <button type="button" id="fdReload" title="読み直す">↻</button>
@@ -4248,7 +4248,8 @@
     $('fdCp').textContent = FD.move && FD.mvCopy ? '✕ コピーをやめる' : '📋 コピーを置く';
     if (mv) $('fdMv').disabled = !!FD.mvCopy;
     const j = $('fdJoin'), cv = $('fdConv'); j.dataset.off = okJ && !lk && !top && !mv && !FD.search ? '' : '1'; cv.dataset.off = okC && !lk && !top && !mv && !FD.search ? '' : '1';
-    j.disabled = FDB.run || j.dataset.off === '1'; cv.disabled = FDB.run || cv.dataset.off === '1'; j.textContent = okJ ? '🧷 まとめる（' + ks.length + '）' : '🧷 まとめる';
+    j.disabled = FDB.run || j.dataset.off === '1'; cv.disabled = FDB.run || cv.dataset.off === '1'; j.textContent = okJ ? '🗂 束ねる（' + ks.length + '）' : '🗂 束ねる';
+    { const bz = $('fdBara'), okB = n >= 1 && ks.every(function (k) { return k === 'pdf'; }); bz.dataset.off = okB && !lk && !top && !mv && !FD.search ? '' : '1'; bz.disabled = FDB.run || bz.dataset.off === '1'; }   /* ★ K-0393 */
   }
   function fdModePaint() { document.querySelectorAll('#fdMode button').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.m === FD.mode)); }); }
   /* 小さい絵：画像と PDF だけ。12枚ずつ・1回に1往復 */
@@ -4740,23 +4741,50 @@
     }
     return { pages: out, cut: doc.numPages > n };
   }
-  function fdBusy(on) { FDB.run = on; ['fdJoin', 'fdConv'].forEach(function (i) { const e = $(i); if (e) e.disabled = on || e.dataset.off === '1'; }); }
+  function fdBusy(on) { FDB.run = on; ['fdJoin', 'fdConv', 'fdBara'].forEach(function (i) { const e = $(i); if (e) e.disabled = on || e.dataset.off === '1'; }); }
   function fdDoneReload(t, bad) { return fdReload().then(function () { fdMsg(t, bad ? 'err' : 'ok'); }); }
   /* まとめる */
   async function fdJoin(list) {
-    const its = Array.isArray(list) ? list : FD.items.filter(function (x) { return FD.sel[x.id]; });
+    /* ★ K-0393：［🗂 束ねる］（前の［🧷 まとめる］）。ボタンからは 選んだ順（DocuWorks と同じ）。まん中へ落としたときは 落とされたほうが先 */
+    const its = Array.isArray(list) ? list : Object.keys(FD.sel).map(function (id) { return FD.items.find(function (x) { return x.id === id; }); }).filter(Boolean);
     if (FDB.run || its.length < 2) return;
-    if (its.some(function (x) { const k = fdKind(x); return k !== 'pdf' && k !== 'img'; })) { fdMsg('まとめられるのは PDF と 画像です（DocuWorks・エクセル・ワードは 先に PDF にしてください）。', 'err'); return; }
+    if (its.some(function (x) { const k = fdKind(x); return k !== 'pdf' && k !== 'img'; })) { fdMsg('束ねられるのは PDF と 画像です（DocuWorks・エクセル・ワードは 先に PDF にしてください）。', 'err'); return; }
     const to = FD.cur; fdBusy(true);
     try {
-      const u8 = await fdPdfOf(its, function (i, n) { fdMsg('まとめています… ' + i + ' / ' + n); });
-      if (u8.length > ((FD.info && FD.info.maxMb) || 20) * 1048576) throw new Error('まとめたものが 大きすぎます（20MB まで）。少なく選んで まとめてください。');
+      const u8 = await fdPdfOf(its, function (i, n) { fdMsg('束ねています… ' + i + ' / ' + n); });
+      if (u8.length > ((FD.info && FD.info.maxMb) || 20) * 1048576) throw new Error('束ねたものが 大きすぎます（20MB まで）。少なく選んで 束ねてください。');
       fdMsg('保存しています…');
-      let name = fdBase(its[0].name) + '_まとめ.pdf';
-      for (let n = 2; FD.items.some(function (x) { return x.name === name; }) && n < 100; n++) name = fdBase(its[0].name) + '_まとめ(' + n + ').pdf';   /* 同じ名前を 2つ作らない */
+      let name = fdBase(its[0].name) + '_束ね.pdf';
+      for (let n = 2; FD.items.some(function (x) { return x.name === name; }) && n < 100; n++) name = fdBase(its[0].name) + '_束ね(' + n + ').pdf';   /* 同じ名前を 2つ作らない */
       await gs('foldUp', to, name, 'application/pdf', fdU8b64(u8));
-      fdBusy(false); await fdDoneReload(its.length + 'つを 1つの PDF に まとめました（「' + name + '」。元のファイルは そのままです）。');
+      fdBusy(false); await fdDoneReload(its.length + 'つを 1つの PDF に 束ねました（「' + name + '」。元のファイルは そのままです）。');
     } catch (e) { fdBusy(false); fdMsg(e.message, 'err'); }
+  }
+  /* ★ K-0393：［✂ ばらす］… 選んだ PDF を 1ページずつの PDF に（同じフォルダに「名前-p001.pdf」…。中身は そのまま。元は そのまま＝共有ドライブの 決まり） */
+  async function fdBara() {
+    const its = FD.items.filter(function (x) { return FD.sel[x.id] && fdKind(x) === 'pdf'; });
+    if (FDB.run || !its.length) return;
+    const dest = FD.cur; fdBusy(true);
+    let made = 0, one = 0; const bad = [], have = {}; FD.items.forEach(function (x) { have[x.name] = 1; });
+    try {
+      const L = await pdflib();
+      for (let i = 0; i < its.length; i++) {
+        const it = its[i], head = (i + 1) + ' / ' + its.length + ' 「' + it.name + '」 ';
+        try {
+          fdMsg(head + '開いています…');
+          const src = await L.PDFDocument.load(b64bytes((await fdBytes(it)).b64), { ignoreEncryption: true }), n = src.getPageCount();
+          if (n < 2) { one++; continue; }
+          for (let p = 0; p < n; p++) {
+            const nm = fdBase(it.name) + '-p' + ('00' + (p + 1)).slice(-3) + '.pdf'; if (have[nm]) continue;
+            fdMsg(head + 'ばらしています… ' + (p + 1) + ' / ' + n + 'ページ');
+            const d = await L.PDFDocument.create(); d.addPage((await d.copyPages(src, [p]))[0]);
+            await gs('foldUp', dest, nm, 'application/pdf', fdU8b64(await d.save())); have[nm] = 1; made++;
+          }
+        } catch (e) { bad.push(it.name + '（' + e.message + '）'); }
+      }
+    } catch (e) { bad.push(e.message); }
+    fdBusy(false);
+    await fdDoneReload((made ? made + 'ページに ばらしました（同じフォルダに 1ページずつの PDF を 置きました。元は そのままです）。' : 'ばらしたものは ありません。') + (one ? '（1ページだけの PDF ' + one + 'つは そのまま）' : '') + (bad.length ? '　できなかったもの：' + bad.slice(0, 3).join('、') : ''), bad.length && !made);
   }
   /* 変換。to … 'pdf'・'jpg'・'docx' */
   async function fdConvert(to) {
@@ -4828,6 +4856,7 @@
   }
   (function fdBind2() {
     $('fdJoin').onclick = fdJoin;
+    $('fdBara').onclick = fdBara;   /* ★ K-0393 */
     $('fdConv').addEventListener('change', function () { const v = this.value; this.value = ''; if (v) fdConvert(v); });
   })();
 
@@ -7665,6 +7694,9 @@
       qi.addEventListener('input', function () { (WS[key] || o).q = qi.value; wsQApply(key); }); qi.addEventListener('keydown', function (e) { if (e.key === 'Escape') { qi.value = ''; (WS[key] || o).q = ''; wsQApply(key); qi.blur(); } });   /* ★ 2026-11-18：開き直したあと 古い控えに書かないよう いまの WS[key] へ */
       sz.appendChild(qi); setTimeout(function () { wsQApply(key); }, 0);
       /* ★ 2026-11-18（ロードマップ 11）：選んだ書類 ぜんぶに 同じ印を まとめて押す（DocuWorks の 複数文書への 一括貼り付け） */
+      /* ★★ K-0393（DocuWorks の 束ねる・ばらす）：選んだ札（Ctrl／Shift＋押す・Ctrl＋A）で。束ねる順 ＝ 選んだ順 */
+      if (ad.bind) { const bb = E('button', null, '🗂 束ねる'); bb.type = 'button'; bb.title = '札を選んで（Ctrl を押しながら 束ねたい順に 押す）押すと、選んだ PDF・写真を その順に 1つの PDF に 束ねます（元は 破棄したもの へ。戻せる）'; bb.addEventListener('click', function () { const ks = Object.keys(o.sel || {}).filter(function (k) { return o.sel[k]; }), out = []; ks.forEach(function (k) { const m = (o.seq || []).find(function (q) { return ad.key(q[0]) === k; }); if (m) m.forEach(function (x) { out.push(x); }); }); if (out.length < 2) { wsMsg(key, '束ねる札を 2つ以上 選んでください（Ctrl を押しながら 束ねたい順に 押す）。', true); return; } o.sel = {}; ad.bind(out, function (t, err) { wsMsg(key, t, err); }); }); sz.appendChild(bb); }
+      if (ad.bara) { const bb = E('button', null, '✂ ばらす'); bb.type = 'button'; bb.title = '札を選んで押すと、何ページもある PDF を 1ページずつに ばらします（📎 まとめた書類は 1枚ずつに 戻す。元の PDF は 破棄したもの へ）'; bb.addEventListener('click', function () { const ks = Object.keys(o.sel || {}).filter(function (k) { return o.sel[k]; }); const mem = ad.items().filter(function (x) { return ks.indexOf(ad.key(x)) >= 0; }); if (!mem.length) { wsMsg(key, 'ばらす札を 先に 選んでください（押す・Ctrl＋押す）。札の［✂ ばらす］でも できます。', true); return; } o.sel = {}; ad.bara(mem, function (t, err) { wsMsg(key, t, err); }); }); sz.appendChild(bb); }
       if (ad.stampMany) { const sb = E('button', null, '🔴 選んだ書類に 受付印'); sb.type = 'button'; sb.title = '札を選んで（Shift・Ctrl＋押す／Ctrl＋A）押すと、選んだ書類の 1ページ目の 右上に 今日の受付印を押します'; sb.addEventListener('click', function () { const sel = Object.keys(o.sel || {}).filter(function (k) { return o.sel[k]; }); const mem = ad.items().filter(function (x) { return sel.indexOf(ad.key(x)) >= 0; }); if (!mem.length) { wsMsg(key, '先に 札を選んでください（押す・Shift／Ctrl＋押す・Ctrl＋A）。', true); return; } sb.disabled = true; ad.stampMany(mem, function (t, err) { wsMsg(key, t, err); sb.disabled = false; }); }); sz.appendChild(sb); }
       /* ★★ 2026-11-18（ロードマップ 16）：回覧トレイ。選んだ書類を 事務所の人に回す（見た・承認の しるしは 右上の［📋 回覧］） */
       if (ad.circ) { const cb = E('button', null, '📋 回覧に回す'); cb.type = 'button'; cb.title = '札を選んでから押すと、事務所の人に 回せます（相手の右上の［📋 回覧］に入り、見た・承認の しるしが あなたに返ります）';
@@ -7735,6 +7767,8 @@
         const ft = E('div', 'ft'); if (c._lab) ft.appendChild(c._lab); ft.appendChild(E('span', 'x', wsPgText(key, mem)));   /* ★ 2026-11-17：PDF は 本当のページ数（何ページもある PDF が「1ページ」と出ていた） */
         /* ★ バラす（2026-10-28）：まとめた書類を 1枚ずつに */
         if (ad.split && mem.length > 1 && !lock) { const sb = E('button', 'hpdf', '✂ バラす'); sb.type = 'button'; sb.title = 'この書類を 1枚ずつに戻す'; sb.addEventListener('click', function (e) { e.stopPropagation(); const m0 = mem.slice(); ad.split(lead); if (ad.join) wsRec(key, 'バラした', function () { ad.join(m0); }, function () { ad.split(m0[0]); }); }); sb.addEventListener('mousedown', function (e) { e.stopPropagation(); }); ft.appendChild(sb); }
+        /* ★ K-0393：何ページもある PDF の札に［✂ ばらす］（1ページずつに） */
+        if (ad.bara && mem.length === 1 && !lock && /\.pdf$/i.test(ad.name(lead) || '') && WSPG[ad.key(lead)] > 1) { const sb = E('button', 'hpdf', '✂ ばらす'); sb.type = 'button'; sb.title = 'この PDF を 1ページずつに ばらす（' + WSPG[ad.key(lead)] + 'ページ → ' + WSPG[ad.key(lead)] + 'つ。元は 破棄したもの へ）'; sb.addEventListener('click', function (e) { e.stopPropagation(); ad.bara([lead], function (t, err) { wsMsg(key, t, err); }); }); sb.addEventListener('mousedown', function (e) { e.stopPropagation(); }); ft.appendChild(sb); }
         if (ad.pdfBtn) { const pb = ad.pdfBtn(mem); if (pb) ft.appendChild(pb); }
         c.appendChild(ft);
         const wm = wsActs(o, c, mem, E);
@@ -8121,6 +8155,7 @@
       per: function (it) { const pp = opt.flat ? '' : it.period || ''; return opt.sub ? pp + '\u0001' + it.box : pp; },
       perLabel: function (p) { const a = String(p).split('\u0001'); return (opt.flat ? '届いたもの（年月の区切りなし）' : perLabel(a[0])) + (a.length > 1 ? '［' + boxLabel(a[1]) + '］' : ''); },
       split: function (it) { dSplit(it); },
+      bind: function (list, say) { convertDocs(list, 'bind', say); }, bara: function (list, say) { baraDocs(list, say); },   /* ★ K-0393：束ねる・ばらす */
       splitOne: function (it, x) { dSplit(it, [x.id]); },   /* ★ 2026-11-18（ロードマップ 3）：この1枚だけ 外す */
       rotate: function (it, test, done) { const ok = !isT(it) && !fileKind(it.name); if (test || !ok) return ok; rotSet(it.id, ((S.rot[it.id] || 0) + 90) % 360); if (done) done(); return true; },
       /* ★ K-0307：伝票の日付（日ごとに並ぶ箱）。確定済みも 直せる・破棄したものは 出さない */
@@ -8869,7 +8904,7 @@
       tips: ['［⏺ とりあえず 録りはじめる］… 急ぐ ときは これ。行き先（顧問先か 所内か）は ［⏹ 終わる］ ときに 選ぶ。画面を 開いた 直後（用意が できる 前）は 右下に［🎙 ハヤト］が 出て、押すと その場で 録りはじめる', '［🎙 ハヤト］… 事務所の AI（AI ハヤト）で、議事録の 録音も ここ 1つ。押すと はじめに「👤 この 顧問先の 議事録」（開いて いる 顧問先が 選ばれて いる。プルダウンで 選び直せる）か「🏢 所内の 議事録（会議・研修・ふだんの 会話）」を 選び、そのまま 聞きはじめる（途中で 画面を 替えても 行き先は 変わらない）。話が 別の 顧問先に 移ったら、録音中の［🔀 この 議事録に 切り替える］か、はっきり「次は ◯◯さん」と 言うと とめずに 切り替わる（それまでの 分は 前の 行き先の 議事録に 入って まとまる）。［⏹ 終わる］→［✓ はい］の あとは すぐ「どの 議事録？」に 戻る。聞いている あいだ「ハヤト、◯◯さんの 試算表を 出して」「ハヤト、この 判断 合ってる？」と 呼ぶと 声と 画面で 答える（顧問先の 議事録の ときは その 顧問先を 前提に 答える）。［⏹ 終わる］で 止めると「◯◯の 議事録で よかったですか？」── 種類・題を 選んで［✓ はい（議事録に 入れて まとめる）］で 議事録に 入り、すぐ エージェントが まとめる（顧問先＝ご報告・巡回の 下書き・カルテ候補・聞くこと。所内＝決まったこと・やること・事務所の 標準の 候補・確かめる こと）。行き先は［🏢 所内に 変える］で 変えられる。［🗑 残さない］は 2回 押して 捨てる。途中で 閉じても 聞いた 文字は その 端末に 残り、次に 押すと 確かめて 入れられる。顧問先の 議事録の ときは 音声も 原本として 残る。話し手は 自動では 分からない（AI が 呼びかけから 推測して 添える）。答えごとに 絵が しぐさを する。［🎨 マイエージェント］で 名前・絵・声（男性／女性・速さ・高さ。［▶ 声を 試す］で 聞ける。Edge なら 自然な 声）を 自分用に（その 名前で 呼ぶと 答える）。録音中は 画面を 消さない。ほかの タブを 見ても・✕ を 押しても 録音は 続く（✕ は 小さく するだけ）。スマホで ほかの アプリに 切り替えた あいだは ブラウザが 聞くのを 休み、戻ると ひとりでに 聞き直す。［▣ 小さくする］で 右下に 小さく、［🔈 声で 答える］で 声の 入り切り。Chrome か Edge で 開く', 'タブを 右クリック →［新しいタブで開く］［別ウィンドウで開く］で 複数の 画面を 並べて 使えます（いまの 顧問先・月分を 引き継ぐ。Ctrl＋クリック・中ボタンでも 新しいタブ）', '紫の枠「📩」のマスは お願いを送ったのに まだ届いていない月分です', '画面が古いときは 上に「新しくなりました」が出ます。［開き直す］で 新しくなります'] },
     Docs: { t: '回収資料・仕訳化', pic: 'g_odocs', lead: '届いた資料を 箱ごとに 確かめ、そのまま エージェントに渡して 仕訳を作り、元帳で 確かめる タブです（前の 回収資料と 仕訳化を 1つに しました）。',
       steps: ['上の［🤖 エージェントに渡す］の 島：月分の 札で 月分、下の 箱の 札の［選ぶ］で 箱・小箱を 選んで［🤖 新規に渡す］（まだ 仕訳の ない 月）か［🧪 答え合わせ付きで渡す］（研究）。できた zip は 島の 中の［⬇ ダウンロード］。zip を Claude Code に 投げる だけで よい（指示は 要らない。zip の 中に Claude への 指示が 入っている。zip は 共有ドライブの 1回ぶんの フォルダ G:\\共有ドライブ\\…\\_エージェントに渡す に できている。ダウンロード 不要）。ブラウザの Claude Code は［⬇ 全部まとめてダウンロード］で 保存して 添付', 'できあがりは Claude Code が 同じ フォルダの「結果」に 置けば アプリが ひとりでに 拾う（［📂 フォルダの できあがりを 拾う］でも）。ほかに［⬆ できあがりを戻す］か 島へ ドラッグ。半年・1年・気づき・書面添付 などは［⚙ ほかの渡し方（半年・1年・気づき・書面添付 など）］', '右の［📗 元帳チェック］の 島：［📗 元帳で確かめる・直す］［📥 結果と学び］［📊 試算表へ］［📤 取込ファイルへ］。しまってある 辞書の 画面は［📇 辞書の画面を開く］', '上で 顧問先を選ぶと 箱の一覧（📦 毎月の箱／🗓 スポットの箱／📁 事務所の箱）。箱を押すと その中（年分 › 月分）。［‹ 箱の一覧へ］で 戻る。［▤ すべての箱を 並べて見る］で 箱を またいで さがす', '中に 小箱が ある 箱を 押すと 顧問先の 画面と 同じく 小箱の 札が 出る（小箱の 中で 年分 › 月分）', '📁 事務所の箱 … 返済予定表・概算減価償却の一覧表 など 通年の 参照資料を［＋ ファイルを 入れる］（顧問先からは 見えない・エージェントの zip に いつも 入る）。名前は［⚙ 事務所の箱を 決める］', 'まとまった PDF（スキャナで 何十枚も 1つに なったもの）は 大きく見るで［✂ 1ページずつに分ける］。1ページ ＝ 1つの 資料に なり、元の PDF は 破棄したものへ（戻せます）', '赤い枠の［⚠ 二重では？］… 先に届いた写真と 同じ写真・同じ日付と金額と相手・同じ字（日付・合計）。二重なら その写真を 破棄、ちがえば 2回押して「二重ではない」（顧問先には 聞かない）', '写真を押すと 大きく見る（← → で前後、Enter で 確認済にして次へ。スマホは 2本指で つまむと 拡大・縮小、拡大中は 指で 動かして 端まで 見られる。上のボタンは 折り返して 全部 並ぶ。［⬇ 保存］で その書類を パソコン・スマホに保存。［↗ 別ウィンドウ］の 大きく見る にも［⬇ 保存］）', '選んで 下の帯から［✓ 確認済］［⊘ 対象外にする］［📎 まとめる］［↪ 別の箱へ移す］［破棄］', '［PDF切り出し］［🖨 印刷］［✉ Gmailに添付］で 外へ', '［📂 フォルダへ写す］で Google共有ドライブの 好きなフォルダへ コピー', '［🤖 エージェントに渡す（zip）］で その月分の材料を zip に（自分の Claude Code に渡して 仕訳を作ってもらう）', '試算表の［📈 気づき］は 月次のあと、巡回監査の前に 1回（社長面談の 論点の下書き）。資料が多くて zip に 入りきらないときは「半年分」で 2回に 分ける', '戻した結果は［📥 結果と学び］で 見る。学びは ✓ して カルテへ（次の zip から エージェントに 渡る）。年一の先は「1年分」に ✓、試算表からの 社長面談の論点は［📈 気づき（試算表から）］', '［📚 事務所の標準体系］で 記帳の考え方・科目の標準・企業防衛の考え方を 自分の Claude Code に 入れておく（分からないことは そこで 聞く）', '［✅ 要る資料のチェック表］で その顧問先の 要る資料を そろえてから 投げる（はじめは［過去の仕訳からの案］を ✓ して 足す。毎月の ✗ は［📨 足りない資料を 顧問先に お願い］）', '月別減価償却確認表・返済予定表 などは［🤖 エージェントに渡す（zip）］→［📎 事務所の資料（通年）］に 足す（月に しばられず zip に いつも入る）', '書面添付の下書き・標準保障額・格付けは［🤖 エージェントに渡す（zip）］の［📝 書面添付の下書き］［🛡 標準保障額］［🏦 格付け］。様式・算定書・Fプラスの資料は［📎 事務所の資料（通年）］→［📚 事務所共通の資料］に 入れておく', 'Claude Code の できあがりは zip にして［🤖 エージェントに渡す（zip）］→［⬆ できあがりを戻す］で 戻す（エージェント研究 1回として 集計に 数える）', '戻したら［📗 元帳で確かめる］… TKC と同じ形（月別の残高 → 口座別 → 総勘定元帳 → 伝票）。伝票は 左に 写真（預金は 通帳の行）、右に 10行。Enter で ✓ して 次の伝票・0 で 前・T（F2）で 訂正・1・2 で エージェントの 別の案・Esc で 戻る。全部 ✓ で［📤 取り込みファイルにする］（FX の 一括読み込み。使った箱は 処理済ボックスへ）', '元帳の［損益計算書］は［税込］［税抜］を 選べる（税抜は 消費税を 四捨五入で 引く＝FX の 税抜経理と 同じ。総勘定元帳も 同じ 向き）。預金・現金の 残高は 出納帳の 前月繰越、ほかの 貸借は 取り込んだ 試算表の 月末に 合わせる'],
-      tips: ['［🗂 束ねる］… 下の バーで 選んだ 書類（PDF・写真・まとめた書類）を 選んだ順に 1つの PDF に（DocuWorks と 同じ。書きこみ・ハンコも 写る。元は 破棄したもの へ・戻せる）。［✂ ばらす］… 何ページもある PDF を 1ページずつに（元の PDF は 破棄したもの へ）。まとめた書類を 選ぶと 1枚ずつに 戻す', '補助簿の 🍸 売上日報は、行を 押すと 下の 欄で 直せます（AI が 作った 🤖 の日を 正しい 売上表に 合わせる など）。［この日を 保存］で 保存（現金は 1日の売上 − キャッシュレス）。🤖 の日を 直すと AI が その顧問先の 直しを 覚えて 次から 読むときに 使います（メモに 直した わけを 書くと 伝わります）', '赤い「NEW」… 前に その箱を 開いたあとに 顧問先から 届いた資料（札の 届いた日時の 前）。箱の一覧には 箱ごとに「NEW 3」。札を 見たら 🔔 お知らせも 見たことになります。［↗ 別ウィンドウ］の 札にも 状態の 前に 赤い「NEW」。見ている あいだは NEW のまま、顧問先を 替えるか 開き直すと 消えます（自分の担当・補助担当の顧問先・直近30日。事務所が 入れたもの・確認済には 付きません）', '日ごとの箱（売上伝票など）は、日を選ばずに 届いたものも AI が 日付を読んで その日に並べます（札の左上に「🤖 10/12」。ちがう月の日付なら その月分へ移します）。別ウィンドウで 開いても 同じように 日ごとの見出しで 並びます。前から届いていて 日の無いものは 月分の見出しの［🤖 日付を読む］で 読めます（1回に 25件まで・1枚 0.03〜0.05円ほど）。手書きの日付を先に読み、夜0時すぎに出した 日計は 前の日に並べます', '日付を 人が付けた（直した）月分は、見出しの［🤖 日付の読み方を確かめる］で AI に もう一度読ませて 何件 合ったかを 数えられます（日は 書きかえません）。ちがったものは「AI → 正しい日」で 知らせ、覚えて 次から AI に 伝えます。🤖 の日を 直したときも 同じように 覚えます', '日ごとの箱の写真を 押して 大きく見ると、上の帯の左に 何月何日の伝票か（📅 10月3日（土）。🤖 は AI が読んだ日・日が無ければ 赤い「📅 日付なし」）。ちがうときは 右の欄で 正しい日を選ぶと すぐ直ります（ちがう月の日なら その月分へ移ります。確定済みでも 直せます）。［↗ 別ウィンドウ］の 大きく見る でも 同じです', 'パソコンのファイルは 箱へ ドラッグ＆ドロップで入れられます（フォルダごと落とすと 中のファイルが全部入ります）', '🍸 売上日報（現金）の 箱は 上の「補助簿」の［🤖 写真から日報］か、売上伝票の 箱を 開いたときの 見出しの［🤖 写真から 売上日報を まとめて作る］（どちらも 同じ）で 月の 小窓を 開き、［‹ 前の月］［次の月 ›］で 作る月を 選んで［🤖 写真から ◯月分の 売上日報を まとめて作る］を 押すと、日報が まだ無い日（数字が 1つも 入っていない日）の 売上伝票・日計の 写真を AI が 読んで 1日ずつ 作ります（届いた 写真だけ。書いてある日は さわりません。日付の 無い 写真は 伝票の 日付を 読んで その日に 入れます）。作った日は 🤖 の 印。顧問先が 確かめて 保存すると 消えます', '書きこむ道具に ➜ 矢印・◯ 丸（顧問先と そろえた）。日付印は［🔴 ハンコ］。ハンコの色は ハンコを選んでから 上の色（赤・黒・青…・🎨）で、大きさは ハンコの帯の 左の「大きさ 小・中・大・特大」で 押す前に選べます（この端末が覚える。押したハンコを選んで 変えても よい）。登録した画像のハンコは［🎨 画像のハンコも この色で］を入れると 選んだ色で塗って押せます（もう一度押すと 元の色）。最後に使った道具と色は 次に［書きこむ］を押したとき そのまま選んであります（置いたら外れるのは これまでどおり）。別ウィンドウの「🔎 名前・中の文字で探す」で 名前・メモ・下書き・写真や PDF の字（Google ドライブの 無料の文字起こし。マイナンバーは 読まない）から 絞れます。札の下の 丸を押すと 色のラベル（要確認・あとで・済み）を付けて 色で絞れます（顧問先の画面にも 同じ色が出ます）。PDF の札には 本当のページ数', '書きこみは［↶ 元に戻す］［↷ やり直す］（Ctrl＋Z／Ctrl＋Y）。［✍ ペン］で なぞったとおりの 手書きの線（顧問先と そろえた）。［📋 書いたもの］で 一覧（押すと そこへ飛んで 選ぶ）。別ウィンドウで 大きく見ると 左に ページの一覧（押すと そのページ・つかんで 順番）。［✂ このページを外す］［🗑 このページだけ］［↻ 回す］も。別ウィンドウで 札を選んで［🔴 選んだ書類に 受付印］を押すと まとめて押せます。別ウィンドウの 名前・まとめる・バラす も Ctrl＋Z で 元に戻せます', 'キーボード（DocuWorks と同じ）：Shift＋押す＝前に押した札から まとめて選ぶ／Ctrl＋A＝全部選ぶ／F2＝選んだ1つの名前を書き換え／Esc＝選ぶのをやめる。大きく見るでは PageUp・PageDown・Home（最初）・End（最後）。札の大きさは 下の「札の大きさ」か Ctrl＋ホイール', '破棄したものは［破棄したもの］から戻せます', '［✏ 書きこむ］で 文字・線・枠・ハンコ（事務所だけ）', '書きこむ途中でも［🔍＋］［🔍－］・ホイール（PDF は Ctrl＋ホイール）で 拡大・縮小。拡大中に 道具を選んでいなければ つかんで動かす。別ウィンドウで書きこむときも［🔍＋］［🔍－］［元の大きさ］'] },
+      tips: ['［🗂 束ねる］… 下の バー（［↗ 別ウィンドウ］では 上の 帯。札を Ctrl＋押す で 束ねたい順に 選ぶ）で 選んだ 書類（PDF・写真・まとめた書類）を 選んだ順に 1つの PDF に（DocuWorks と 同じ。書きこみ・ハンコも 写る。元は 破棄したもの へ・戻せる）。［✂ ばらす］… 何ページもある PDF を 1ページずつに（元の PDF は 破棄したもの へ。別ウィンドウでは 何ページもある PDF の 札にも［✂ ばらす］）。まとめた書類を 選ぶと 1枚ずつに 戻す', '補助簿の 🍸 売上日報は、行を 押すと 下の 欄で 直せます（AI が 作った 🤖 の日を 正しい 売上表に 合わせる など）。［この日を 保存］で 保存（現金は 1日の売上 − キャッシュレス）。🤖 の日を 直すと AI が その顧問先の 直しを 覚えて 次から 読むときに 使います（メモに 直した わけを 書くと 伝わります）', '赤い「NEW」… 前に その箱を 開いたあとに 顧問先から 届いた資料（札の 届いた日時の 前）。箱の一覧には 箱ごとに「NEW 3」。札を 見たら 🔔 お知らせも 見たことになります。［↗ 別ウィンドウ］の 札にも 状態の 前に 赤い「NEW」。見ている あいだは NEW のまま、顧問先を 替えるか 開き直すと 消えます（自分の担当・補助担当の顧問先・直近30日。事務所が 入れたもの・確認済には 付きません）', '日ごとの箱（売上伝票など）は、日を選ばずに 届いたものも AI が 日付を読んで その日に並べます（札の左上に「🤖 10/12」。ちがう月の日付なら その月分へ移します）。別ウィンドウで 開いても 同じように 日ごとの見出しで 並びます。前から届いていて 日の無いものは 月分の見出しの［🤖 日付を読む］で 読めます（1回に 25件まで・1枚 0.03〜0.05円ほど）。手書きの日付を先に読み、夜0時すぎに出した 日計は 前の日に並べます', '日付を 人が付けた（直した）月分は、見出しの［🤖 日付の読み方を確かめる］で AI に もう一度読ませて 何件 合ったかを 数えられます（日は 書きかえません）。ちがったものは「AI → 正しい日」で 知らせ、覚えて 次から AI に 伝えます。🤖 の日を 直したときも 同じように 覚えます', '日ごとの箱の写真を 押して 大きく見ると、上の帯の左に 何月何日の伝票か（📅 10月3日（土）。🤖 は AI が読んだ日・日が無ければ 赤い「📅 日付なし」）。ちがうときは 右の欄で 正しい日を選ぶと すぐ直ります（ちがう月の日なら その月分へ移ります。確定済みでも 直せます）。［↗ 別ウィンドウ］の 大きく見る でも 同じです', 'パソコンのファイルは 箱へ ドラッグ＆ドロップで入れられます（フォルダごと落とすと 中のファイルが全部入ります）', '🍸 売上日報（現金）の 箱は 上の「補助簿」の［🤖 写真から日報］か、売上伝票の 箱を 開いたときの 見出しの［🤖 写真から 売上日報を まとめて作る］（どちらも 同じ）で 月の 小窓を 開き、［‹ 前の月］［次の月 ›］で 作る月を 選んで［🤖 写真から ◯月分の 売上日報を まとめて作る］を 押すと、日報が まだ無い日（数字が 1つも 入っていない日）の 売上伝票・日計の 写真を AI が 読んで 1日ずつ 作ります（届いた 写真だけ。書いてある日は さわりません。日付の 無い 写真は 伝票の 日付を 読んで その日に 入れます）。作った日は 🤖 の 印。顧問先が 確かめて 保存すると 消えます', '書きこむ道具に ➜ 矢印・◯ 丸（顧問先と そろえた）。日付印は［🔴 ハンコ］。ハンコの色は ハンコを選んでから 上の色（赤・黒・青…・🎨）で、大きさは ハンコの帯の 左の「大きさ 小・中・大・特大」で 押す前に選べます（この端末が覚える。押したハンコを選んで 変えても よい）。登録した画像のハンコは［🎨 画像のハンコも この色で］を入れると 選んだ色で塗って押せます（もう一度押すと 元の色）。最後に使った道具と色は 次に［書きこむ］を押したとき そのまま選んであります（置いたら外れるのは これまでどおり）。別ウィンドウの「🔎 名前・中の文字で探す」で 名前・メモ・下書き・写真や PDF の字（Google ドライブの 無料の文字起こし。マイナンバーは 読まない）から 絞れます。札の下の 丸を押すと 色のラベル（要確認・あとで・済み）を付けて 色で絞れます（顧問先の画面にも 同じ色が出ます）。PDF の札には 本当のページ数', '書きこみは［↶ 元に戻す］［↷ やり直す］（Ctrl＋Z／Ctrl＋Y）。［✍ ペン］で なぞったとおりの 手書きの線（顧問先と そろえた）。［📋 書いたもの］で 一覧（押すと そこへ飛んで 選ぶ）。別ウィンドウで 大きく見ると 左に ページの一覧（押すと そのページ・つかんで 順番）。［✂ このページを外す］［🗑 このページだけ］［↻ 回す］も。別ウィンドウで 札を選んで［🔴 選んだ書類に 受付印］を押すと まとめて押せます。別ウィンドウの 名前・まとめる・バラす も Ctrl＋Z で 元に戻せます', 'キーボード（DocuWorks と同じ）：Shift＋押す＝前に押した札から まとめて選ぶ／Ctrl＋A＝全部選ぶ／F2＝選んだ1つの名前を書き換え／Esc＝選ぶのをやめる。大きく見るでは PageUp・PageDown・Home（最初）・End（最後）。札の大きさは 下の「札の大きさ」か Ctrl＋ホイール', '破棄したものは［破棄したもの］から戻せます', '［✏ 書きこむ］で 文字・線・枠・ハンコ（事務所だけ）', '書きこむ途中でも［🔍＋］［🔍－］・ホイール（PDF は Ctrl＋ホイール）で 拡大・縮小。拡大中に 道具を選んでいなければ つかんで動かす。別ウィンドウで書きこむときも［🔍＋］［🔍－］［元の大きさ］'] },
     In: { t: '仕訳化', pic: 'g_oin', lead: '届いた資料を エージェントに渡して 仕訳を作り、元帳で 確かめて 確定する タブです（AI 下書きは 止めました）。',
       steps: ['上の 札で 月分（「◯月分（一括）」で その月分を まとめて）と 箱・小箱を 選ぶ（いくつでも。［全部の箱］で 戻す）', '帯の［🤖 新規に渡す］（まだ 仕訳の ない 月）か［🧪 答え合わせ付きで渡す］（もう 仕訳の ある 月・研究）。その場で zip が できる（マイナンバーの書類は 入りません）', '直すのは［📗 元帳で確かめる・直す］から 手で（T／F2 で 訂正）。辞書で 仕訳する 画面は しまってあります（［📇 辞書の画面を開く］で 出せる）', '確定したものは［取込ファイル］タブへ', '［🤖 エージェントに渡す（zip）］で できた zip は 帯の 右上の［⬇ ダウンロード］で その場で 保存（30MB を 超えるときは 1／2・2／2 に 分かれるので 両方 落として 同じ フォルダに 展開）', 'エージェントは 上の帯で：［🤖 エージェントに渡す（zip）］→ 自分の Claude Code に 渡す → できあがりの zip を［⬆ できあがりを戻す］か 帯へ ドラッグ → ［📥 結果と学び］［📗 元帳で確かめる］（TKC と 同じ 伝票の形・Enter で ✓ して 次へ。写真は 先に 読んでおくので 速く 押しても 追いつきます）'],
       tips: ['スマホの［📗 元帳で確かめる］は 上から 下（上に 科目・下に 元帳／上に 写真・下に 伝票）。下の［✓ 次へ］［‹ 前］［✎ 訂正］［案1］［案2］［↩ 戻る］で 進みます', 'その顧問先だけの 決まりは［AIの考え方］へ'] },
@@ -8901,7 +8936,7 @@
       steps: ['★ 入れ口（過去仕訳・期首の 試算表・新しい 月・仕訳辞書）は ドラッグでも［ファイルを選ぶ］でも 同じ。落とすと 箱の 中に「受け取りました：ファイル名（入れています…）」→「✓ 入れました」か 理由が 出る。過去仕訳を 入れている 最中でも 期首の 試算表は 落として よい', '［🤖 基礎資料を エージェントに 渡す（zip）］… 過去の 仕訳（3年分）・仕訳辞書・考え方・原則と例外・引き継ぎメモ・議事録を まとめて 渡し、顧問先カルテ・議事録の まとめ・社長に 聞くことを 作らせる。過去の 仕訳や 引き継ぎメモを 入れた とき・考え方を 変えた ときに 押す。できた zip は［📥 できあがりを 戻す］で 戻すと それぞれの 置き場に 入る（カルテは 承認するまで 案）', 'FX からの 切り出し方 … それぞれの 入れ口の［📷 FX の どこから 切り出す？］に 絵が ある。仕訳帳・勘定科目残高（年月を 期首の 月に 合わせる）・仕訳辞書とも FX の 画面の 右上の［切り出し］マークで できた CSV を そのまま ドラッグ。入れて いる あいだは「少々 お待ちください・あと 約◯分」、ちがう データなら そう 返す（勘定科目残高を 仕訳の 口に 入れたら 期首の 口へ 回す）。仕訳辞書の 口には「入っている もの：仕訳辞書 何件」', '★1. 材料をそろえる の 入れ口は 3つ … ①「過去の仕訳を入れる口」に 今までの 仕訳（3年分 など）、②「期首の 試算表を 入れる口」に FX の 勘定科目残高の CSV を ドラッグ（2期前・1期前 など いくつでも。CSV に 日付が 無いときは 左の 月）、③「新しい 月の 仕訳帳を 入れる口」に 確定した 月の 仕訳帳。仕訳は ファイルに ある 月を いつも 入れ替える（上書き）ので、まちがえたら 入れ直すだけ。勘定科目と補助の表も ひとりでに 合わせる。期首は 1つでも 前も 後も 仕訳から 積むので、試算表の 前年同月・推移表・予算の［📥 前年の 実績から 入れる］まで そろう。入れて いる あいだは 画面の 下に「📥 過去仕訳を 入れています」（ほかの タブでも 続ける）', '「0. AI の 鍵・消費税」は ふだん 閉じて いる（AI 下書きは いまは 使わない。鍵は ハヤト・議事録の まとめに 使う）', '「原則と例外」… 左に 事務所の標準（原則）、右に この顧問先の 例外（按分の基準 など）。例外には 理由を 書いて［この顧問先の 例外を 保存］（版を 積む・zip の 原則と例外.md に 入る）。原則は 所長だけ が 直せる', 'エージェントが 戻した カルテ.md は【案】。上に「承認待ち」と 出たら［読んで 承認する］→［📥 結果と学び］で 読んで［✓ 承認して カルテに する］か［採らない（いまの カルテの まま）］（承認するまで カルテにも zip にも 入らない）', '決まりを 書いて［考え方を保存］', '仕訳辞書は「仕訳辞書を入れる口」へ 会計システムから 切り出した 辞書を ドラッグ（参考の 材料。［中身を 見る・直す］で 開ける）。経営助言（企業防衛・格付け・助言）は［経営助言］タブへ 移しました', '議事録は［保証］タブへ 移しました', '「顧問先カルテ」… ［雛形を入れる］で 12項目 → 書いて［保存（新しい版）］。Claude Code が作った カルテ.md も ここに貼って 保存（エージェントに渡す zip に いつも入ります）', '過去の仕訳から ルールを見つけるときは ボタンを押したときだけ（費用は 画面に出ます）'], tips: ['マイナンバーの書類は AI に回しません（この決まりは 変えません）'] },
     Fold: { t: 'Google共有ドライブ', lead: '事務所の Google共有ドライブを この画面から 開く・整理する タブです。',
       steps: ['フォルダを押して 中へ', '［☑ 選ぶ］で 押したものに ✓（何枚でも）。［☑ すべて選ぶ］で ぜんぶ', '写真・PDF を押すと 大きく見る。［✏ 書きこむ］［🔴 ハンコ］', '［📮 送付物へ］で 顧問先へ送る 送付物にする', '［🖨 印刷の受け口］… PDF24 で印刷すると いま開いているフォルダに 入ります', 'フォルダ・ファイルを 移すときは つかんで 別の フォルダの 上に 落とす（右の 並びからでも 左の フォルダの 並びからでも。左の フォルダを 左の 別の フォルダへ 落としても 移ります）'],
-      tips: ['🔒 の付いたフォルダ（回収資料）は 見るだけです', 'PDF24 の設定は 説明書「職員向け はじめての設定（Claude と PDF24）」'] },
+      tips: ['［🗂 束ねる］… 選んだ PDF・画像を 選んだ順に 1つの PDF に（Ctrl を押しながら 束ねたい順に 押す。PDF の まん中へ 落としても 束ねる）。［✂ ばらす］… 選んだ PDF を 1ページずつの PDF に。どちらも 同じフォルダに 置き、元は そのまま', '🔒 の付いたフォルダ（回収資料）は 見るだけです', 'PDF24 の設定は 説明書「職員向け はじめての設定（Claude と PDF24）」'] },
     Send: { t: '送付物', pic: 'g_osend', lead: '申告書の控え・請求書などを 顧問先へ送るタブです。顧問先の画面の［📨 事務所から］に 届きます。',
       steps: ['顧問先を選ぶ', 'ファイルを選んで 送付ボックスを決める', '［送る］（メールでも 知らせられます）'], tips: ['送付ボックスは 顧問先の箱と同じ作り方です。［＋中に］で 箱の中に箱（例：確定申告 › 2025年分）、↑↓で並べ替え、名前を押すと変えられます。×で外しても もう送ったものは消えません。「その他」は いつも最後。箱を決めていない顧問先は 事務所の標準を使います', '承認がほしい書類は 長押し（右クリック）→［✍ 承認をお願いする］。顧問先は お名前と 登録メールに届く確認コード（二段階の本人確認）で承認し、承認証明書（PDF）が 書類と同じところにできます。顧問先と事務所に 控えのメールが届き、記録は 書き替えられない形で シート「承認ログ」に残ります', '顧問先が開くと 開いた日時が 出ます'] },
     Kaizen: { t: '改善要望', pic: 'g_okaizen', lead: 'アプリへの 要望・顧問先から 聞いたことを 書いて、直してもらうタブです。',
@@ -11546,18 +11581,20 @@
   let CONV_RUN = false;
   /* ★ K-0393：束ねる … 選んだ書類を 選んだ順に つないで 1つの PDF（PDF に変換 と 同じ 作り。書きこみも ページを 数え直して 残す） */
   function bindDoc(list) {
+    list = (list || []).filter(function (x) { return !(S.trash || []).includes(x); });
     const mem = []; dDocsOf(list || []).forEach(function (x) { dOutMem(x).forEach(function (y) { if (mem.indexOf(y) < 0) mem.push(y); }); });
     if (dDocsOf(list || []).length < 2 || mem.some(function (x) { return x.status === 'done' || fileKind(x.name); })) return null;
     return mem;
   }
   /* ★ K-0393：ばらす … 何ページもある PDF を 1ページずつに（大きく見るの［✂ 1ページずつに分ける］と同じ）。📎 まとめた書類は バラす */
-  async function baraDocs(list) {
-    if (CONV_RUN) { dcMsg('いま 変換しています。終わるまで お待ちください。', true); return; }
+  async function baraDocs(list, say) {
+    say = say || dcMsg;
+    if (CONV_RUN) { say('いま 変換しています。終わるまで お待ちください。', true); return; }
     const sets = [], pdfs = [], seen = {};
-    (list || []).forEach(function (x) { if (x.set && x.setOf > 1) { if (!seen[x.set]) { seen[x.set] = 1; sets.push(x); } } else if (x.pdf && pdfs.indexOf(x) < 0) pdfs.push(x); });
-    if (!sets.length && !pdfs.length) { dcMsg('ばらせるものが ありません（何ページもある PDF か、📎 まとめた書類を 選んでください）。', true); return; }
-    if (sets.concat(pdfs).some(function (x) { return x.status === 'done'; })) { dcMsg('確定済みのものは ばらせません（仕訳を取り消してから）。', true); return; }
-    if (pdfs.some(function (x) { return x.mynum; })) { dcMsg('マイナンバーの 書類は 分けません。', true); return; }
+    (list || []).filter(function (x) { return !(S.trash || []).includes(x); }).forEach(function (x) { if (x.set && x.setOf > 1) { if (!seen[x.set]) { seen[x.set] = 1; sets.push(x); } } else if (x.pdf && pdfs.indexOf(x) < 0) pdfs.push(x); });
+    if (!sets.length && !pdfs.length) { say('ばらせるものが ありません（何ページもある PDF か、📎 まとめた書類を 選んでください）。', true); return; }
+    if (sets.concat(pdfs).some(function (x) { return x.status === 'done'; })) { say('確定済みのものは ばらせません（仕訳を取り消してから）。', true); return; }
+    if (pdfs.some(function (x) { return x.mynum; })) { say('マイナンバーの 書類は 分けません。', true); return; }
     sets.forEach(function (x) { dSplit(x); });
     if (!pdfs.length) return;
     const code = S.code; CONV_RUN = true;
@@ -11565,31 +11602,32 @@
     try {
       for (let i = 0; i < pdfs.length; i++) {
         const it = pdfs[i], head = 'ばらしています… ' + (i + 1) + ' / ' + pdfs.length + '　';
-        dcMsg(head);
+        say(head);
         try {
           const f = await fetchFulls([it], function () {}), v = f[it.id];
           if (!v || v.t !== 'pdf' || !v.b64) throw new Error('PDF を 読めませんでした（大きすぎるかも）');
-          pages += await pdfSplitRun(v.b64, function (pg, last) { return gs('officePdfSplit', code, it.id, pg, last); }, function (t) { dcMsg(head + t); });
+          pages += await pdfSplitRun(v.b64, function (pg, last) { return gs('officePdfSplit', code, it.id, pg, last); }, function (t) { say(head + t); });
         } catch (e) { if (/1ページしか/.test(e.message)) one++; else ng.push(docTitle([it]) + '（' + e.message + '）'); }
       }
     } finally { CONV_RUN = false; }
     S.dcpick = false; S.dcsel = {};
     if (code === S.code) { docsLoad(true); trashLoad(); }
-    dcMsg((pages ? '✂ ' + pages + 'ページを 1ページずつ に ばらしました（元の PDF は 破棄したものへ。戻せます）。' : '') + (one ? '（1ページだけの PDF ' + one + '件は そのまま）' : '') + (ng.length ? '　ばらせなかったもの：' + ng.join('・') : ''), !pages && !sets.length);
+    say((pages ? '✂ ' + pages + 'ページを 1ページずつ に ばらしました（元の PDF は 破棄したものへ。戻せます）。' : '') + (one ? '（1ページだけの PDF ' + one + '件は そのまま）' : '') + (ng.length ? '　ばらせなかったもの：' + ng.join('・') : ''), !pages && !sets.length);
   }
-  async function convertDocs(list, to) {
-    if (CONV_RUN) { dcMsg('いま 変換しています。終わるまで お待ちください。', true); return; }
+  async function convertDocs(list, to, say) {
+    say = say || dcMsg;
+    if (CONV_RUN) { say('いま 変換しています。終わるまで お待ちください。', true); return; }
     const bind = to === 'bind'; if (bind) to = 'pdf';
     const bm = bind ? bindDoc(list) : null;
-    if (bind && !bm) { dcMsg('束ねるものを 2つ以上 選んでください（確定済み・エクセルなどは 束ねません）。', true); return; }
+    if (bind && !bm) { say('束ねるものを 2つ以上 選んでください（確定済み・エクセルなどは 束ねません）。', true); return; }
     const docs = bind ? [bm] : convDocs(list, to);
-    if (!docs.length) { dcMsg(to === 'img' ? '画像に変換できる PDF がありません（確定済み・エクセルなどは 変換しません）。' : 'PDF に変換できるものがありません（確定済み・エクセルなどは 変換しません）。', true); return; }
+    if (!docs.length) { say(to === 'img' ? '画像に変換できる PDF がありません（確定済み・エクセルなどは 変換しません）。' : 'PDF に変換できるものがありません（確定済み・エクセルなどは 変換しません）。', true); return; }
     const code = S.code; CONV_RUN = true;
     const out = [], ng = [];
     try {
       for (let di = 0; di < docs.length; di++) {
         const mem = docs[di], head = '変換しています… ' + (di + 1) + ' / ' + docs.length + '　' + docTitle(mem);
-        dcMsg(head);
+        say(head);
         try {
           const fulls = await fetchFulls(mem, function () {});
           if (mem.some(function (x) { const v = fulls[x.id]; return !v || (v.t !== 'pdf' && v.t !== 'img'); })) throw new Error('大きすぎて ここでは開けません');
@@ -11599,7 +11637,7 @@
               if (!m.pdf) { seq.push(m.id); continue; }
               const pdf = await lib.getDocument(Object.assign({ data: b64bytes(fulls[m.id].b64) }, PDF_OPT)).promise;
               for (let p = 1; p <= pdf.numPages; p++) {
-                dcMsg(head + '（' + p + ' / ' + pdf.numPages + 'ページ）');
+                say(head + '（' + p + ' / ' + pdf.numPages + 'ページ）');
                 const pg = await pdf.getPage(p), v0 = pg.getViewport({ scale: 1 });
                 const sc = Math.min(3, 2000 / Math.max(v0.width, v0.height)), vp = pg.getViewport({ scale: sc });
                 const c = document.createElement('canvas'); c.width = Math.round(vp.width); c.height = Math.round(vp.height);
@@ -11635,9 +11673,9 @@
         const r = await gs('workConvertDone', code, out);
         S.dcpick = false; S.dcsel = {};
         if (code === S.code) { docsLoad(true); trashLoad(); }
-        dcMsg((to === 'img' ? out.length + '件の書類を 画像（JPEG ' + r.made + '枚）に変換しました。' : bind ? '🗂 ' + r.n + '件を 1つの PDF に 束ねました。' : out.length + '件を PDF に変換しました。') + '元のファイル ' + r.n + '件は 破棄したもの に入れました（戻せます）。' + (ng.length ? '　変換できなかったもの：' + ng.join('・') : ''), !!ng.length);
-      } else dcMsg('変換できませんでした。' + ng.join('・'), true);
-    } catch (e) { dcMsg('変換できませんでした。' + e.message, true); }
+        say((to === 'img' ? out.length + '件の書類を 画像（JPEG ' + r.made + '枚）に変換しました。' : bind ? '🗂 ' + r.n + '件を 1つの PDF に 束ねました。' : out.length + '件を PDF に変換しました。') + '元のファイル ' + r.n + '件は 破棄したもの に入れました（戻せます）。' + (ng.length ? '　変換できなかったもの：' + ng.join('・') : ''), !!ng.length);
+      } else say('変換できませんでした。' + ng.join('・'), true);
+    } catch (e) { say('変換できませんでした。' + e.message, true); }
     finally { CONV_RUN = false; }
   }
   /* 破棄：★ 押しまちがい・勘違いがあるので すぐには消さない。【破棄したもの】へ退避するだけ（いつでも戻せる）。
@@ -12935,22 +12973,33 @@
      何ページかずつ サーバへ 送り、最後に 元の PDF を 外す。顧問先と 事務所で 同じ 作り（PSPLIT） */
   /* pdf-lib は 上の PDF でダウンロード と 同じ 道具（pdflib）を 使う */
   async function pdfSplitRun(b64, send, say) {
+    /* ★ K-0393 続き（2026-12-02 林「ばらすのが 遅すぎる」）：ページを 作りながら 束（10ページか 5MB）ごとに 3本 並べて 送る。
+         ぜんぶ 届いてから 最後に 元の PDF を 外す（last）。前は 8ページずつ 1本で 順番に 待っていた */
     const lib = await pdflib();
     const bin = atob(b64), u8 = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
     const src = await lib.PDFDocument.load(u8, { ignoreEncryption: true });
     const n = src.getPageCount();
     if (n < 2) throw new Error('1ページしか ありません。');
-    let batch = [], size = 0;
-    const flush = async function (last) { await send(batch, last); batch = []; size = 0; };
+    const run = [], LANES = 3; let batch = [], size = 0, sent = 0, err = null;
+    const go = function () {
+      const b = batch; batch = []; size = 0;
+      const p = send(b, false).then(function () { sent += b.length; if (say) say('送りました ' + sent + ' / ' + n + 'ページ'); }, function (e) { err = err || e; });
+      run.push(p); p.then(function () { run.splice(run.indexOf(p), 1); });
+      return p;
+    };
     for (let i = 0; i < n; i++) {
+      if (err) throw err;
       const doc = await lib.PDFDocument.create(); const pg = await doc.copyPages(src, [i]); doc.addPage(pg[0]);
       const out = await doc.save(); let s = ''; for (let j = 0; j < out.length; j += 0x8000) s += String.fromCharCode.apply(null, out.subarray(j, j + 0x8000));
       const pb = btoa(s);
-      if (batch.length && (size + pb.length > 6 * 1024 * 1024 || batch.length >= 8)) await flush(false);
+      if (batch.length && (size + pb.length > 5 * 1024 * 1024 || batch.length >= 10)) { while (run.length >= LANES) await Promise.race(run); go(); }
       batch.push({ n: i + 1, b64: pb }); size += pb.length;
-      if (say) say((i + 1) + ' / ' + n + 'ページ');
+      if (say && !sent) say('分けています… ' + (i + 1) + ' / ' + n + 'ページ');
     }
-    await flush(true);
+    if (batch.length) go();
+    while (run.length) await Promise.race(run);
+    if (err) throw err;
+    await send([], true);
     return n;
   }
   function dvChrome(it) {
