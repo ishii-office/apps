@@ -18,7 +18,7 @@
 <meta name="apple-mobile-web-app-title" content="資料回収 事務所">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#0F6E5C">
-<script>window.__PAGE_VER=1796196211;</script>
+<script>window.__PAGE_VER=1796196997;</script>
 <!-- ==================================================================
      事務所の画面（パソコン・スマホ）。1枚で2つの開き方をする：
        アプリ … https://ishii-office.github.io/apps/collect/office.html
@@ -2374,7 +2374,7 @@
       <div class="f"><label for="aKind">法人・個人</label><select id="aKind"><option value="">（名前から当てる）</option><option value="法人">法人</option><option value="個人">個人</option></select><span class="hint" id="aKindHint"></span></div>
       <div class="f"><label for="aFy">決算月</label><select id="aFy"><option value="">（決めていない）</option><option value="1">1月決算</option><option value="2">2月決算</option><option value="3">3月決算</option><option value="4">4月決算</option><option value="5">5月決算</option><option value="6">6月決算</option><option value="7">7月決算</option><option value="8">8月決算</option><option value="9">9月決算</option><option value="10">10月決算</option><option value="11">11月決算</option><option value="12">12月決算</option></select></div>
       <div class="f"><label for="aEmail">顧問先メール（資料のお願い・お知らせを送る先）</label><input id="aEmail" maxlength="300" placeholder="例 keiri@example.co.jp（何人かのときは カンマで区切る）"></div>
-      <div class="f"><label>利用規約・AI 利用の同意（顧問先が はじめに開いたとき 同意の画面が出ます。同意するまで 送れません）</label>
+      <div class="f"><label>利用規約・AI 利用の同意（顧問先が はじめに開いたとき 同意の画面が出ます。同意するか［同意しない］を選ぶまで 送れません。同意しないと AI 等は使わず アプリは使えます＝撤回の行。2026-12-01）</label>
         <div class="acns">
           <p class="st" id="aCnsSt">登録したあと、代表者の役職・氏名・説明担当者を入れて［保存］→［同意の画面を出す］</p>
           <div class="row3"><label>代表者の役職<input id="aRepTitle" maxlength="40" placeholder="例 代表取締役"></label><label>代表者氏名<input id="aRepName" maxlength="60" placeholder="例 山田 太郎"></label><label>説明担当者（事務所）<input id="aExplainer" maxlength="60" placeholder="例 石井 重洋"></label></div>
@@ -8635,7 +8635,7 @@
     const tr = function (cls, cells) { const r = el('tr', cls); cells.forEach(function (c) { r.appendChild(el('td', c[1] || '', c[0])); }); tb.appendChild(r); return r; };
     const nn = function (v) { return v == null ? '' : Number(v).toLocaleString('ja-JP'); };
     if (OB.kind === 'kaikake') {
-      d.rows.forEach(function (x) { tr(x.ok ? 'okd' : '', [[x.n]].concat(OB_KA.map(function (k) { return [nn(x[k]), 'n']; })).concat([[x.ok ? '✓' : '', 'ck']])); });
+      d.rows.forEach(function (x) { tr(x.ok ? 'okd' : '', [[x.n + (x.jf ? '（自振）' : '')]].concat(OB_KA.map(function (k) { return [nn(x[k]), 'n']; })).concat([[x.ok ? '✓' : '', 'ck']])); });
       tr('tot', [['合計']].concat(OB_KA.map(function (k) { return [nn(d.sum[k]), 'n']; })).concat([[d.rows.filter(function (x) { return x.ok; }).length + '/' + d.rows.length, 'ck']]));
       return;
     }
@@ -8825,7 +8825,7 @@
       ? [OB_UR.map(function (c) { return c[1]; })].concat(Object.keys(d.days).sort().map(function (dt) { const x = Object.assign({ date: dt }, d.days[dt]); return OB_UR.map(function (c) { return vv(obUrV(x, c[0])); }); }))
         .concat([[], ['この月の まとめ', '現金', 'カード', '計']]).concat(obUrSum(d).map(function (r) { return [r[0], vv(r[1]), vv(r[2]), vv(r[3])]; }))
       : OB.kind === 'kaikake'
-      ? [['仕入先', '8%', '10%', '合計', '振込手数料', '振込金額', '自動振替', '✓']].concat(d.rows.map(function (x) { return [x.n].concat(OB_KA.map(function (k) { return vv(x[k]); })).concat([x.ok ? '✓' : '']); })).concat([['合計'].concat(OB_KA.map(function (k) { return d.sum[k]; })).concat([''])])
+      ? [['仕入先', '8%', '10%', '合計', '振込手数料', '振込金額', '自動振替', '✓']].concat(d.rows.map(function (x) { return [x.n + (x.jf ? '（自振）' : '')].concat(OB_KA.map(function (k) { return vv(x[k]); })).concat([x.ok ? '✓' : '']); })).concat([['合計'].concat(OB_KA.map(function (k) { return d.sum[k]; })).concat([''])])
       : OB.kind === 'kyuyo'
       ? [['期間', d.from + '〜' + d.to], OB_KY.map(function (c) { return c[1]; })].concat(d.rows.map(function (x) { return OB_KY.map(function (c) { return c[0] === 'ok' ? (x.ok ? '✓' : '') : vv(x[c[0]]); }); })).concat([OB_KY.map(function (c) { return c[0] === 'n' ? '合計' : c[0] in d.sum ? d.sum[c[0]] : ''; })])
       : OB.kind === 'kake'
@@ -20185,7 +20185,7 @@
       b.appendChild(el('span', 'nm', c.name)).title = c.name;
       aNchkBadge(b, c); aNredBadge(b, c);
       const tg = el('span', 'tg');
-      const cs = c.consent || {}; if (c.issued && !(cs.type === '同意' && !cs.need)) { const wd = cs.type === '撤回', wait = cs.need; const t = el('span', 'cns ' + (wd ? 'wd' : 'need')); t.dataset.t = wd ? 'AI撤回' : wait ? '同意待ち' : '同意まだ'; t.title = wd ? 'AI 等の利用を撤回しています（オプトアウト。AI 下書きは使えません）' : wait ? '同意の画面を出しています。顧問先が同意するまで 送れません（AI 下書きは 同意が無くても使えます）' : 'まだ 同意の画面を出していません（AI 下書きは 同意が無くても使えます）'; tg.appendChild(t); }
+      const cs = c.consent || {}; if (c.issued && !(cs.type === '同意' && !cs.need)) { const wd = cs.type === '撤回', wait = cs.need; const t = el('span', 'cns ' + (wd ? 'wd' : 'need')); t.dataset.t = wd ? 'AI撤回' : wait ? '同意待ち' : '同意まだ'; t.title = wd ? 'AI 等の利用を撤回しています（オプトアウト。AI 下書きは使えません）' : wait ? '同意の画面を出しています。顧問先が同意するか［同意しない］を選ぶまで 送れません（［同意しない］なら AI は使わず アプリは使える）' : 'まだ 同意の画面を出していません（AI 下書きは 同意が無くても使えます）'; tg.appendChild(t); }
       if (!c.active) tg.appendChild(el('span', 'off', c.issued ? '止めています' : 'URL未発行'));
       else if (c.fy) { const f = el('span', 'fy', c.fy + '月決算'); fyStyle(f, c.fy); tg.appendChild(f); }
       if (tg.childNodes.length) b.appendChild(tg);
@@ -20464,7 +20464,7 @@
     if (cs && cs.type === '撤回') { st.className = 'st wd'; st.textContent = 'AI 等の利用を 撤回しています（オプトアウト・' + at + '）。AI 下書きは使えません。'; }
     else if (cs && cs.type === '同意' && !cs.need) { st.className = 'st ok'; st.textContent = '✓ 同意済み（第' + cs.ver + '版・' + at + '・' + (cs.rep || '') + '）'; }
     else if (cs && cs.type === '同意') { st.className = 'st need'; st.textContent = '前の版（第' + cs.ver + '版）に同意済み。新しい版（第' + cs.cur + '版）への同意が まだです（次に開いたとき 同意の画面が出ます）'; }
-    else if (cs && cs.type === '同意依頼') { st.className = 'st need'; st.textContent = '同意の画面を出しています（' + at + '）。顧問先が開くと出ます。同意するまで 送れません（AI 下書きは 同意が無くても使えます）'; }
+    else if (cs && cs.type === '同意依頼') { st.className = 'st need'; st.textContent = '同意の画面を出しています（' + at + '）。顧問先が開くと出ます。同意するか［同意しない］を選ぶまで 送れません（［同意しない］なら 撤回の扱い：AI は使わず アプリは使える）'; }
     else { st.className = 'st need'; st.textContent = 'まだ 同意の画面を出していません（顧問先は今までどおり使えます。AI 下書きも使えます）'; }
     $('aCnsWd').hidden = !(cs && cs.type === '同意'); $('aCnsRe').hidden = !(!cs || cs.type === '' || cs.type === '撤回');
     $('aCnsRe').textContent = cs && cs.type === '撤回' ? 'もう一度 同意の画面を出す' : '同意の画面を出す';
