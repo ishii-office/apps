@@ -18,7 +18,7 @@
 <meta name="apple-mobile-web-app-title" content="資料回収 事務所">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#0F6E5C">
-<script>window.__PAGE_VER=1796173426;</script>
+<script>window.__PAGE_VER=1796178831;</script>
 <!-- ==================================================================
      事務所の画面（パソコン・スマホ）。1枚で2つの開き方をする：
        アプリ … https://ishii-office.github.io/apps/collect/office.html
@@ -6842,7 +6842,7 @@
     }
   };
   /* ★★★ 試算表タブ（2026-11-22 石井） */
-  const TB = { d: null, code: '', ym: '', view: 'bal', sheet: 'bs', open: {}, gcode: '', gkind: 'mon', ex: false };
+  const TB = { d: null, code: '', ym: '', view: 'bal', sheet: 'bs', open: {}, gcode: '', gkind: 'mon', ex: false, cache: {}, busy: {}, order: [] };
   /* ★★★ S1202-林-02：試算表の［税込］［税抜］（すべての 顧問先。元帳で確かめるの［税込］［税抜］と 同じ 覚え ＝ その パソコンで 覚える） */
   try { TB.ex = localStorage.getItem('ledEx') === '1'; } catch (e) {}
   function tbYms() {
@@ -6856,10 +6856,26 @@
     if (!sel.options.length || TB.code !== S.code) { sel.textContent = ''; tbYms().forEach(function (m) { const o = el('option', null, perLabel(m)); o.value = m; sel.appendChild(o); }); sel.value = (S.per && S.per.length === 7 && tbYms().indexOf(S.per) >= 0) ? S.per : TBR.pm(tbYms()[0], -1); }
     const code = S.code, ym = sel.value, boxes = $('tbPick').checked ? ((S.bsel || []).length ? S.bsel : (S.box ? [S.box] : [])) : [];
     if (!force && TB.d && TB.code === code && TB.ym === ym && !!TB.d.ex === !!TB.ex && JSON.stringify(TB.boxes || []) === JSON.stringify(boxes)) { tbDraw(); return; }
-    $('tbMsg').textContent = '作っています…';
+    /* ★★★ S1202-林-03（林「試算表を 出す スピードが 遅すぎる」）：前に 作った 表が あれば すぐ 出し、うしろで 新しく する。
+     *   作り終わったら 同じ 月の もう 片方（税込／税抜）と 前の 月を 先に 作って おく（押したら すぐ 出る） */
+    const ex = !!TB.ex, k = tbKey(code, ym, ex, boxes), hit = TB.cache[k];
     if (TB.code !== code) TB.d = null; TB.code = code; TB.ym = ym; TB.boxes = boxes;
-    if (!TB.d) $('tbBody').innerHTML = '<div class="cbox muted">作っています…</div>';
-    const ex = !!TB.ex; gs('tbGet', code, ym, { boxes: boxes, ex: ex }).then(function (d) { if (code !== S.code || ym !== $('tbYm').value || ex !== !!TB.ex) return; TB.d = d; $('tbMsg').textContent = ''; tbDraw(); }, function (e) { $('tbMsg').textContent = '作れませんでした。' + e.message; });
+    if (hit) { TB.d = hit; tbDraw(); $('tbMsg').textContent = '⏳ 前に 作った 表を 出しています（新しく しています…）'; }
+    else { $('tbMsg').textContent = '作っています…'; TB.d = null; $('tbBody').innerHTML = '<div class="cbox muted">作っています…</div>'; }
+    const seq = TB.seq = (TB.seq || 0) + 1;
+    tbFetch(code, ym, ex, boxes).then(function (d) { if (seq !== TB.seq || code !== S.code || ym !== $('tbYm').value || ex !== !!TB.ex) return; TB.d = d; $('tbMsg').textContent = ''; tbDraw(); tbAhead(code, ym, ex, boxes); }, function (e) { if (seq !== TB.seq) return; $('tbMsg').textContent = '作れませんでした。' + e.message; });
+  }
+  function tbKey(code, ym, ex, boxes) { return code + '|' + ym + '|' + (ex ? 1 : 0) + '|' + JSON.stringify(boxes || []); }
+  function tbFetch(code, ym, ex, boxes) {
+    const k = tbKey(code, ym, ex, boxes);
+    if (TB.busy[k]) return TB.busy[k];   /* 先に 作っている 途中なら それを 待つ（2回 頼まない） */
+    const p = TB.busy[k] = gs('tbGet', code, ym, { boxes: boxes, ex: ex }).then(function (d) { delete TB.busy[k]; TB.cache[k] = d; TB.order = (TB.order || []).filter(function (x) { return x !== k; }).concat([k]); while (TB.order.length > 24) delete TB.cache[TB.order.shift()]; return d; }, function (e) { delete TB.busy[k]; throw e; });
+    return p;
+  }
+  function tbAhead(code, ym, ex, boxes) {
+    const want = [[ym, !ex], [TBR.pm(ym, -1), ex]].filter(function (x) { return !TB.cache[tbKey(code, x[0], x[1], boxes)]; });
+    const next = function () { const x = want.shift(); if (!x || code !== S.code) return; tbFetch(code, x[0], x[1], boxes).then(next, next); };
+    next();
   }
   function tbClient() { return (S.clients || []).find(function (c) { return c.code === S.code; }) || { code: S.code, name: '' }; }
   function tbDraw() {
