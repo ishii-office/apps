@@ -18,7 +18,7 @@
 <meta name="apple-mobile-web-app-title" content="資料回収 事務所">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#0F6E5C">
-<script>window.__PAGE_VER=1796184680;</script>
+<script>window.__PAGE_VER=1796196211;</script>
 <!-- ==================================================================
      事務所の画面（パソコン・スマホ）。1枚で2つの開き方をする：
        アプリ … https://ishii-office.github.io/apps/collect/office.html
@@ -6769,7 +6769,7 @@
       const tb = document.createElement('tbody');
       const line = function (r, isSub, par) {
         const tr = document.createElement('tr'); if (r.t) tr.className = 'tot'; if (r.kari) tr.classList.add('kari'); if (isSub) tr.classList.add('subr');
-        const cells = [(isSub ? '　' + (r.sub ? TBR.e(r.sub) + ' ' : '') + TBR.e(r.name || '') : '(' + TBR.e(r.code) + ')' + TBR.e(r.name || '')) + (r.kari ? ' <b class="tbk">仮</b>' : '') + (!isSub && !r.t && r.subs && r.subs.length ? ' <span class="tbx' + (o.onTog && !o.sub ? ' tbtog" role="button" title="押すと 口座を ' + ((o.open || {})[r.code] ? '閉じる' : '開く') + '"' : '"') + '>' + ((o.open || {})[r.code] || o.sub ? '▾' : '▸') + '</span>' : ''),
+        const cells = [(isSub ? '　' + (r.sub ? TBR.e(r.sub) + ' ' : '') + TBR.e(r.name || '') : '(' + TBR.e(r.dc || r.code) + ')' + TBR.e(r.name || '')) + (r.kari ? ' <b class="tbk">仮</b>' : '') + (!isSub && !r.t && r.subs && r.subs.length ? ' <span class="tbx' + (o.onTog && !o.sub ? ' tbtog" role="button" title="押すと 口座を ' + ((o.open || {})[r.code] ? '閉じる' : '開く') + '"' : '"') + '>' + ((o.open || {})[r.code] || o.sub ? '▾' : '▸') + '</span>' : ''),
           TBR.n(r.prev), r.dr ? TBR.n(r.dr) : '', r.cr ? TBR.n(r.cr) : '', TBR.n(r.cur), TBR.p(r.pc), TBR.n(r.py), TBR.p(r.ppc), (r.cur != null || r.py != null) ? TBR.n(r.diff == null ? (r.cur || 0) - (r.py || 0) : r.diff) : '', TBR.p(r.rate)];
         if (r.t && !r.any && !r.cur && !r.prev && !r.py) for (let i = 1; i < cells.length; i++) cells[i] = '';
         tr.innerHTML = cells.map(function (c, i) { return '<td class="' + (i ? 'nr' : 'tbn') + (i === 5 || i === 7 || i === 9 ? ' tbpc' : '') + '">' + c + '</td>'; }).join('');
@@ -6780,6 +6780,7 @@
         tb.appendChild(tr);
       };
       rows.forEach(function (r) {
+        if (r.hide) return;   /* ★ S1202-林-10：表に 出さない 行（個人の 営業利益 など） */
         if (!o.zero && TBR.zero(r) && !(r.subs || []).length) return;
         line(r, false);
         if (!r.t && (o.sub || (o.open || {})[r.code])) (r.subs || []).forEach(function (s) { if (!o.zero && TBR.zero(s)) return; line(s, true, r); });
@@ -6795,11 +6796,11 @@
       t.innerHTML = '<thead><tr><th class="tbn">勘定科目</th>' + ms.map(function (m) { return '<th>' + m.slice(0, 4) + '年' + m.slice(5) + '月</th><th class="tbpc">前年比</th>'; }).join('') + '</tr>' +
         (tr.src ? '<tr class="tbsrcr"><th class="tbn">もと</th>' + ms.map(function (m) { return '<th colspan="2">' + srcL(tr.src[m]) + '</th>'; }).join('') + '</tr>' : '') + '</thead>';
       const tb = document.createElement('tbody');
-      Object.keys(tr.rows).filter(function (k) { return k.indexOf(sheet + ':') === 0; }).map(function (k) { return tr.rows[k]; }).forEach(function (r) {
+      Object.keys(tr.rows).filter(function (k) { return k.indexOf(sheet + ':') === 0; }).map(function (k) { return tr.rows[k]; }).filter(function (r) { return !r.hide; }).forEach(function (r) {
         const v = mode === 'mon' && sheet !== 'bs' ? r.mon : r.cum;   /* ★★ 2026-11-30 貸借対照表は いつも 月末残高 */
         if (!o.zero && !r.t && !ms.some(function (m) { return v[m]; })) return;
         const row = document.createElement('tr'); if (r.t) row.className = 'tot'; row.dataset.code = r.code;
-        row.innerHTML = '<td class="tbn">' + TBR.e(r.code) + ' ' + TBR.e(r.name || '') + '</td>' + ms.map(function (m) { const a = v[m], b = v[TBR.pm(m, -12)]; return '<td class="nr">' + (r.t && !a ? '' : TBR.n(a)) + '</td><td class="nr tbpc">' + (b ? TBR.p((a || 0) / b * 100) : '') + '</td>'; }).join('');
+        row.innerHTML = '<td class="tbn">' + TBR.e(r.dc || r.code) + ' ' + TBR.e(r.name || '') + '</td>' + ms.map(function (m) { const a = v[m], b = v[TBR.pm(m, -12)]; return '<td class="nr">' + (r.t && !a ? '' : TBR.n(a)) + '</td><td class="nr tbpc">' + (b ? TBR.p((a || 0) / b * 100) : '') + '</td>'; }).join('');
         const subK = r.t ? [] : Object.keys(r.subs || {}).sort();
         if (subK.length) row.firstChild.insertAdjacentHTML('beforeend', ' <span class="tbsx' + (o.onTog ? ' tbtog" role="button' : '') + '" style="color:#0F6E56;font-weight:800" title="' + (o.onTog ? '押すと 口座を ' + ((o.open || {})[r.code] ? '閉じる' : '開く') : 'ダブルタップで 口座ごと') + '">' + ((o.open || {})[r.code] ? '▾' : '▸') + '</span>');
         if (subK.length) TBR.tog(row.querySelector('.tbtog'), o, r.code);
@@ -6941,7 +6942,7 @@
       const bar = el('div', 'tbgbar'); const s = el('select'); keys.forEach(function (k) { const r = TBR.grow(d.trend, k); const o = el('option', null, TBR.SN[r.sheet] + '　' + r.code + ' ' + r.name); o.value = k; s.appendChild(o); }); s.value = TB.gcode; s.addEventListener('change', function () { TB.gcode = s.value; tbDraw(); });
       const seg = el('span', 'seg'); (isBs ? [['cum', '月末残高'], ['mon', '月の 増減']] : [['mon', '各月発生'], ['cum', '累計'], ['z', 'Zチャート']]).forEach(function (x) { const b = el('button', null, x[1]); b.type = 'button'; b.setAttribute('aria-pressed', String(gk === x[0])); b.addEventListener('click', function () { if (isBs) TB.gkb = x[0]; else TB.gkind = x[0]; tbDraw(); }); seg.appendChild(b); });
       bar.appendChild(s); bar.appendChild(seg); body.appendChild(bar);
-      const r = TBR.grow(d.trend, TB.gcode); if (r) { body.appendChild(el('div', 'tbcap', '(' + r.code + ') ' + r.name + '　' + TBR.ymL(d.fyStart) + '/01 〜 ' + TBR.end(TBR.pm(d.fyStart, 11)))); body.appendChild(TBR.graph(r, d.fyStart, gk)); }
+      const r = TBR.grow(d.trend, TB.gcode); if (r) { body.appendChild(el('div', 'tbcap', '(' + (r.dc || r.code) + ') ' + r.name + '　' + TBR.ymL(d.fyStart) + '/01 〜 ' + TBR.end(TBR.pm(d.fyStart, 11)))); body.appendChild(TBR.graph(r, d.fyStart, gk)); }
     }
   }
   /* ドリルダウン：口座別 → 元帳。行を 押すと 伝票（元帳で確かめる）か 写真 */
