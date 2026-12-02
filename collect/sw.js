@@ -3,7 +3,7 @@
    ・ふだん … 置いてある画面を すぐ出し、うしろで 新しいものを取って 置き換える（次に開いたときは 新しい画面）
    ・?v= が付いているとき（［↻ 開き直す］・「新しくなりました」から開き直したとき） … 必ず 取りに行く（古い画面に戻らない）
    ・取りに行けないとき（電波なし）は 置いてある画面を出す
-   ・中身（顧問先の資料・合図）は 置かない。置くのは 画面（HTML）だけ */
+   ・中身（顧問先の資料・合図）は 置かない。置くのは 画面（HTML）だけ（例外：［共有］で 受け取った 録音を 送るまでの あいだ。2026-12-02） */
 const CACHE = 'collect-page-v1';
 const SCOPE = new URL(self.registration.scope);
 const PAGE = new URL('index.html', SCOPE).href;
@@ -29,8 +29,22 @@ function fresh(page) {
     return r;
   });
 }
+/* ★★★ 2026-12-02（石井「PCM録音・ボイスメモで 録って、すぐ アプリへ」）：Android の［共有］→ Ism agent（事務所の アプリ）で 録音を 受け取る。
+   受け取った 録音は 送るまでの あいだだけ 端末に 置き（collect-share）、事務所の 画面が サーバへ 送ったら 消す */
+const SHARE = 'collect-share';
+function shareIn(req) {
+  return req.formData().then(function (fd) {
+    const fs = fd.getAll('audio').filter(function (f) { return f && typeof f === 'object' && f.size; });
+    return caches.open(SHARE).then(function (c) {
+      return Promise.all(fs.map(function (f, i) {
+        return c.put(new Request(new URL('share/' + Date.now() + '_' + i, SCOPE).href), new Response(f, { headers: { 'content-type': f.type || 'audio/mpeg', 'x-name': encodeURIComponent(f.name || '録音'), 'x-mod': String(f.lastModified || Date.now()) } }));
+      }));
+    });
+  }).then(function () { return Response.redirect(OFFICE + '?shared=1', 303); }, function () { return Response.redirect(OFFICE + '?shared=0', 303); });
+}
 self.addEventListener('fetch', function (e) {
   const req = e.request;
+  if (req.method === 'POST') { const su = new URL(req.url); if (su.origin === SCOPE.origin && su.pathname === SCOPE.pathname + 'office.html' && su.searchParams.get('share') === '1') { e.respondWith(shareIn(req)); return; } }
   if (req.method !== 'GET' || req.mode !== 'navigate') return;
   const u = new URL(req.url);
   const page = pageOf(u);

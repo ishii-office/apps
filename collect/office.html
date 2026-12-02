@@ -18,7 +18,7 @@
 <meta name="apple-mobile-web-app-title" content="資料回収 事務所">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#0F6E5C">
-<script>window.__PAGE_VER=1796196997;</script>
+<script>window.__PAGE_VER=1796207355;</script>
 <!-- ==================================================================
      事務所の画面（パソコン・スマホ）。1枚で2つの開き方をする：
        アプリ … https://ishii-office.github.io/apps/collect/office.html
@@ -818,6 +818,7 @@
   .dset.sweep { grid-column: auto; display: block; padding: 6px; border: 1px solid var(--line); border-radius: 10px; background: #fff; min-width: 0; }
   .dset.sweep.sel { border-color: var(--accent); }
   .dset.sweep .dseth { position: static; margin: 0 0 4px; flex-wrap: wrap; gap: 4px; }
+  @media (max-width: 560px) { .dset .dseth { position: static; grid-column: 1 / -1; margin: 0 0 4px; flex-wrap: wrap; gap: 4px; } .dset { padding-top: 6px; } }   /* ★ 2026-12-02 スマホで はみ出さない */
   .dset.sweep .dclip { font-size: 11.5px; padding: 0 6px; background: #E2F2EA; border-color: #9CCBB8; color: #0F6E56; }
   .dswrow { display: flex; aspect-ratio: 3 / 4; border-radius: 6px; overflow: hidden; background: #F4F2EC; }
   .dswrow .dtile { flex: 1 1 0; min-width: 0; padding: 0; border: 0; border-radius: 0; background: none; outline: 0 !important; box-shadow: none !important; }
@@ -1757,6 +1758,7 @@
   /* ★★ 2026-11-22：回収資料・仕訳化の 上の 2つの 島 */
   .isles { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 8px; margin: 6px 0 8px; }
   @media (max-width: 900px) { .isles { grid-template-columns: minmax(0, 1fr); }   /* ★ 2026-12-01：1fr だと 中の ボタンの 幅で 画面より 広がり、スマホで 横に はみ出して 左右の スワイプが 効かなかった */ }
+  .isle { min-width: 0; } .isle > * { min-width: 0; max-width: 100%; } .isle select, .isle button { max-width: 100%; } .isle button { white-space: normal; }   /* ★ 2026-12-02：島の 中の 長い ボタン・行も 折り返す */
   .isle { display: flex; flex-direction: column; gap: 6px; padding: 8px 10px; border-radius: 10px; border: 1px solid var(--line); background: #fff; margin: 0; }
   .isle.agbar { border: 1px solid #c9b28a; background: #fffaf0; }
   #isleLed { border-color: #9cc7b4; background: #f3faf6; }
@@ -2539,10 +2541,11 @@
   <h2>議事録 <small id="minClient"></small></h2>
   <div class="seg mnseg" id="mnSeg" role="group" aria-label="どの 議事録"><button type="button" data-n="0" aria-pressed="true">👥 この 顧問先の 議事録</button><button type="button" data-n="1" aria-pressed="false" id="mnNaiB">🏢 所内の 議事録（事務所の 中で 話したこと）</button></div>
   <p class="note">顧問先で 話したこと・見てきたこと（現物確認の 写真・パソコンや モニターの 様子 など）は ぜんぶ ここへ。あとから 直せない 記録（ハッシュの鎖）に 残し、エージェントの zip にも 入ります。次の 経営助言・企業防衛の 前提・カルテ・巡回監査報告書・書面添付・顧問料の 合意の 証拠 などの もとに なります。</p>
-  <details class="rbox" id="inboxBox"><summary>📥 議事録の 受け口（Notta などの 文字起こしを ドライブに 置くだけ）</summary>
-    <p class="note">Notta などで できた 文字起こしを 下の フォルダに 置くと、10分おきに 拾って 議事録に 入れ、エージェントが まとめます。<b>録り始めに「606巡回」のように 顧問先コードを 言う</b>（か ファイル名の 頭に 付ける）と その 顧問先へ、無ければ 所内へ。入れた ファイルは「取り込み済み」へ 移ります。</p>
-    <div class="bar"><a id="inboxUrl" target="_blank" rel="noopener" class="btn ghost sm">📁 受け口の フォルダを 開く</a><button type="button" class="btn sm" id="inboxGo">いま 取り込む</button><span class="note" id="inboxSay" role="status"></span></div>
+  <details class="rbox" id="inboxBox"><summary>📥 議事録の 受け口（Notta などの 文字起こしと 音声を ドライブに 置くだけ）</summary>
+    <p class="note">スマホの 録音（PCM録音・ボイスメモ）は［🎙 録音ファイルを 入れる］（Android は 録音の［共有］→ Ism agent でも）。Notta などで できた 文字起こしと 音声（mp3 など）を 下の フォルダに 置くと、10分おきに 拾って 議事録に 入れ、エージェントが まとめます。<b>録り始めに「606巡回」のように 顧問先コードを 言う</b>（か ファイル名の 頭に 付ける）と その 顧問先へ、無ければ 所内へ。題に 同席者（例「606 巡回 社長・林」）を 書くと 話し手を その 名前で 当てます。音声は 証拠の 原本として 指紋つきで 残し、消しません。音声だけの ものと ハヤトの 録音は Gemini で 字に してから まとめます（数分〜翌朝）。くわしくは 右上の［📖 操作ガイド］。</p>
+    <div class="bar"><a id="inboxUrl" target="_blank" rel="noopener" class="btn ghost sm">📁 受け口の フォルダを 開く</a><button type="button" class="btn sm" id="inboxGo">いま 取り込む</button><button type="button" class="btn sm" id="recUpPick">🎙 録音ファイルを 入れる</button><input type="file" id="recUpFile" accept="audio/*,video/mp4,.m4a,.mp3,.wav,.aac,.amr,.ogg,.opus,.webm,.3gp" multiple hidden><span class="note" id="inboxSay" role="status"></span></div>
   </details>
+  <div id="recUp" class="rbox" hidden role="dialog" aria-label="録音ファイルを 入れる"></div>
   <details open class="rbox" id="mnBox"><summary>🎙 会話・公式LINE・メール・電話・現物確認の 写真 などを 議事録に 入れる</summary>
     <p class="note">OMS などで 録音・文字起こしした 議事録を 入れます。<b>公式LINE・メールの やりとり</b>は 種類を 選んで 文を 貼るか、スクショを 何枚でも（字は ひとりでに 読みます）。日を 合わせると 会った 日の 会話と 時系列に 並びます。入れた瞬間の 原本の 指紋（SHA-256）と 日時を <b>あとから 直せない記録（ハッシュの鎖）</b>に 残し、［🔒 本物か確かめる］で いじっていないことを 示せます。「顧問先に見せる」に ✓ すると 顧問先の画面に 確認のお願いが出て、［内容を確認しました］が 記録に 足されます。決定事項・やることは Claude Code などで 作って［＋ 決定事項・やること］で 足します（これも 直せない記録）。</p>
     <div class="bar"><select id="mnKind" aria-label="会議の種類"></select><input type="date" id="mnDay" aria-label="会議の日"><input id="mnTitle" placeholder="題（例：第12期 決算報告会）" style="min-width:14em"><label class="note"><input type="checkbox" id="mnShow"> 顧問先に見せる（確認をもらう）</label></div>
@@ -3566,6 +3569,7 @@
     S.pendBundle = b.bundle || null;
     fillClients(b.bundle ? b.bundle.code : r.sel);
     if (S.pendBundle) { const pb = S.pendBundle; S.pendBundle = null; applyBundle(pb); }
+    if (first) setTimeout(function () { try { recUpBoot(); } catch (e) {} }, 600);   /* ★ 2026-12-02 ［共有］で 受け取った 録音 */
     if (first) { S.booted = true; selectTab(homeTab(S.resumeTab || { in: 'In', clients: 'Clients', staff: 'Staff' }[window.__TAB] || 'In')); S.resumeTab = ''; verWatch(); openFromClient(); setTimeout(lnCheck, 3000); setTimeout(urlPre, 2500); }
   }
 
@@ -9014,7 +9018,7 @@
       steps: ['「確定申告の 書類集め」… 締切を 入れて［顧問先に 聞きはじめる］。顧問先の 画面に「確定申告の 書類」が 出て、質問に「はい・いいえ・わからない」で 答え、「はい」の 書類だけ 出す（手元に 無ければ「あとで 出す」）。ここには「あと ◯ 件」と 要フォロー（未提出／あとで 提出／答えの 確認が 要る＝わからない）が 出る。次の 年は 去年の 答えを 引き継ぐ。止めるときは［止める］（答えは 残る）', '「巡回監査報告書」… 所長への 報告（事務所の 中だけ。顧問先には 出さない）。議事録（文字起こし）が 入ると エージェントが 会計・税務・経営助言・保証の 分野ごとに 話した ことだけを 正直に まとめて 作る。だれも 直せない（議事録と 同じ 記録の 鎖に 入る）。巡回の月を 選ぶと その月の 訪問ぶんが 並ぶ。［議事録と 並べて 見る］で 文字起こしと 見くらべる', '「書面添付」… 議事録（巡回監査・社長面談 など）が 入るたびに エージェントが 案を 3つ（確認整理した事項＝どこを 確認したか／顕著な増減事項＝その うち 増減の 理由／相談に応じた事項）に 分けて「🗂 貯めた案」に 貯める。担当者も その都度［＋ 案を 足す］・要らない 案は［外す］。案ごとの［📚 文例］で TKC の 文例データベース（法人税・所得税・消費税・相続税）から 近い 言い回しが 出る（中身は 事実だけに 直す）。決算時に 決算期を 選んで［📝 貯めた案を 書面添付の形に まとめる］（総合所見には 文例の 案が 添わる）→ 直して［保存（新しい版）］→［✔ 担当者が 判定した］→ 所長（マスター）が［✔ 所長が 確かめた］→ 書面添付を 付ける（新しい 版に すると 判定は やり直し）。Claude Code で 下書きする ときは［🤖 下書きの zip を作る（1年分）］（基礎知識と 貯めた案も 入る）', '「決算書類の 確認」… 決算期と 書類の名前を 入れて［PDF を 選んで 出す］→ 顧問先が［内容を確認しました］を 押すと ✅ が 付く。［出すのを やめる］で 引っ込める'],
       tips: ['書き方の 決まりは［📚 書面添付の基礎知識］（エージェントと 職員の 基礎資料。全員 これで 学ぶ）', '雛形・書き方（巡回監査報告書・書面添付）は［📚 雛形・書き方を 入れる］から 事務所共通の資料へ。どの顧問先の zip にも 入る'] },
     Min: { t: '議事録', lead: '顧問先で 話したこと・見てきたことを ぜんぶ 残す タブです。あとから 直せない 記録に 残り、エージェントの zip にも 入って 次の 経営助言・企業防衛の 前提・カルテの もとに なります。',
-      steps: ['巡回監査の 議事録は［📋 この回の 巡回監査報告書を 開く］で 保証タブの その月の 巡回監査報告書へ、［📝 書面添付の 案を 見る］で その 決算期の 書面添付（貯めた案）へ', '「🗓 議事録を 日時順に 見る」に 巡回・公式LINE・メール・電話・写真が LINE の トークの ように 日時順で 1本に 並ぶ（閉じていても 中身の 頭と 写真が 見える。押すと 全文）', 'Notta などで できた 文字起こしは「📥 議事録の 受け口」の［📁 受け口の フォルダを 開く］の フォルダに 置くだけ（録り始めに「606巡回」と 顧問先コードを 言うか、ファイル名の 頭に 付ける。Notta は 保存先を この フォルダ・形式を Google ドキュメントに。10分おきに 拾って まとめる。急ぐときは［いま 取り込む］）', '録音は 右上の［🎙 ハヤト］（巡回・決算検討会・決算報告会・社長面談）。会社の スマホで 行く ときも ハヤトを 起動して 置いておき、帰りに［⏹ 終わる］。日付と 種類は 終わる ときに 直せる（あとで 入れる ときは 会った 日に）', '公式LINE・メール・所内の チャット（職員と 所長の やりとり）も 種類を 選んで 貼るだけで よい（種類「チャット（所内）」は 所内の 議事録で）。たまったら［🤖 議事録を エージェントに 渡す（zip）］→ 自分の Claude Code で 整えて［📥 できあがりを 戻す］。議事録の まとめ・カルテの 案・社長に 聞くこと・助言の 下書き・事務所の 標準の 候補に 振り分けられる', '種類（巡回監査・社長面談・訪問（現物確認）など）・日・題を 選び、OMS などの 議事録を［文字で入れる］か［ファイル・写真で入れる（txt・PDF・Word・音声・写真）］。写真は 何枚でも（車・設備・パソコンや モニターの 様子 など）', '公式LINE・メール・電話の やりとりも 議事録：種類を 選び、やりとりの 日に 合わせて 文を 貼るか スクショを 入れる（公式LINE・メールの スクショは 字を ひとりでに 読んで 本文に する。12けたの 数字が 写っていたら 字は 入れない）。スクショ・ファイルは 枠に ドラッグ＆ドロップで 何枚でも（コピーした 画像は Ctrl+V）。録音は 右上の［🎙 ハヤト］で（「👤 この 顧問先の 議事録」を 選ぶ。止めて［✓ はい（議事録に 入れて まとめる）］で この タブに 入り、すぐ まとまる。集音器などで 録った 音声ファイルは［ファイル・写真で入れる（txt・PDF・Word・音声・写真）］で）。文字起こしの ある 議事録は エージェントの zip に「まとめ まだ」と 入り、エージェントの 議事録まとめ.json（要点・決定事項・やること）が 戻すと「決定事項」に 足される。下の 並べ方を「古い日から（時系列）」に すると、会った 日の 会話と 1本に 並ぶ。「本文も 並べて 読む」で 続けて 読める', '［🔒 本物か確かめる］で いじっていないことを 示せる。決定事項は［＋ 決定事項・やること］で 足す（顧問料の 合意 など 言った 言わないの 証拠にも なる）', '「🔎 議事録を 探す」… ことば・種類で しぼる →［📎 巡回監査報告書へ 引く］［📎 書面添付へ 引く］で 保証タブの 下書きに 引用を 足す', 'エージェントに 渡すと 議事録（写真も）を 読んで、助言の 下書き（経営助言タブの「これから 出す 助言」）・企業防衛の 前提・カルテ案を 直して くる。［✓ 顧問先に 出す］まで 顧問先には 出ない'],
+      steps: ['巡回監査の 議事録は［📋 この回の 巡回監査報告書を 開く］で 保証タブの その月の 巡回監査報告書へ、［📝 書面添付の 案を 見る］で その 決算期の 書面添付（貯めた案）へ', '「🗓 議事録を 日時順に 見る」に 巡回・公式LINE・メール・電話・写真が LINE の トークの ように 日時順で 1本に 並ぶ（閉じていても 中身の 頭と 写真が 見える。押すと 全文）', 'Notta などで できた 文字起こしと 音声（mp3 など）は「📥 議事録の 受け口」の［📁 受け口の フォルダを 開く］の フォルダに 置くだけ（同じ 名前の 文字と 音声は 1つの 議事録に。音声が 証拠の 原本に なり、指紋つきで 残して 消さない。題に 同席者「606 巡回 社長・林」を 書くと 話し手を その 名前で 当てる。音声だけの ものと ハヤトの 録音は Gemini（月の 上限 15,000円）で 字に してから まとめる（数分〜翌朝。Notta の 文字起こしが いっしょに ある ものは 頼まない）。録り始めに「606巡回」と 顧問先コードを 言うか、ファイル名の 頭に 付ける。Notta は 保存先を この フォルダ・形式を Google ドキュメントに。10分おきに 拾って まとめる。急ぐときは［いま 取り込む］）', '巡回で スマホの ほかの 操作も する ときは 無料の 録音アプリ（Android は PCM録音〈形式は MP3・64kbps〉、iPhone は ボイスメモ）で 録る。Android は 録音を［共有］→ Ism agent（事務所の アプリを ホーム画面に 入れて おく）、iPhone・パソコンは「📥 議事録の 受け口」の［🎙 録音ファイルを 入れる］で 選んで、顧問先・種類・題（同席者）・日を 選んで［送る］（200MB まで）', '録音は 右上の［🎙 ハヤト］（巡回・決算検討会・決算報告会・社長面談）。会社の スマホで 行く ときも ハヤトを 起動して 置いておき、帰りに［⏹ 終わる］。日付と 種類は 終わる ときに 直せる（あとで 入れる ときは 会った 日に）', '公式LINE・メール・所内の チャット（職員と 所長の やりとり）も 種類を 選んで 貼るだけで よい（種類「チャット（所内）」は 所内の 議事録で）。たまったら［🤖 議事録を エージェントに 渡す（zip）］→ 自分の Claude Code で 整えて［📥 できあがりを 戻す］。議事録の まとめ・カルテの 案・社長に 聞くこと・助言の 下書き・事務所の 標準の 候補に 振り分けられる', '種類（巡回監査・社長面談・訪問（現物確認）など）・日・題を 選び、OMS などの 議事録を［文字で入れる］か［ファイル・写真で入れる（txt・PDF・Word・音声・写真）］。写真は 何枚でも（車・設備・パソコンや モニターの 様子 など）', '公式LINE・メール・電話の やりとりも 議事録：種類を 選び、やりとりの 日に 合わせて 文を 貼るか スクショを 入れる（公式LINE・メールの スクショは 字を ひとりでに 読んで 本文に する。12けたの 数字が 写っていたら 字は 入れない）。スクショ・ファイルは 枠に ドラッグ＆ドロップで 何枚でも（コピーした 画像は Ctrl+V）。録音は 右上の［🎙 ハヤト］で（「👤 この 顧問先の 議事録」を 選ぶ。止めて［✓ はい（議事録に 入れて まとめる）］で この タブに 入り、すぐ まとまる。集音器などで 録った 音声ファイルは［ファイル・写真で入れる（txt・PDF・Word・音声・写真）］で）。文字起こしの ある 議事録は エージェントの zip に「まとめ まだ」と 入り、エージェントの 議事録まとめ.json（要点・決定事項・やること）が 戻すと「決定事項」に 足される。下の 並べ方を「古い日から（時系列）」に すると、会った 日の 会話と 1本に 並ぶ。「本文も 並べて 読む」で 続けて 読める', '［🔒 本物か確かめる］で いじっていないことを 示せる。決定事項は［＋ 決定事項・やること］で 足す（顧問料の 合意 など 言った 言わないの 証拠にも なる）', '「🔎 議事録を 探す」… ことば・種類で しぼる →［📎 巡回監査報告書へ 引く］［📎 書面添付へ 引く］で 保証タブの 下書きに 引用を 足す', 'エージェントに 渡すと 議事録（写真も）を 読んで、助言の 下書き（経営助言タブの「これから 出す 助言」）・企業防衛の 前提・カルテ案を 直して くる。［✓ 顧問先に 出す］まで 顧問先には 出ない'],
       tips: ['★ ハヤトで 録って 止めると すぐ AI が まとめる（1回 20〜30円ほど・月の 上限 3000円）。所内の 議事録は「📘 事務所の 標準に なりそうな こと」の［事務所の 考え方に 足す］（所長・管理者）で 事務所の AI の 考え方に 入る。議事録の まとめ・書面添付の 材料は 決定事項と 共有ドライブ（_議事録/コード/…_まとめ.md）に 入り、「🤖 まとめの 下書き」の［📨 顧問先に ご報告として 出す］［④の 助言に 写す］［カルテに 入れる］は 押した ものだけ 使う。社長に 聞くことは ④の いちばん上へ。まとめて いない 録音は［🤖 いま まとめる（AI・20〜30円ほど）］。AI の 利用を 撤回した 顧問先は まとめない', '議事録は 追記だけ（消せない）。まちがえたら［✎ 直す］（元は 残り、直した 内容が「✎ 直し」として 下に 足される）', '上の［🏢 所内の 議事録（事務所の 中で 話したこと）］に 切り替えると 所内会議・打ち合わせを ためられる（顧問先には 出ない）。新しい 20件が どの 顧問先の エージェントの zip にも「所内議事録/」として 入り、事務所の 考え方・やり方の 材料に なる', '文字起こしは ブラウザの 音声認識（お金は かからない。聞きまちがいが あり得る）。スマホでは 画面を 消すと 止まることが あるので、ハヤトで 録っている あいだは 画面を つけたまま'] },
     Jun: { t: '巡回の 見える化', lead: '職員ごとに、どこの 顧問先で いつ 会計・税務・経営助言・保証の どの 話を したかを 一覧に します（見合いっこ）。',
       steps: ['期間（今月〜24か月）を 選ぶ。［↻ 数え直す］で 最新に', '上の 表 … 職員（名簿の 人と 所長）ごとの 訪問の 回数・顧問先の 数・分野ごとの 回数', '下の 表 … 訪問ごとに 日付・職員・顧問先・種類と、話した 分野に ●。● か［議事録を 見る］［巡回監査報告書を 見る］を 押すと 議事録（文字起こし）と 巡回監査報告書が 並んで 出る（どちらも 直せない）', '職員を 選ぶと その人の 訪問だけ 並ぶ'],
@@ -17148,6 +17152,12 @@
     const l = r.last, run = r.run;
     $('inboxSay').textContent = (run ? (run.n ? '✓ ' + run.n + '件 入れました（まとめも 作っています）。' : '') + (run.ng.length ? '読めなかった：' + run.ng.join('、') + '（「読めなかった」へ 移しました）。' : '') : '')
       + '待っている ファイル ' + r.wait + '件' + (l ? '・前に 入れたのは ' + l.at + '（' + l.n + '件）' : '');
+    /* ★ 2026-12-02：録音を Gemini で 字に する ようす */
+    const g = r.gem; let gs2 = '';
+    if (g) gs2 = g.on ? '🎧 録音の 文字起こし（Gemini）：今月 ' + g.yen.toLocaleString() + '円／上限 ' + g.cap.toLocaleString() + '円（' + g.n + '件）・送る 待ち ' + g.todo + '件・字に している ' + g.jobs + '件' + (g.last && g.last.ng && g.last.ng.length ? '・前回 送れなかった：' + g.last.ng.join('／') : '')
+      : '🎧 録音の 文字起こし（Gemini）は まだ 使っていません（鍵 GEMINI_API_KEY が 入ると、録音を ひとりでに 字に します）。';
+    let gl = $('inboxGem'); if (!gl) { gl = document.createElement('p'); gl.className = 'note'; gl.id = 'inboxGem'; $('inboxSay').parentNode.after(gl); }
+    gl.textContent = gs2;
   }
   $('inboxBox').addEventListener('toggle', function () { if (this.open && !this.dataset.got) { this.dataset.got = '1'; gs('inboxGet').then(inboxPaint, function (e) { $('inboxSay').textContent = e.message; }); } });
   $('inboxGo').addEventListener('click', function () { const b = this; b.disabled = true; $('inboxSay').textContent = '取り込んでいます…'; gs('inboxNow').then(function (r) { b.disabled = false; inboxPaint(r); try { mnLoad(); } catch (e) {} }, function (e) { b.disabled = false; $('inboxSay').textContent = e.message; }); });
@@ -21328,14 +21338,111 @@
        ・顧問先の 議事録の ときは 音声も 原本として 録る（言った 言わないの 証拠。30MB まで）。所内は 字だけ（1日 聞かせても 重く ならない） */
   function hyCur() { return (S.clients || []).filter(function (c) { return c.code === S.code; })[0] || null; }
   function hyBufKey() { return 'collect_hy_buf:' + hyWho(); }
-  function hyBufSave() { try { if (HY.dest && HY.lines.length) localStorage.setItem(hyBufKey(), JSON.stringify({ dest: HY.dest, day: HY.day, from: HY.from, lines: HY.lines.slice(-6000) })); } catch (e) {} }
-  function hyBufGet() { try { const o = JSON.parse(localStorage.getItem(hyBufKey()) || 'null'); return o && o.dest && Array.isArray(o.lines) && o.lines.length ? o : null; } catch (e) { return null; } }
+  function hyBufSave() { try { if (HY.dest && (HY.lines.length || HY.on)) localStorage.setItem(hyBufKey(), JSON.stringify({ dest: HY.dest, day: HY.day, from: HY.from, lines: HY.lines.slice(-6000), sess: HY.sess || '' })); } catch (e) {} }
+  function hyBufGet() { try { const o = JSON.parse(localStorage.getItem(hyBufKey()) || 'null'); return o && o.dest && Array.isArray(o.lines) && (o.lines.length || o.sess) ? o : null; } catch (e) { return null; } }
+  /* ★★★ 2026-12-02（石井「録音さえ きちんと 残せば あとから」）：録音を 5秒ごとに 端末（IndexedDB collect_hyrec）にも 置く。
+       うっかり 閉じた・読み直した・電池が 切れた ときも、次に［🎙 ハヤト］を 押すと「前の 録音が 残っています」で 入れられる。入れたら 消す */
+  let HY_RECOV = null;
+  function hySessNew() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
+  function hyDb() { return new Promise(function (ok, ng) { try { const r = indexedDB.open('collect_hyrec', 1); r.onupgradeneeded = function () { r.result.createObjectStore('c', { autoIncrement: true }); }; r.onsuccess = function () { ok(r.result); }; r.onerror = function () { ng(r.error); }; } catch (e) { ng(e); } }); }
+  function hyIdbPut(x) { if (!window.indexedDB) return; hyDb().then(function (db) { db.transaction('c', 'readwrite').objectStore('c').add(x); }).catch(function () {}); }
+  function hyIdbAll() { if (!window.indexedDB) return Promise.resolve([]); return hyDb().then(function (db) { return new Promise(function (ok) { const out = [], q = db.transaction('c', 'readonly').objectStore('c').openCursor(); q.onsuccess = function () { const c = q.result; if (c) { out.push(Object.assign({ key: c.key }, c.value)); c.continue(); } else ok(out); }; q.onerror = function () { ok(out); }; }); }).catch(function () { return []; }); }
+  function hyIdbDel(ss) { if (!window.indexedDB || !ss || !ss.length) return Promise.resolve(); return hyDb().then(function (db) { return new Promise(function (ok) { const t = db.transaction('c', 'readwrite'), q = t.objectStore('c').openCursor(); q.onsuccess = function () { const c = q.result; if (c) { if (ss.indexOf(c.value.sess) >= 0) c.delete(); c.continue(); } }; t.oncomplete = function () { ok(); }; t.onerror = function () { ok(); }; }); }).catch(function () {}); }
+  /* 字の 控えは 無いのに 録音だけ 残っている とき（送れなかった など）も「前の 録音」として 出す。行き先は 終わる ときに 選ぶ */
+  function hyOrphan(els) {
+    hyIdbAll().then(function (rows) {
+      const rv = hyRecovOf(rows); if (!rv) { els(); return; }
+      const at = rows.filter(function (r) { return rv.sess.indexOf(r.sess) >= 0; }).reduce(function (a, r) { return Math.min(a, r.at || a); }, Date.now());
+      try { localStorage.setItem(hyBufKey(), JSON.stringify({ dest: HY_LATER, day: new Date(at + 9 * 3600e3).toISOString().slice(0, 10), from: new Date(at + 9 * 3600e3).toISOString().slice(11, 16), lines: [], sess: rv.sess[0] })); } catch (e) {}
+      hyEndShow(true);
+    });
+  }
+  /* 残った 録音を 区切りごとの 音声に 組み直す（いま 録っている 分は 除く） */
+  function hyRecovOf(rows) {
+    const cur = HY.on ? HY.sess : '', g = {}, ss = [];
+    rows.forEach(function (r) { if (!r || !r.blob || r.sess === cur) return; const k = r.sess + '|' + ('000' + (r.part || 0)).slice(-4); (g[k] = g[k] || []).push(r); if (ss.indexOf(r.sess) < 0) ss.push(r.sess); });
+    const ks = Object.keys(g).sort(); if (!ks.length) return null;
+    const mime = g[ks[0]][0].mime || 'audio/webm';
+    return { blobs: ks.map(function (k) { return new Blob(g[k].sort(function (a, b) { return a.key - b.key; }).map(function (r) { return r.blob; }), { type: mime }); }), sess: ss, mime: mime };
+  }
   function hyBufDrop() { try { localStorage.removeItem(hyBufKey()); } catch (e) {} }
   function hyDestTxt(d) { return d && d.code === '?' ? '❓ 行き先は あとで 決める 議事録' : d && d.code !== '*' ? '👤 ' + d.code + ' ' + (d.name || '') + ' の 議事録' : '🏢 所内の 議事録'; }
   function hyClientOf(code) { const c = (S.clients || []).filter(function (x) { return x.code === code; })[0]; return c ? { code: c.code, name: c.name } : null; }
   function hyClientSel(sel, cur, withNai) {
     sel.innerHTML = ''; if (withNai) sel.appendChild(new Option('🏢 所内の 議事録', '*')); else sel.appendChild(new Option('（顧問先を 選ぶ）', ''));
     (S.clients || []).forEach(function (c) { sel.appendChild(new Option(c.code + ' ' + c.name, c.code)); }); sel.value = cur || (withNai ? '*' : '');
+  }
+  /* ★★★ 2026-12-02（石井「無料の 録音アプリで 録って、すぐ アプリへ」）：録音ファイルを 入れる。
+       Android … PCM録音・ボイスメモなどの［共有］→ Ism agent（ホーム画面に 入れた 事務所の アプリ）で ここが ひとりでに 開く
+       iPhone・パソコン … 受け口の 枠の［🎙 録音ファイルを 入れる］で 選ぶ
+       顧問先・種類・題（同席者）・日を 選んで［送る］。8MB ずつ 送り、サーバで 1つに 組み直して 原本に（指紋つき）→ Gemini → まとめ */
+  const RECUP_CH = 8 * 1024 * 1024, RECUP_MAX = 200 * 1024 * 1024;
+  let RECUP_Q = [];
+  function recUpKinds(sel) { const src = $('mnKind'); const ks = src && src.options.length ? Array.prototype.map.call(src.options, function (o) { return o.value; }) : ['巡回監査', '決算報告会', '社長面談', '所内会議']; sel.innerHTML = ''; ks.forEach(function (k) { sel.appendChild(new Option(k, k)); }); }
+  function recUpShow() {
+    const box = $('recUp'); if (!box) return; box.innerHTML = '';
+    if (!RECUP_Q.length) { box.hidden = true; return; }
+    const it = RECUP_Q[0], f = it.file; box.hidden = false;
+    box.appendChild(el('b', null, '🎙 録音ファイルを 入れる' + (RECUP_Q.length > 1 ? '（あと ' + (RECUP_Q.length - 1) + '件）' : '')));
+    box.appendChild(el('p', 'note', f.name + '（' + Math.round(f.size / 1024 / 102.4) / 10 + 'MB）'));
+    const bar = el('div', 'bar');
+    const cs = el('select'); cs.id = 'recUpCode'; cs.setAttribute('aria-label', 'どの 議事録に 入れるか'); hyClientSel(cs, S.code || '*', true);
+    const ks = el('select'); ks.id = 'recUpKind'; ks.setAttribute('aria-label', '種類'); recUpKinds(ks);
+    const dd = el('input'); dd.type = 'date'; dd.id = 'recUpDay'; dd.setAttribute('aria-label', '録った 日'); dd.value = new Date((f.lastModified || Date.now()) + 9 * 3600e3).toISOString().slice(0, 10);
+    const tt = el('input'); tt.id = 'recUpTitle'; tt.placeholder = '題と 同席者（例：巡回 社長・奥様・林）'; tt.style.minWidth = '16em'; tt.value = f.name.replace(/\.[a-z0-9]{2,5}$/i, '');
+    const pick = function () { ks.value = cs.value === '*' ? '所内会議' : '巡回監査'; }; cs.addEventListener('change', pick); pick();
+    [cs, ks, dd, tt].forEach(function (x) { bar.appendChild(x); }); box.appendChild(bar);
+    const go = el('button', 'btn', '送る'); go.type = 'button'; go.id = 'recUpGo';
+    const no = el('button', 'btn ghost', 'やめる'); no.type = 'button'; no.id = 'recUpNo';
+    const say = el('span', 'note'); say.id = 'recUpSay'; say.setAttribute('role', 'status');
+    const b2 = el('div', 'bar'); b2.appendChild(go); b2.appendChild(no); b2.appendChild(say); box.appendChild(b2);
+    box.appendChild(el('p', 'note', '録音は 原本として 指紋つきで 残し、消しません。Gemini で 字に してから まとめます（数分〜翌朝）。題に 同席者を 書くと 話し手を その 名前で 当てます。'));
+    no.addEventListener('click', function () { recUpDrop(it); RECUP_Q.shift(); recUpShow(); });
+    go.addEventListener('click', function () {
+      if (f.size > RECUP_MAX) { say.textContent = '200MB までです（PCM録音は 設定で MP3 に すると 小さく なります）。'; return; }
+      go.disabled = true; no.disabled = true;
+      const id = (Date.now().toString(36) + Math.random().toString(36).slice(2, 10)).replace(/[^a-z0-9]/g, '').slice(0, 30), n = Math.max(1, Math.ceil(f.size / RECUP_CH));
+      const mime = f.type || (/\.m4a$/i.test(f.name) ? 'audio/mp4' : /\.wav$/i.test(f.name) ? 'audio/wav' : 'audio/mpeg');
+      let i = 0;
+      const next = function () {
+        if (i >= n) {
+          say.textContent = '組み立てています…';
+          gs('recUpDone', id, n, { code: cs.value === '*' ? '*' : cs.value, kind: ks.value, day: dd.value, title: tt.value.trim(), name: f.name, mime: mime, size: f.size }).then(function (r) {
+            recUpDrop(it); RECUP_Q.shift(); say.textContent = '✓ 入れました。' + (r.gem || '');
+            setTimeout(recUpShow, 2500);
+          }, function (e) { go.disabled = false; no.disabled = false; say.textContent = '入れられませんでした：' + e.message + '（もう一度［送る］で 続きから）'; });
+          return;
+        }
+        say.textContent = '送っています… ' + Math.round(i / n * 100) + '%';
+        const rd = new FileReader();
+        rd.onload = function () { gs('recUpChunk', id, i, String(rd.result).split(',')[1] || '').then(function () { i++; next(); }, function (e) { go.disabled = false; no.disabled = false; say.textContent = '送れませんでした：' + e.message + '（もう一度［送る］で やり直します）'; }); };
+        rd.onerror = function () { go.disabled = false; say.textContent = 'ファイルを 読めませんでした。'; };
+        rd.readAsDataURL(f.slice(i * RECUP_CH, Math.min(f.size, (i + 1) * RECUP_CH)));
+      };
+      next();
+    });
+  }
+  function recUpDrop(it) { if (it && it.key && window.caches) caches.open('collect-share').then(function (c) { return c.delete(it.key); }).catch(function () {}); }
+  /* ［共有］で 受け取った 録音（サービスワーカーが 端末に 置いた もの）を 拾う */
+  function recUpFromShare() {
+    if (!window.caches) return Promise.resolve();
+    return caches.open('collect-share').then(function (c) {
+      return c.keys().then(function (ks) {
+        return Promise.all(ks.map(function (k) { return c.match(k).then(function (r) { if (!r) return null; return r.blob().then(function (b) { const nm = decodeURIComponent(r.headers.get('x-name') || '録音'); let fl; try { fl = new File([b], nm, { type: b.type || r.headers.get('content-type') || 'audio/mpeg', lastModified: Number(r.headers.get('x-mod')) || Date.now() }); } catch (e) { fl = b; fl.name = nm; fl.lastModified = Date.now(); } return { file: fl, key: k }; }); }); }));
+      });
+    }).then(function (a) { a.forEach(function (x) { if (x && !RECUP_Q.some(function (q) { return q.key && x.key && q.key.url === x.key.url; })) RECUP_Q.push(x); }); }).catch(function () {});
+  }
+  if ($('recUpPick')) {
+    $('recUpPick').addEventListener('click', function () { $('recUpFile').click(); });
+    $('recUpFile').addEventListener('change', function () { Array.prototype.forEach.call(this.files || [], function (f) { RECUP_Q.push({ file: f }); }); this.value = ''; recUpShow(); });
+  }
+  function recUpBoot() {
+    recUpFromShare().then(function () {
+      if (!RECUP_Q.length) return;
+      try { if (typeof selectTab === 'function' && $('paneMin')) selectTab('Min'); } catch (e) {}
+      const ib = $('inboxBox'); if (ib) ib.open = true; recUpShow();
+      const bx = $('recUp'); if (bx && bx.scrollIntoView) bx.scrollIntoView({ block: 'center' });
+    });
   }
   /* ★★ 2026-11-26（石井）：開いている 顧問先を はじめから 出し、プルダウンで ほかの 顧問先も 選べる。スマホで 見切れない */
   function hyPickShow() {
@@ -21364,10 +21471,10 @@
     if (!dest) return; if (!HY.on) { hyStart(dest); return; }
     if (HY.dest && HY.dest.code === dest.code) return;
     if (HY.dest && HY.dest.code === '?') { HY.dest = dest; hyBufSave(); $('hyDest').textContent = '🔴 ' + hyDestTxt(dest) + 'を 取っています'; hySwPaint(); hyStat('🔀 ' + hyDestTxt(dest) + 'に しました（ここまでの 分も 入ります）'); hyMood('point'); return; }   /* ★ とりあえず 録った 分は 行き先を 付けるだけ */
-    const o = { dest: HY.dest, day: HY.day, from: HY.from, lines: HY.lines.slice() };
-    HY.dest = dest; HY.lines = []; HY.from = hyNow(); HY.audio = null; hyBufSave();
+    const o = { dest: HY.dest, day: HY.day, from: HY.from, lines: HY.lines.slice(), sess: HY.sess };
+    HY.dest = dest; HY.lines = []; HY.from = hyNow(); HY.audio = null; hyBufSave();   /* 前の 区切りは 止めたときに cb へ 渡る */
     $('hyDest').textContent = '🔴 ' + hyDestTxt(dest) + 'を 取っています'; hySwPaint();
-    hyRecStop(function (blob) { if (hyMeaningful(o.lines)) hySave(o, o.dest, hyKindOf(o.dest), '', blob); hyRecOn(); });
+    hyRecStop(function (blob) { if (hyMeaningful(o.lines) || blob) hySave(o, o.dest, hyKindOf(o.dest), '', blob, [o.sess]); else hyIdbDel([o.sess]); HY.sess = hySessNew(); HY.partN = 0; hyRecOn(); });
     hyMood('point'); hySpeak((dest.code === '*' ? '所内' : dest.name + 'さん') + 'の 議事録に 切り替えました。');
     hyStat('🔀 ' + hyDestTxt(dest) + 'に 切り替えました' + (how === 'voice' ? '（声で）' : '') + (hyMeaningful(o.lines) ? '。前の 分（' + hyDestTxt(o.dest) + '）は 入れて まとめています…' : ''));
   }
@@ -21387,7 +21494,7 @@
     const R = window.SpeechRecognition || window.webkitSpeechRecognition;
     if (!R) { hyState('idle', 'この ブラウザは 音声認識が 使えません（Chrome か Edge で 開いてください）'); return; }
     $('hyPick').hidden = true; $('hyEnd').hidden = true;
-    HY.dest = dest; HY.lines = []; HY.day = new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10); HY.from = hyNow(); HY.audio = null;
+    HY.dest = dest; HY.lines = []; HY.day = new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10); HY.from = hyNow(); HY.audio = null; HY.parts = []; HY.sess = hySessNew(); HY.partN = 0; HY.recHad = false; HY_RECOV = null; HY.on = true; hyBufSave();
     HY.on = true; $('hyGo').textContent = '⏹ 終わる'; $('hyDest').textContent = '🔴 ' + hyDestTxt(dest) + 'を 取っています'; $('hyDest').hidden = false;
     hySrOn(); hyState('idle'); hyRecOn(); hyWake(true); hySwPaint(); hyStat(''); hyMood('serious');
     clearInterval(HY.dog); HY.dog = setInterval(function () { if (HY.on && !HY.sr && !HY.speaking && document.visibilityState === 'visible') hySrOn(); }, 4000);   /* 音声認識が 黙って 止まっても 聞き直す */
@@ -21397,16 +21504,24 @@
     try { if (!on) { if (HY.lock) HY.lock.release(); HY.lock = null; return; } if (navigator.wakeLock && navigator.wakeLock.request && !HY.lock) navigator.wakeLock.request('screen').then(function (l) { HY.lock = l; l.addEventListener('release', function () { if (HY.lock === l) HY.lock = null; }); }, function () {}); } catch (e) {}
   }
   document.addEventListener('visibilitychange', function () { if (document.visibilityState !== 'visible' || !HY.on) return; hyWake(true); if (!HY.sr && !HY.speaking) setTimeout(hySrOn, 200); });
+  const HY_BPS = 48000, HY_PART_MAX = 20 * 1024 * 1024;   /* 1つ 約1時間。送るときは 1つずつ（議事録の 1件は 30MB まで） */
   function hyRecOn() {
     HY.rec = null; if (!HY.dest) return;   /* ★ 2026-11-26（石井）：所内・研修も 録音を 残す（文字起こしは その場の 無料の もの） */
     if (!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.MediaRecorder)) return;
     navigator.mediaDevices.getUserMedia({ audio: true }).then(function (st) {
       if (!HY.on) { st.getTracks().forEach(function (t) { t.stop(); }); return; }
       const ty = ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4'].filter(function (x) { return MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(x); })[0] || '';
-      const mr = new MediaRecorder(st, ty ? { mimeType: ty, audioBitsPerSecond: 24000 } : { audioBitsPerSecond: 24000 });
-      const rec = { mr: mr, st: st, chunks: [], size: 0, mime: (mr.mimeType || ty || 'audio/webm').split(';')[0] }; HY.rec = rec;
-      mr.addEventListener('dataavailable', function (e) { if (e.data && e.data.size && rec.size + e.data.size <= 30 * 1024 * 1024) { rec.chunks.push(e.data); rec.size += e.data.size; } });
-      mr.addEventListener('stop', function () { st.getTracks().forEach(function (t) { t.stop(); }); const bl = rec.size ? new Blob(rec.chunks, { type: rec.mime }) : null; HY.audioMime = rec.mime; if (rec.cb) { const f = rec.cb; rec.cb = null; f(bl); } else HY.audio = bl; });
+      /* ★★ 2026-12-02（石井「証拠に 備える・あとから 字に し直せる 音質に」）：24kbps → 48kbps（1時間 約22MB）。
+       *   前は 30MB を 超えた 分を 黙って 捨てていた（長い 決算報告会・1日 聞かせると 終わりが 消える）。HY_PART_MAX ごとに 区切って 全部 残す */
+      const mr = new MediaRecorder(st, ty ? { mimeType: ty, audioBitsPerSecond: HY_BPS } : { audioBitsPerSecond: HY_BPS });
+      const rec = { mr: mr, st: st, chunks: [], size: 0, mime: (mr.mimeType || ty || 'audio/webm').split(';')[0], sess: HY.sess, part: HY.partN || 0 }; HY.rec = rec;
+      mr.addEventListener('dataavailable', function (e) { if (!e.data || !e.data.size) return; rec.chunks.push(e.data); rec.size += e.data.size; HY.recHad = true; hyIdbPut({ sess: rec.sess, part: rec.part, blob: e.data, mime: rec.mime, at: Date.now() }); if (rec.size >= (window.__hyPart || HY_PART_MAX) && !rec.rot && !rec.cb && mr.state !== 'inactive') { rec.rot = true; try { mr.stop(); } catch (q) {} } });
+      mr.addEventListener('stop', function () {
+        st.getTracks().forEach(function (t) { t.stop(); }); const bl = rec.size ? new Blob(rec.chunks, { type: rec.mime }) : null; HY.audioMime = rec.mime;
+        if (rec.rot && !rec.cb && HY.on && HY.rec === rec) { if (bl) HY.parts.push(bl); HY.rec = null; HY.partN = (HY.partN || 0) + 1; hyRecOn(); return; }   /* 区切り：続けて 録る */
+        const all = (HY.parts || []).concat(bl ? [bl] : []); HY.parts = [];
+        if (rec.cb) { const f = rec.cb; rec.cb = null; f(all.length ? all : null); } else HY.audio = all.length ? all : null;
+      });
       mr.start(5000);
     }, function () {});
   }
@@ -21419,10 +21534,13 @@
     if (!silent) hyEndShow();
   }
   function hyEndShow(left) {
-    const box = $('hyEnd'), o = left ? hyBufGet() : { dest: HY.dest, day: HY.day, from: HY.from, lines: HY.lines };
+    if (left && !hyEndShow.got) { hyIdbAll().then(function (rows) { HY_RECOV = hyRecovOf(rows); hyEndShow.got = true; try { hyEndShow(true); } finally { hyEndShow.got = false; } }); return; }
+    const box = $('hyEnd'), o = left ? hyBufGet() : { dest: HY.dest, day: HY.day, from: HY.from, lines: HY.lines, sess: HY.sess };
     if (!box || !o || !o.dest) return;
     $('hyPick').hidden = true; box.innerHTML = ''; box.hidden = false;
-    if (!o.lines.filter(function (x) { return !/】/.test(x); }).length) { box.appendChild(el('b', null, '話は 聞き取れませんでした（議事録は 作りません）。')); const ok = el('button', null, '閉じる'); ok.type = 'button'; ok.addEventListener('click', function () { box.hidden = true; }); box.appendChild(ok); hyBufDrop(); return; }
+    const hasAud = left ? !!(HY_RECOV && HY_RECOV.blobs.length) : !!(HY.recHad || HY.audio);   /* ★ 2026-12-02 字が 無くても 録音が あれば 入れる（Gemini が 字に する） */
+    if (left && hasAud) box.appendChild(el('p', 'hynote', '🎙 前の 録音が 残っています（' + HY_RECOV.blobs.length + 'つ・約' + Math.max(1, Math.round(HY_RECOV.blobs.reduce(function (a, b) { return a + b.size; }, 0) / 360000)) + '分）。入れますか？'));
+    if (!o.lines.filter(function (x) { return !/】/.test(x); }).length && !hasAud) { box.appendChild(el('b', null, '話は 聞き取れませんでした（議事録は 作りません）。')); const ok = el('button', null, '閉じる'); ok.type = 'button'; ok.addEventListener('click', function () { box.hidden = true; }); box.appendChild(ok); hyBufDrop(); return; }
     let dest = o.dest; const c = hyCur();
     const later = o.dest.code === '?';   /* ★ とりあえず 録った ときは ここで 行き先を 選ぶ（所内か 顧問先か） */
     const ds = el('select'); ds.id = 'hyEndDest'; ds.setAttribute('aria-label', 'どの 議事録に 入れるか');
@@ -21441,11 +21559,13 @@
     const no = el('button', null, '🗑 残さない'); no.type = 'button'; no.id = 'hyEndNo';
     ok.addEventListener('click', function () {
       ok.disabled = true; if (/^\d{4}-\d{2}-\d{2}$/.test(dd.value)) o.day = dd.value;
-      const snap = { dest: o.dest, day: o.day, from: o.from, lines: o.lines.slice() }, blob = (dest.code === (o.dest && o.dest.code) || (o.dest && o.dest.code === '?')) ? HY.audio : null;
-      HY.lines = []; HY.audio = null; hyBufDrop(); box.hidden = true;
-      hySave(snap, dest, ks.value, tt.value.trim(), blob); hyPickShow();   /* ★ 2026-11-26（石井）：終わったら すぐ「どの 議事録？」に 戻る（入れて まとめるのは 裏で） */
+      const rv = left && HY_RECOV && HY_RECOV.blobs.length ? HY_RECOV : null; if (rv) HY.audioMime = rv.mime;
+      const snap = { dest: o.dest, day: o.day, from: o.from, lines: o.lines.slice() }, blob = (dest.code === (o.dest && o.dest.code) || (o.dest && o.dest.code === '?')) ? (rv ? rv.blobs : HY.audio) : null;
+      const ss = rv ? rv.sess : [o.sess || HY.sess].filter(Boolean);
+      HY.lines = []; HY.audio = null; HY_RECOV = null; hyBufDrop(); box.hidden = true;
+      hySave(snap, dest, ks.value, tt.value.trim(), blob, ss); hyPickShow();   /* ★ 2026-11-26（石井）：終わったら すぐ「どの 議事録？」に 戻る（入れて まとめるのは 裏で） */
     });
-    no.addEventListener('click', function () { if (!no.dataset.sure) { no.dataset.sure = '1'; no.textContent = '本当に 捨てる（もう 戻せません）'; return; } hyBufDrop(); HY.lines = []; HY.audio = null; box.hidden = true; hySpeak('残さずに 捨てました。'); });
+    no.addEventListener('click', function () { if (!no.dataset.sure) { no.dataset.sure = '1'; no.textContent = '本当に 捨てる（もう 戻せません）'; return; } hyBufDrop(); HY.lines = []; HY.audio = null; hyIdbDel(HY_RECOV ? HY_RECOV.sess : [o.sess || HY.sess].filter(Boolean)); HY_RECOV = null; box.hidden = true; hySpeak('残さずに 捨てました。'); });
     if (later) { const r0 = el('div', 'hybar'); r0.appendChild(ds); box.appendChild(r0); }
     const r1 = el('div', 'hybar'); [ks, dd, tt].forEach(function (x) { r1.appendChild(x); }); box.appendChild(r1);
     const r2 = el('div', 'hybar'); [ok, sw, no].forEach(function (x) { r2.appendChild(x); }); box.appendChild(r2);
@@ -21456,7 +21576,7 @@
   function hyPendAll() { try { return JSON.parse(localStorage.getItem(hyPendKey()) || '[]') || []; } catch (e) { return []; } }
   function hyPendPut(x) { try { const a = hyPendAll(); a.push(x); localStorage.setItem(hyPendKey(), JSON.stringify(a.slice(-20))); } catch (e) {} }
   function hyPendRetry() { const a = hyPendAll(); if (!a.length) return; try { localStorage.removeItem(hyPendKey()); } catch (e) {} a.forEach(function (x) { hySave(x.o, x.dest, x.kind, x.title, null); }); }
-  function hySave(o, dest, kind, title, blob) {
+  function hySave(o, dest, kind, title, blob, ss) {
     const nm = hyDestTxt(dest);
     const text = '（' + hyMe().name + 'で 取った 議事録 ' + o.day + ' ' + (o.from || '') + '〜' + hyNow() + '・' + hyWho() + '）\n' + o.lines.join('\n');
     const send = function (b64) {
@@ -21464,6 +21584,7 @@
       if (b64) { arg.b64 = b64; arg.mime = HY.audioMime || 'audio/webm'; arg.name = '録音_' + String(o.from || '').replace(':', '') + (arg.mime === 'audio/mp4' ? '.m4a' : '.webm'); }
       hyStat('📝 ' + nm + 'に 入れています…');
       gs('minutesAdd', dest.code, arg).then(function (r) {
+        if (restP) hySaveRest(restP, r && r.added); else hyIdbDel(ss);   /* 入ったら 端末の 控えを 消す */
         hyStat('🤖 ' + nm + 'に 入れました。いま まとめています…（1分ほど）');
         gs('minSumNow', dest.code, r.added).then(function (s2) {
           if (!s2.ok) { hyStat(nm + 'に 入れました。' + (s2.msg || 'まとめは 作りませんでした。')); return; }
@@ -21473,8 +21594,25 @@
         }, function (e) { hyMood('sorry'); hyStat(nm + 'に 入れました（まとめは できませんでした：' + e.message + '）。議事録タブの［🤖 いま まとめる］で やり直せます。', 'err'); });
       }, function (e) { hyPendPut({ o: o, dest: dest, kind: kind, title: title }); hyMood('bow'); hyStat('入れられませんでした（聞いた 文字は この 端末に 残しました。次に［🎙 ハヤト］を 押すと もう一度 入れます）：' + e.message, 'err'); if (!HY.on) hySpeak('すみません、入れられませんでした。'); });
     };
-    if (blob && blob.size <= 30 * 1024 * 1024) { const rd = new FileReader(); rd.onload = function () { send(String(rd.result).split(',')[1] || ''); }; rd.onerror = function () { send(''); }; rd.readAsDataURL(blob); }
-    else send('');
+    /* ★★ 2026-12-02：録音は 区切りごとの 一覧。1つめを 文字起こしと いっしょに 入れ、2つめから は「録音の つづき」として 同じ 日・同じ 行き先に 入れる（どれも 原本・指紋つき） */
+    const parts = (Array.isArray(blob) ? blob : blob ? [blob] : []).filter(function (b) { return b && b.size && b.size <= 30 * 1024 * 1024; });
+    const b64of = function (b, cb) { const rd = new FileReader(); rd.onload = function () { cb(String(rd.result).split(',')[1] || ''); }; rd.onerror = function () { cb(''); }; rd.readAsDataURL(b); };
+    const restP = parts.length > 1 ? { parts: parts.slice(1), o: o, dest: dest, kind: kind, title: title, n: parts.length, ss: ss } : null;
+    if (parts.length) b64of(parts[0], send); else send('');
+  }
+  function hySaveRest(r, base) {
+    if (!r) return; const ext = (HY.audioMime || 'audio/webm') === 'audio/mp4' ? '.m4a' : '.webm', nm = hyDestTxt(r.dest);
+    let i = 0;
+    const next = function () {
+      if (i >= r.parts.length) { hyIdbDel(r.ss); return; } const k = i + 2, b = r.parts[i++];
+      const rd = new FileReader();
+      rd.onload = function () {
+        const arg = { kind: r.kind, day: r.o.day, title: (r.title || (r.kind + ' ' + r.o.day + ' ' + (r.o.from || ''))) + '（録音の つづき ' + k + '/' + r.n + '）', text: '（録音の つづき ' + k + '/' + r.n + '。文字起こしは 1つめの 議事録に あります）', b64: String(rd.result).split(',')[1] || '', mime: HY.audioMime || 'audio/webm', name: '録音_' + String(r.o.from || '').replace(':', '') + '_' + k + ext, show: false, partOf: base || '', partK: k, partN: r.n };   /* ★ Gemini の 字は 1つめの 議事録に 足す */
+        gs('minutesAdd', r.dest.code, arg).then(next, function (e) { hyStat(nm + 'の 録音の つづき ' + k + '/' + r.n + ' を 入れられませんでした：' + e.message, 'err'); });
+      };
+      rd.readAsDataURL(b);
+    };
+    next();
   }
   function hySrOn() {
     const R = window.SpeechRecognition || window.webkitSpeechRecognition; if (!R || !HY.on || HY.speaking || HY.sr) return;
@@ -21569,14 +21707,14 @@
     hyOpenView();
     if (HY.on) return;
     hyPendRetry();
-    if (hyBufGet()) hyEndShow(true); else hyPickShow();
+    if (hyBufGet()) hyEndShow(true); else hyOrphan(hyPickShow);
   });
   /* ★★ 2026-11-26（石井「事務所の 画面を 開いたら 間髪 入れず ハヤトだけは 起動できるように。とりあえず 回し始めなければ ならない ことも ある」）：
        画面の 用意（顧問先の 並び など）を 待たずに 右下の［🎙 ハヤト］が 出る。押したら その場で 録りはじめ、行き先（顧問先か 所内か）は 終わる ときに 選ぶ */
   $('hyQuick').addEventListener('click', function () {
     hyOpenView(); if (HY.on) return;
     if (hyBufGet()) { hyEndShow(true); return; }
-    hyStart(HY_LATER);
+    hyOrphan(function () { hyStart(HY_LATER); });
   });
   /* ★★ 2026-11-23（石井）：どの ボタンも 押したら 薄い緑に（押した感） */
   document.addEventListener('click', function (e) { const b = e.target && e.target.closest ? e.target.closest('button') : null; if (!b || b.disabled) return; b.classList.add('tapped'); setTimeout(function () { b.classList.remove('tapped'); }, 700); }, true);
