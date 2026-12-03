@@ -18,7 +18,7 @@
 <meta name="apple-mobile-web-app-title" content="資料回収 事務所">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#0F6E5C">
-<script>window.__PAGE_VER=1796207355;</script>
+<script>window.__PAGE_VER=1796259423;</script>
 <!-- ==================================================================
      事務所の画面（パソコン・スマホ）。1枚で2つの開き方をする：
        アプリ … https://ishii-office.github.io/apps/collect/office.html
@@ -2886,6 +2886,11 @@
       <label class="chk"><input type="checkbox" id="sMaster"> マスター</label>
       <button type="button" class="primary" id="sSave">足す・番号を変える</button>
     </div>
+    <!-- ★ S1203-林-01：開く速さ（最近の 60回）。どこで 時間が かかったかを 見る -->
+    <details id="spdBox" style="margin-top:18px"><summary style="cursor:pointer;font-weight:700">⏱ 開く速さ（最近の 60回）</summary>
+      <p class="note">事務所の画面を開いてから 使えるようになるまでの 秒数です（［↻ 開き直す］は 押した瞬間から）。「サーバ」は Google の中で かかった秒数。往復との差は Google が 立ち上がる時間と 通信です。</p>
+      <div id="spdBody" style="overflow-x:auto"></div>
+    </details>
     </div>
     <div id="sMine" hidden>
       <h3 style="margin:22px 0 6px">自分の暗証番号を変える</h3>
@@ -3404,7 +3409,7 @@
   /* ★ 速さ（2026-10-11）：開いた瞬間は 前に読んだもので描く（BOOT_WAIT のあいだ）。
        そのあいだ 書き込みは送らずに待たせ、本物が届いてから送る（古い姿の上に書かない）。読むだけのものは そのまま */
   const READ_FN = { demoGet: 1, ckzList: 1, cjyList: 1, hayatoStat: 1, minSumStat: 1, fasGet: 1, aiqAll: 1, acdList: 1, ksGet: 1, budgetGet: 1, refWaitN: 1, refList: 1, aiqList: 1, tbGet: 1, tbDrill: 1, progressBoard: 1, grtGet: 1, rulexGet: 1, needList: 1, kyoGet: 1, agentBossLearn: 1, karteGet: 1, agentDocs: 1, agentResults: 1, minutesList: 1, minutesVerify: 1, consentLog: 1, consentVerify: 1, invList: 1, invPreview: 1, mailTargets: 1, mailPreview: 1, mailLog: 1, officeBoot: 1, adminLogoGet: 1, clientBundle: 1, staffMe: 1, workInit: 1, workList: 1, viewerThumbs: 1, viewerImages: 1, stampList: 1, viewerImage: 1, pushKey: 1, pushState: 1, officeBook: 1, officeKake: 1, officeKaikake: 1, officeKyuyo: 1, officeBookOpts: 1, boxDoneList: 1, rbList: 1, officePartyGet: 1,
-    acctGet: 1, partyGet: 1, dictGet: 1, fxConfGet: 1, dictHeldGet: 1, staffList: 1, getAppStatus: 1, aiStatus: 1, aiGet: 1, ruleList: 1, tehonList: 1, workPulse: 1, arriveNews: 1, arriveGrid: 1, askList: 1, lineNews: 1, foldInfo: 1, foldList: 1, foldFile: 1, foldThumbs: 1, foldSearch: 1 };
+    acctGet: 1, partyGet: 1, dictGet: 1, fxConfGet: 1, dictHeldGet: 1, staffList: 1, getAppStatus: 1, aiStatus: 1, aiGet: 1, ruleList: 1, tehonList: 1, workPulse: 1, arriveNews: 1, arriveGrid: 1, askList: 1, lineNews: 1, foldInfo: 1, foldList: 1, foldFile: 1, foldThumbs: 1, foldSearch: 1, speedList: 1 };
   let BOOT_WAIT = null;
   /* お手本の解析は ひと月ぶんを読むので 長く待つ（GAS は 6分で止まる） */
   /* ★ 2026-11-08：AI の下書き（通帳2枚を明細で読む など）は 1分を超える。60秒で切ると サーバは読み終えたのに「返事がありません」になっていた */
@@ -3524,6 +3529,20 @@
     if (t.length > BOOT_MAX) { lsDel(LS_BOOT); return; }
     lsSet(LS_BOOT, t);
   }
+  /* ★ S1203-林-01：開く速さを 測って サーバに 残す（マスターが 担当者タブの［⏱ 開く速さ］で 見る）。
+       page … 画面（HTML）を 取って 読み終えるまで／shown … はじめて 何か 出るまで（控え）／boot・bundle … サーバの 往復／total … 使えるように なるまで。
+       ［↻ 開き直す］から 来たときは 押した 瞬間から 数える */
+  const SPD = { t0: performance.now(), re: 0, sent: 0 };
+  (function () { try { const a = Number(sessionStorage.getItem('collect_reopen_at') || 0); sessionStorage.removeItem('collect_reopen_at'); if (a && Date.now() - a < 180000) { SPD.re = 1; SPD.off = Date.now() - a - performance.now(); } } catch (e) {} })();
+  function spdNow() { return performance.now() + (SPD.off > 0 ? SPD.off : 0); }
+  function spdShown() { if (!SPD.shown) { SPD.shown = spdNow(); SPD.cached = 1; } }
+  function spdDone(b) {
+    if (SPD.sent) return; SPD.sent = 1;
+    const m = Object.assign({}, (b && b.ms) || {}, (b && b.bundle && b.bundle.ms) || {});
+    const rec = { re: SPD.re, cached: SPD.cached || 0, total: spdNow(), shown: SPD.shown || spdNow(), page: SPD.t0 + (SPD.off > 0 ? SPD.off : 0), boot: SPD.boot, bundle: SPD.bundle,
+      me: m.me, init: m.init, list: m.list, thumbs: m.thumbs, ai: m.ai, dict: m.dict };
+    setTimeout(function () { gs('speedLog', rec).catch(function () {}); }, 4000);
+  }
   function start(name) {
     S.started = true;
     try { $('hyQuick').hidden = false; } catch (e) {}   /* ★ 2026-11-26 起動を 待たずに ハヤトだけは 使える */
@@ -3533,19 +3552,32 @@
     let done;
     BOOT_WAIT = old || (!LIVE && TOK) ? new Promise(function (r) { done = r; }) : null;
     /* 覚えた画面は このスクリプトを読み終えてから描く（下のほうの const がまだ出来ていないため） */
-    if (old) Promise.resolve().then(function () { if (S.started && !S.booted) { try { applyBoot(old, name); } catch (e) { lsDel(LS_BOOT); } } });
+    if (old) Promise.resolve().then(function () { if (S.started && !S.booted) { try { applyBoot(old, name, true); spdShown(); } catch (e) { lsDel(LS_BOOT); } } });
     else if (!LIVE && TOK) Promise.resolve().then(function () {
-      try { BDDB.get('boot:office').then(function (v) { const bb = v && v.b; if (!bb || !bb.me || bb.me.must || !S.started || S.booted) return; try { applyBoot(bb, name); } catch (e) {} }); } catch (e) {}
+      try { BDDB.get('boot:office').then(function (v) { const bb = v && v.b; if (!bb || !bb.me || bb.me.must || !S.started || S.booted) return; try { applyBoot(bb, name, true); spdShown(); } catch (e) {} }); } catch (e) {}
     });
     const free = function () { if (done) { BOOT_WAIT = null; done(); done = null; } };
-    gs('officeBoot', S.code || '').then(function (b) {
+    /* ★★ S1203-林-01（林「開き直すのに 30秒 以上」）：顧問先が 分かっているときは 束（clientBundle）を 同時に 聞く。
+         前は officeBoot の 中で 担当者 → 顧問先の並び → 束 を 順に 読んでいた（待つ 時間が 足し算）。いまは 長いほうだけ */
+    const code0 = S.code || '';
+    const tb0 = performance.now();
+    const pB = code0 ? gs('clientBundle', code0).then(function (x) { SPD.bundle = performance.now() - tb0; return x; }, function () { return null; }) : null;
+    gs('officeBoot', code0, pB ? 1 : 0).then(function (b) {
+      SPD.boot = performance.now() - tb0;
       if (!S.started) return;
-      bootKeep(name, b);
-      free();
-      applyBoot(b, name);
+      const fin = function (bx) {
+        if (!S.started) return;
+        /* 前の サーバ（light を 知らない）は 束ごと 返す。そのときは それを 使う */
+        if (pB && b.me && !b.me.must && !b.bundle) b = Object.assign({}, b, { bundle: bx && bx.code && bx.code === (b.pick || code0) ? bx : null });
+        bootKeep(name, b);
+        free();
+        applyBoot(b, name);
+        spdDone(b);
+      };
+      if (pB) pB.then(fin); else fin(null);
     }, function (e) { free(); if (S.started && !old) fatal(e.message); });
   }
-  function applyBoot(b, name) {
+  function applyBoot(b, name, cached) {
     const me = b.me;
     S.me = me;
     if (me.must) { showChange(true); return; }
@@ -3568,7 +3600,7 @@
     /* 届いた束を その顧問先に使う。顧問先を替える読み込みは 束があれば しない */
     S.pendBundle = b.bundle || null;
     fillClients(b.bundle ? b.bundle.code : r.sel);
-    if (S.pendBundle) { const pb = S.pendBundle; S.pendBundle = null; applyBundle(pb); }
+    if (S.pendBundle) { const pb = S.pendBundle; S.pendBundle = null; applyBundle(pb, cached); }   /* ★ S1203-林-01：控えで 描いたときは「いま 取った」と 見なさない */
     if (first) setTimeout(function () { try { recUpBoot(); } catch (e) {} }, 600);   /* ★ 2026-12-02 ［共有］で 受け取った 録音 */
     if (first) { S.booted = true; selectTab(homeTab(S.resumeTab || { in: 'In', clients: 'Clients', staff: 'Staff' }[window.__TAB] || 'In')); S.resumeTab = ''; verWatch(); openFromClient(); setTimeout(lnCheck, 3000); setTimeout(urlPre, 2500); }
   }
@@ -5429,7 +5461,7 @@
     S.aiPend = {}; (b.aiPend || []).forEach(function (id) { S.aiPend[id] = 1; });
     aiPollStart(b.code);
     const sig = JSON.stringify([b.acct, b.party, b.dict, b.fxConf, b.held, b.list, b.ai, b.aiOn]);
-    if (sig === S.bsig) return;
+    if (sig === S.bsig) { if (!kept && S.docs) S.docsAt = Date.now(); return; }
     S.bsig = sig;
     acctSet(b.acct || []); drawAcct();
     partySet(b.party || []);
@@ -5445,7 +5477,7 @@
     S.dayBoxes = (b.list && b.list.dayBoxes) || [];   /* ★ K-0303：日ごとの箱 */
     S.items = S.st === 'all' ? items.slice() : items.filter(function (it) { return stTag(it)[0] === S.st; });
     S.itemsCode = b.code; S.itemsSt = S.st; S.all = { code: b.code, items: items }; counts(); render();
-    S.docs = items; S.docsAt = Date.now(); S.trashN = S.counts.trash || 0; perFill(items);
+    S.docs = items; S.docsAt = kept ? 0 : Date.now(); S.trashN = S.counts.trash || 0; perFill(items);   /* ★ S1203-林-01：端末の 控え（kept）は 古いかも → 回収資料を 開いたら すぐ 聞き直す */
     if (S.trashN) trashLoad(); else S.trash = [];
     if (S.tab === 'Docs') { docsDraw(); docsThumbs(items); }
     if (S.tab === 'Out') oLoad();
@@ -5511,8 +5543,10 @@
   async function reopenNow() {
     if (REOPENING) return;
     const b = $('reopen'); b.disabled = true; b.textContent = '保存しています…';
-    for (let i = 0; i < 40 && (S.saving || BOOT_WAIT); i++) await new Promise(function (ok) { setTimeout(ok, 500); });
-    resumeKeep();
+    /* ★ S1203-林-01（林「開き直すのに 30秒 以上」）：前は 読み込みの 途中（BOOT_WAIT）も 最大20秒 待っていた。待つのは 保存中の 仕訳だけ */
+    for (let i = 0; i < 40 && S.saving; i++) await new Promise(function (ok) { setTimeout(ok, 500); });
+    if (!RESUME) resumeKeep();   /* まだ 戻していない 続き（RESUME）は 端末に 残っているので 上書きしない */
+    try { sessionStorage.setItem('collect_reopen_at', String(Date.now())); } catch (e) {}
     REOPENING = true;
     [POP, LPOP].forEach(function (w) { try { if (w && !w.closed) w.close(); } catch (e) {} });
     if (LIVE) { location.reload(); return; }
@@ -5520,6 +5554,31 @@
     location.replace(u.toString());
   }
   $('reopen').addEventListener('click', reopenNow);
+  /* ★ S1203-林-01：担当者タブの［⏱ 開く速さ］（マスター） */
+  $('spdBox').addEventListener('toggle', function () {
+    if (!this.open) return;
+    const box = $('spdBody'); box.textContent = '読み込み中…';
+    gs('speedList').then(function (r) {
+      const K = r.keys, rows = r.rows || [];
+      if (!rows.length) { box.textContent = 'まだ 記録が ありません（画面を 開くたびに 1件ずつ 増えます）。'; return; }
+      const ix = {}; K.forEach(function (k, i) { ix[k] = i; });
+      const sec = function (v) { return v == null || v < 0 ? '—' : (v / 1000).toFixed(1); };
+      const med = function (k) { const a = rows.map(function (x) { return x[ix[k]]; }).filter(function (v) { return v >= 0; }).sort(function (p, q) { return p - q; }); return a.length ? a[Math.floor(a.length / 2)] : -1; };
+      box.textContent = '';
+      box.appendChild(el('p', 'note', 'まん中の値：使えるまで ' + sec(med('total')) + '秒／はじめに 出るまで ' + sec(med('shown')) + '秒／サーバの 往復 ' + sec(med('boot')) + '秒・' + sec(med('bundle')) + '秒'));
+      const tb = el('table'), hd = el('tr');
+      ['日時', '名前', '開き方', '使えるまで', 'はじめに出る', '画面', '往復：担当者・顧問先', '往復：一覧の束', 'サーバ：担当者', '顧問先の並び', '一覧', '小さい絵', 'AI', '辞書ほか'].forEach(function (h) { hd.appendChild(el('th', null, h)); });
+      const th = el('thead'); th.appendChild(hd); tb.appendChild(th);
+      const bd = el('tbody');
+      rows.forEach(function (x) {
+        const tr = el('tr'), d = new Date(x[ix.at]);
+        [(d.getMonth() + 1) + '/' + d.getDate() + ' ' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'), x[ix.who], x[ix.re] ? '↻ 開き直す' : '開く',
+          sec(x[ix.total]), sec(x[ix.shown]) + (x[ix.cached] ? '（控え）' : ''), sec(x[ix.page]), sec(x[ix.boot]), sec(x[ix.bundle]), sec(x[ix.me]), sec(x[ix.init]), sec(x[ix.list]), sec(x[ix.thumbs]), sec(x[ix.ai]), sec(x[ix.dict])].forEach(function (v) { tr.appendChild(el('td', null, String(v))); });
+        bd.appendChild(tr);
+      });
+      tb.appendChild(bd); box.appendChild(tb);
+    }, function (e) { box.textContent = e.message; });
+  });
   /* ★ 2026-11-03：画面を 下へグーッと引っ張ると 更新（開き直す と同じ）。どの画面でも（指で触る端末）。
        いちばん上まで来ているときだけ。小窓・大きく見る（画面に貼りついた枠）・中で転がる欄の途中・つかんでいる最中・囲んで選ぶ最中 は 働かない */
   (function () {
@@ -5583,10 +5642,19 @@
     const mine = Number(window.__PAGE_VER || 0);
     if (!mine || !WEB2) return;
     let shown = 0;
+    const born = Date.now();
     const check = function () {
       fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.text() : ''; }).then(function (t) {
         const v = Number(String(t).trim());
-        if (v > mine && v !== shown) { shown = v; $('vtoast').hidden = false; }
+        if (!(v > mine) || v === shown) return;
+        /* ★ S1203-林-01（林「開き直しても 改善が 出ていない」）：開いて すぐ（1分以内）に 古いと 分かったら、ひとりでに 1回だけ 取り直す（同じ 版で 2回は しない）。
+             打ちかけの 仕訳・開いている 画面は［↻ 開き直す］と 同じく 残して 戻す */
+        let tried = ''; try { tried = sessionStorage.getItem('collect_vfix') || ''; } catch (e) {}
+        if (Date.now() - born < 60000 && tried !== String(v) && !S.saving && !RESUME) {
+          try { sessionStorage.setItem('collect_vfix', String(v)); } catch (e) {}
+          shown = v; reopenNow(); return;
+        }
+        shown = v; $('vtoast').hidden = false;
       }, function () {});
     };
     setInterval(check, 60000);
@@ -5652,7 +5720,8 @@
        15秒おき（画面を見ているとき・回収資料／仕訳化タブ）と 画面に戻ったときに 件数と時刻だけ軽く聞き、増えていたら 新しい分を足す */
   const PULSE = { code: '', n: -1, busy: false, wait: 0 };
   function pulse() {
-    if (!S.code || document.hidden || PULSE.busy || !(S.tab === 'In' || S.tab === 'Docs') || !S.all || S.all.code !== S.code) return;
+    /* ★ S1203-林-01：どのタブを 見ていても 見回る（前は 回収資料・仕訳化 だけ） */
+    if (!S.code || document.hidden || PULSE.busy || !S.all || S.all.code !== S.code) return;
     const code = S.code; PULSE.busy = true;
     gs('workPulse', code).then(function (p) {
       PULSE.busy = false;
@@ -5682,7 +5751,7 @@
       if (S.tab === 'In') fmsg('新しい写真が ' + add.length + '件 届きました。', 'ok');
     }, function () {});
   }
-  setInterval(pulse, 15000);
+  setInterval(pulse, 8000);   /* ★ S1203-林-01：15秒 → 8秒（サーバの 覚えも 8秒。届いてから 出るまで 10秒 くらい） */
   document.addEventListener('visibilitychange', function () { if (!document.hidden) pulse(); });
   window.addEventListener('focus', pulse);
   $('jlist').addEventListener('focusout', function () { setTimeout(function () { const ae = document.activeElement; if (PULSE.wait && !(ae && $('jlist').contains(ae) && /INPUT|SELECT|TEXTAREA/.test(ae.tagName))) { PULSE.wait = 0; render(); } }, 300); });
@@ -8507,7 +8576,7 @@
   if (WEB2 && 'serviceWorker' in navigator && (!navigator.webdriver || window.__swTest)) {
     window.addEventListener('load', function () { try { navigator.serviceWorker.register('sw.js', { scope: './' }).catch(function () {}); } catch (e) {} });
   }
-  try { if (navigator.serviceWorker) navigator.serviceWorker.addEventListener('message', function (e) { const d = e.data || {}; if (d && 'arr' in d) arGo(String(d.arr || ''), String(d.box || '')); }); } catch (e) {}
+  try { if (navigator.serviceWorker) navigator.serviceWorker.addEventListener('message', function (e) { const d = e.data || {}; if (d && 'arr' in d) arGo(String(d.arr || ''), String(d.box || '')); if (d && d.news) { try { pulse(); arCheck(true); } catch (q) {} } }); } catch (e) {}   /* ★ S1203-林-01：知らせ（プッシュ）が 来たら 開いている 画面も すぐ 取り直す */
   const ARR_OPEN = (function () { try { const u = new URL(location.href), c = u.searchParams.get('arr'); if (c == null) return null; const b = u.searchParams.get('box') || ''; u.searchParams.delete('arr'); u.searchParams.delete('box'); history.replaceState(null, '', u.pathname + (u.search || '') + u.hash); return { code: c, box: b }; } catch (e) { return null; } })();
   (function pushFirst() { if (S.started && S.booted) { pushCheck(); if (ARR_OPEN) arGo(ARR_OPEN.code, ARR_OPEN.box); return; } setTimeout(pushFirst, 1500); })();
   /* ★ 出納帳（顧問先が書いたもの。見るだけ。2026-11-07） */
@@ -9033,7 +9102,7 @@
     Kaizen: { t: '改善要望', pic: 'g_okaizen', lead: 'アプリへの 要望・顧問先から 聞いたことを 書いて、直してもらうタブです。',
       steps: ['画面のどこで 何が困るか・どうなってほしいかを 書く（写真も貼れます）。「いま起きていること」「こうしてほしい」は［🎤 話す］で 話しても 書ける', '直ったら【改善済み】になり、顧問先へのお知らせを 出すかを選ぶ', '顧問先の 画面の［💡 改善要望］から 届いたものは 右上の 🔔 に「💡 ◯◯ 様から 改善要望」と 出る。押すと 中身が 入った 改善要望の 画面が 開くので 読んで 判断：［保存する］＝ 直すことに する（番号が 付き 顧問先にも「直すことに しました」と 出る）／［今回は 見送る］（理由は 顧問先に 出る）'], tips: ['自分の Claude で 直すこともできます（説明書「自分の Claude で 資料回収アプリを直す」）'] },
     Staff: { t: '担当者', show: function () { return !!(document.getElementById('tabStaff') && !document.getElementById('tabStaff').hidden); }, lead: '事務所の 担当者（職員）を 登録するタブです（管理する人だけ）。',
-      steps: ['名前・パスワードを 入れて 登録', 'いちばん上の「🔐 入り方の 守り」… ［指紋・顔で 鍵を かける］か［パスコードを 決める］で この 端末に 鍵（開くとき・30分 はなれて 戻ったとき）', 'マスターは 職員ごとに［メールを 決める］。決めた 職員は、はじめての 端末で 入るとき メールの 6けたで 確かめる', '端末を なくしたら その 端末の［外す］'], tips: ['メールを 決めると、その 職員の 端末は いちど 入り直しに なります（そのとき 6けたで 確かめた 端末を 覚えます）'] }
+      steps: ['名前・パスワードを 入れて 登録', 'いちばん上の「🔐 入り方の 守り」… ［指紋・顔で 鍵を かける］か［パスコードを 決める］で この 端末に 鍵（開くとき・30分 はなれて 戻ったとき）', 'マスターは 職員ごとに［メールを 決める］。決めた 職員は、はじめての 端末で 入るとき メールの 6けたで 確かめる', '端末を なくしたら その 端末の［外す］'], tips: ['マスターは［⏱ 開く速さ］で、事務所の画面を 開くのに 何秒かかったか（最近の 60回・どこで かかったか）を 見られます', 'メールを 決めると、その 職員の 端末は いちど 入り直しに なります（そのとき 6けたで 確かめた 端末を 覚えます）'] }
   };
   function guideKey() { return S.tab && GUIDE[S.tab] ? S.tab : 'top'; }
   /* ================= ★★ 操作ガイド（2026-11-17。石井） =================

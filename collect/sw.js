@@ -23,8 +23,10 @@ function pageOf(u) {
   if (u.pathname === SCOPE.pathname + 'office.html') return OFFICE;
   return '';
 }
-function fresh(page) {
-  return fetch(page, { cache: 'no-cache', credentials: 'same-origin' }).then(function (r) {
+/* ★ S1203-林-01（林「開き直しても 改善が 出ていない」）：［↻ 開き直す］（?v=）のときは その URL（?v= つき）で 取る。
+     途中の 配り所（CDN）は URL ごとに 覚えるので、いつも 新しい URL ＝ 古い 画面が 返らない。置くのは いつもの 札（page） */
+function fresh(page, src) {
+  return fetch(src || page, { cache: src ? 'no-store' : 'no-cache', credentials: 'same-origin' }).then(function (r) {
     if (r && r.ok && r.type === 'basic') { const c = r.clone(); caches.open(CACHE).then(function (ca) { return ca.put(page, c); }).catch(function () {}); }
     return r;
   });
@@ -50,7 +52,7 @@ self.addEventListener('fetch', function (e) {
   const page = pageOf(u);
   if (!page) return;
   if (u.searchParams.has('v')) {
-    e.respondWith(fresh(page).then(function (r) { return r && r.ok ? r : caches.match(page).then(function (h) { return h || r; }); }, function () { return caches.match(page).then(function (h) { return h || fetch(req); }); }));
+    e.respondWith(fresh(page, u.href).then(function (r) { return r && r.ok ? r : caches.match(page).then(function (h) { return h || r; }); }, function () { return caches.match(page).then(function (h) { return h || fetch(req); }); }));
     return;
   }
   e.respondWith(caches.match(page).then(function (hit) {
@@ -103,6 +105,8 @@ async function onPush() {
       }
     }
   } catch (e) {}
+  /* ★ S1203-林-01：開いている 事務所の 画面にも 知らせて すぐ 一覧を 取り直させる */
+  try { (await self.clients.matchAll({ type: 'window', includeUncontrolled: true })).forEach(function (c) { if (/\/office\.html/.test(c.url)) c.postMessage({ news: 1 }); }); } catch (e) {}
   if (!shown.length) shown.push(self.registration.showNotification('📷 顧問先から 資料が届きました', { body: '押すと 事務所の画面を開きます。', tag: 'arr-any', icon: 'icon-192.png', data: { url: officeUrl('', '') } }));
   return Promise.all(shown);
 }
