@@ -18,7 +18,7 @@
 <meta name="apple-mobile-web-app-title" content="資料回収 事務所">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#0F6E5C">
-<script>window.__PAGE_VER=1796279716;</script>
+<script>window.__PAGE_VER=1796282200;</script>
 <!-- ==================================================================
      事務所の画面（パソコン・スマホ）。1枚で2つの開き方をする：
        アプリ … https://ishii-office.github.io/apps/collect/office.html
@@ -1658,15 +1658,26 @@
   .bopt { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 6px 0; }
   .bopt label { display: flex; flex-direction: column; gap: 4px; font-weight: 700; font-size: 13.5px; }
   .bopt textarea { font: inherit; font-size: 14px; padding: 6px 8px; border: 1px solid #c9d3cf; border-radius: 8px; resize: vertical; }
-  .obbox.wide { width: min(1280px, 100%) !important; }   /* ★ 仕入等買掛金帳・給与台帳（2026-11-12）は 列が多い */
+  .obbox.wide { width: min(1400px, 100%) !important; }   /* ★ 仕入等買掛金帳・給与台帳（2026-11-12）は 列が多い */
+  /* ★ 2026-12-03（細谷）：どの お店（行）が どの 数字か 追いやすく … 1行おきに うすい色・指（マウス）の 行を 黄色く・行の 線を 濃く */
+  .obtbl tbody tr:where(:nth-child(even)) td { background: #F6F8F7; }
+  .obtbl tbody tr:hover td { background: #FFF3C4; }
+  .obtbl td { border-top-color: #E1E7E4 !important; }
+  /* 仕入等買掛金帳：字と 数字を 大きく（18px・数字は 太め）。幅を 詰めて 名前と 数字の あいだの 空きを 減らす */
+  .obbox.ka { width: min(1080px, 100%) !important; }
+  .obbox.ka .obtbl { font-size: 18px; }
+  .obbox.ka .obtbl th { font-size: 15px; }
+  .obbox.ka .obtbl td:first-child { font-weight: 700; white-space: nowrap; }
+  .obbox.ka .obtbl td.n { font-weight: 600; }
   .obtbl tr.okd td { background: #F1F8F3; } .obtbl tr.tot td { background: #FAFAFA; font-weight: 700; border-top: 2px solid #c9d3cf; } .obtbl .ck { text-align: center; color: #2E7D32; font-weight: 900; }
-  .obbox { background: #fff; border-radius: 12px; width: min(760px, 100%); max-height: 90vh; display: flex; flex-direction: column; padding: 14px; box-shadow: 0 10px 40px rgba(0,0,0,.3); }
-  .obh { display: flex; align-items: center; justify-content: space-between; gap: 8px; } .obh h3 { margin: 0; font-size: 17px; }
+  /* ★ 2026-12-03（細谷）：もう少し 大きく … 幅を 広げ、高さは 画面いっぱい近く・字も 大きく */
+  .obbox { background: #fff; border-radius: 12px; width: min(1100px, 100%); height: 94vh; max-height: 94vh; display: flex; flex-direction: column; padding: 14px; box-shadow: 0 10px 40px rgba(0,0,0,.3); }
+  .obh { display: flex; align-items: center; justify-content: space-between; gap: 8px; } .obh h3 { margin: 0; font-size: 19px; }
   .obnav { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: 8px 0; } .obnav b { min-width: 8em; text-align: center; }
-  .obwrap { overflow: auto; border: 1px solid #e3e8e6; border-radius: 8px; }
-  .obtbl { width: 100%; border-collapse: collapse; font-size: 14px; }
-  .obtbl th { position: sticky; top: 0; background: #F3F6F5; text-align: left; padding: 6px; font-size: 12px; }
-  .obtbl td { padding: 6px; border-top: 1px solid #eef1f0; } .obtbl .n { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .obwrap { overflow: auto; border: 1px solid #e3e8e6; border-radius: 8px; flex: 1 1 auto; min-height: 0; }
+  .obtbl { width: 100%; border-collapse: collapse; font-size: 16px; }
+  .obtbl th { position: sticky; top: 0; background: #F3F6F5; text-align: left; padding: 8px; font-size: 14px; }
+  .obtbl td { padding: 9px 8px; border-top: 1px solid #eef1f0; } .obtbl .n { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
   .jzwhy { display: block; flex-basis: 100%; color: #8C2A22; font-size: 12.5px; margin-top: 2px; }
   .obtbl tr.cy td { background: #FAFAFA; color: #555; } .obtbl .neg { color: #B3261E; }
   .obtbl tr.offrow td { background: #FDF1F1; }
@@ -8668,6 +8679,7 @@
     obEsAiPaint();   /* ★ K-0302。2026-11-24（林）：🍸 で 開いた 小窓には 出さない。補助簿の［🤖 写真から日報］で 開いたときだけ 出す（K-0317） */
     $('obEd').hidden = !!OB.kind;
     $('obEs').hidden = OB.kind !== 'esp'; OB.esD = '';   /* ★ K-0322 */
+    $('obv').querySelector('.obbox').classList.toggle('ka', OB.kind === 'kaikake');   /* ★ 2026-12-03（細谷）：仕入の表は 字を 大きく・幅を 詰める */
     $('obv').querySelector('.obbox').classList.toggle('wide', OB.kind === 'kaikake' || OB.kind === 'kyuyo' || OB.kind === 'uriage' || OB.kind === 'esp' || OB.kind === 'kinmu');
     $('obv').hidden = false; obLoad();
   }
