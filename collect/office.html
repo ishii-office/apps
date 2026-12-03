@@ -18,7 +18,7 @@
 <meta name="apple-mobile-web-app-title" content="資料回収 事務所">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#0F6E5C">
-<script>window.__PAGE_VER=1796285327;</script>
+<script>window.__PAGE_VER=1796286263;</script>
 <!-- ==================================================================
      事務所の画面（パソコン・スマホ）。1枚で2つの開き方をする：
        アプリ … https://ishii-office.github.io/apps/collect/office.html
@@ -12444,7 +12444,9 @@
     if (force && !$('paneKaizen').hidden) kzStatsLoad();
     if (KZ.master && !$('paneKaizen').hidden) { $('kzBoss').hidden = false; gs('agentBossLearn').then(kzBossDraw, function () { $('kzBoss').hidden = true; }); }
     if (!force && Date.now() - KZ.loaded < 30000) return Promise.resolve();
-    return gs('kaizenList').then(function (r) {
+    /* ★★ 2026-12-03（石井「改善要望タブが 遅い」）：前に 読んだ 一覧を すぐ 出す（新しい ものは 裏で） */
+    if (!KZ.loaded && !KZ.shownWarm) { const c = warmPeek('kaizenList', []); if (c) { KZ.shownWarm = 1; KZ.list = c.list || []; KZ.direct = c.direct || null; KZ.fix = c.fix || null; KZ.me = c.me; KZ.master = !!c.master; KZ.gh = !!c.gh; if (!KZ.flt) KZ.flt = 'all'; try { kzBadge(); if (!$('paneKaizen').hidden) kzDraw(); } catch (e) {} } }
+    return warmGo('kaizenList', [], 0, !!force).then(function (r) {
       KZ.list = r.list || []; KZ.direct = r.direct || null; KZ.fix = r.fix || null; KZ.me = r.me; KZ.master = !!r.master; KZ.gh = !!r.gh; KZ.loaded = Date.now(); if (KZ.master && !$('paneKaizen').hidden && $('kzBoss').hidden) { $('kzBoss').hidden = false; gs('agentBossLearn').then(kzBossDraw, function () { $('kzBoss').hidden = true; }); }
       if (!KZ.flt) KZ.flt = 'all';
       kzBadge(); if (!$('paneKaizen').hidden) kzDraw();
@@ -17055,7 +17057,7 @@
     const code = S.code;
     const c = (S.clients || []).find(function (x) { return x.code === code; }) || { name: '' };
     $('rClient').textContent = '— ' + code + ' ' + c.name;
-    gs('ruleList', code).then(function (r) { if (code !== S.code) return; R.data = r; rDraw(); }, function (e) { rMsg(e.message, 'err'); });
+    swr('ruleList', [code], function (r) { if (code !== S.code) return; R.data = r; rDraw(); }, function (e) { rMsg(e.message, 'err'); }, 'paneRule');
     thLoad(); aiStatusLoad(); aiPaint(); mtLoad(); tqLoad(); rbLoad(); opLoad();
   }
   /* ================= ★★★ 新しいやり方（総合判断。2026-10-15）：材料をそろえる・引き継ぎメモ・答え合わせ ================= */
@@ -17063,12 +17065,12 @@
   function mtMsg(id, t, kind) { const m = $(id); if (!m) return; m.textContent = t || ''; m.className = 'pagemsg' + (kind ? ' ' + kind : ''); }
   function mtLoad() {
     const code = S.code; if (!code) return;
-    gs('aiMaterials', code).then(function (r) { if (code !== S.code) return; MT.data = r; mtDraw(); memoDraw(r.memo); ckFill(r.checks || []); }, function (e) { mtMsg('mtMsg', e.message, 'err'); });
+    swr('aiMaterials', [code], function (r) { if (code !== S.code) return; MT.data = r; mtDraw(); memoDraw(r.memo); ckFill(r.checks || []); }, function (e) { mtMsg('mtMsg', e.message, 'err'); }, 'paneRule');
     kaLoad(); mnLoad(); rxLoad();
   }
   /* ★★ 原則と例外（2026-11-22 石井） */
   const RX = { r: null, extra: [] };
-  function rxLoad() { const code = S.code; if (!code) return; gs('rulexGet', code).then(function (r) { if (code !== S.code) return; RX.r = r; RX.extra = []; rxDraw(); }, function (e) { mtMsg('rxMsg', e.message, 'err'); }); }
+  function rxLoad() { const code = S.code; if (!code) return; swr('rulexGet', [code], function (r) { if (code !== S.code) return; RX.r = r; RX.extra = []; rxDraw(); }, function (e) { mtMsg('rxMsg', e.message, 'err'); }, 'paneRule'); }
   function rxDraw() {
     const r = RX.r; if (!r) return; const w = $('rxTable'); w.textContent = '';
     const t = el('table', 'rxt'), hr = el('tr'); ['項目', '事務所の 標準（原則）', 'この顧問先（例外）', '理由'].forEach(function (h) { hr.appendChild(el('th', null, h)); }); t.appendChild(hr);
@@ -17488,8 +17490,8 @@
   const JUN = { r: null };
   const JUN_COL = { '会計': '#2F6FAF', '税務': '#7A4FB0', '経営助言': '#C0662A', '保証': '#2E8B57', 'その他': '#8A8F8C' };
   function junLoad() {
-    mtMsg('junMsg', '数えています…');
-    gs('junkaiStats', Number($('junM').value) || 6).then(function (r) { JUN.r = r; mtMsg('junMsg', ''); junDraw(); }, function (e) { mtMsg('junMsg', e.message, 'err'); });
+    const mm = Number($('junM').value) || 6; if (!warmPeek('junkaiStats', [mm])) mtMsg('junMsg', '数えています…');
+    swr('junkaiStats', [mm], function (r) { JUN.r = r; mtMsg('junMsg', ''); junDraw(); }, function (e) { mtMsg('junMsg', e.message, 'err'); }, 'paneJun');
   }
   function junDraw() {
     const r = JUN.r; if (!r) return; const A = r.areas, sel = $('junWho'), cur = sel.value;
@@ -17727,18 +17729,29 @@
   function warmSet(fn, a, v) {
     WARM[warmKey(fn, a)] = { v: v, at: Date.now() };
     clearTimeout(warmSet.t); warmSet.t = setTimeout(function () {
-      try { const ks = Object.keys(WARM).filter(function (k) { return WARM[k].v !== undefined; }).sort(function (x, y) { return WARM[y].at - WARM[x].at; }).slice(0, 12), m = {}; let n = 0;
-        ks.forEach(function (k) { const t = JSON.stringify(WARM[k].v); if (n + t.length < 600000) { m[k] = { v: WARM[k].v, at: WARM[k].at }; n += t.length; } });
+      try { const ks = Object.keys(WARM).filter(function (k) { return WARM[k].v !== undefined; }).sort(function (x, y) { return WARM[y].at - WARM[x].at; }).slice(0, 40), m = {}; let n = 0;
+        ks.forEach(function (k) { const t = JSON.stringify(WARM[k].v); if (n + t.length < 1500000) { m[k] = { v: WARM[k].v, at: WARM[k].at }; n += t.length; } });
         lsSet('collect_warm_v1', JSON.stringify({ who: lsGet('collect_office_name') || '', m: m })); } catch (e) {}
     }, 800);
   }
-  function warmGo(fn, a, maxAge) {
+  function warmGo(fn, a, maxAge, fresh) {
     const k = warmKey(fn, a), w = WARM[k];
     if (w && w.v !== undefined && Date.now() - w.at < (maxAge || 0)) return Promise.resolve(w.v);
-    if (w && w.p) return w.p;
+    if (w && w.p && !fresh) return w.p;   /* fresh … 書いた すぐ あと（読みかけの 古い 答えを 使わない） */
     const p = gs.apply(null, [fn].concat(a)).then(function (v) { warmSet(fn, a, v); return v; }, function (e) { if (WARM[k]) delete WARM[k].p; throw e; });
     WARM[k] = Object.assign(WARM[k] || {}, { p: p });
     return p;
+  }
+  /* ★★ 2026-12-03（石井「AIの考え方・改善要望など 表示が 遅い。瞬時に」）：前に 読んだ ものを すぐ 描き、裏で 新しく して 変わって いたら 描き直す。
+       打っている 最中（その タブの 入力欄に カーソル）は 描き直さない */
+  function swr(fn, a, cb, onErr, pane) {
+    const c = warmPeek(fn, a); let shown = '';
+    if (c) { try { cb(c, true); shown = JSON.stringify(c); } catch (e) {} }
+    return warmGo(fn, a, 0).then(function (v) {
+      if (shown && JSON.stringify(v) === shown) return;
+      const ae = document.activeElement; if (shown && pane && ae && /^(TEXTAREA|INPUT|SELECT)$/.test(ae.tagName) && $(pane) && $(pane).contains(ae)) return;
+      cb(v, false);
+    }, function (e) { if (!c && onErr) onErr(e); });
   }
   /* 顧問先を 選んで 1.5秒 とどまったら、ほかの タブの 分を 読んでおく（経営助言・保証・進捗・元帳） */
   function standby() {
@@ -17750,6 +17763,8 @@
         ['kyoGet', 'hoshoBase', 'grtGet'].forEach(function (fn) { if (S.tab !== (fn === 'grtGet' ? 'Grt' : 'Advice')) warmGo(fn, [code], 60000).catch(function () {}); });
         if (S.tab !== 'Prog' && (!PG.at || Date.now() - PG.at > 300000)) { try { pgLoad(false); } catch (e) {} }
         if (S.tab !== 'Fold') { try { fdWarm(); } catch (e) {} }
+        /* ★★ 2026-12-03（石井「AIの考え方が 遅い」）：AIの考え方の 分も 1つずつ 裏で 読んでおく（一度に 投げない） */
+        if (S.tab !== 'Rule') { const q = ['ruleList', 'aiMaterials', 'karteGet', 'tehonList', 'rbList', 'aiAskList', 'rulexGet']; (function nx() { const fn = q.shift(); if (!fn || code !== S.code || S.tab === 'Rule') return; warmGo(fn, [code], 120000).then(nx, nx); })(); }
       };
       if (window.requestIdleCallback) requestIdleCallback(go, { timeout: 4000 }); else go();
     }, 1500);
@@ -18950,7 +18965,7 @@
     gs('kyoAdvise', S.code, { item: $('kadItem').value, text: $('kadText').value, reason: $('kadReason').value, tax: $('kadTax').checked, show: $('kadShow').checked, ym: S.per || '' }).then(function (r) { b.disabled = false; $('kadText').value = ''; $('kadReason').value = ''; $('kadTax').checked = false; mtMsg('kyMsg', '💡 助言を 出しました' + ($('kadShow').checked ? '（顧問先の画面の 経営助言に 出ます）' : '') + '。'); kyDraw(r); }, function (e) { b.disabled = false; mtMsg('kyMsg', e.message, 'err'); });
   });
   $('kyIdeaSave').addEventListener('click', function () { const b = this; b.disabled = true; gs('kyoIdea', $('kyIdea').value).then(function () { b.disabled = false; mtMsg('kyMsg', '考え方を 保存しました（全顧問先に 出ます）。'); }, function (e) { b.disabled = false; mtMsg('kyMsg', e.message, 'err'); }); });
-  function kaLoad() { const code = S.code; if (!code) return; gs('karteGet', code).then(function (k) { if (code !== S.code) return; kaDraw(k); }, function (e) { mtMsg('kaMsg', e.message, 'err'); }); }
+  function kaLoad() { const code = S.code; if (!code) return; swr('karteGet', [code], function (k) { if (code !== S.code) return; kaDraw(k); }, function (e) { mtMsg('kaMsg', e.message, 'err'); }, 'paneRule'); }
   $('kaText').addEventListener('input', function () { $('kaLen').textContent = this.value.length + '字'; });
   $('kaBlank').addEventListener('click', function () { if ($('kaText').value.trim()) { mtMsg('kaMsg', 'もう書いてあります（雛形は 空のときだけ入れます）。', 'err'); return; } $('kaText').value = KA.blank; $('kaLen').textContent = KA.blank.length + '字'; });
   $('kaSave').addEventListener('click', function () { const code = S.code, b = this; if (!code) return; b.disabled = true; gs('karteSave', code, $('kaText').value).then(function (k) { b.disabled = false; if (code !== S.code) return; $('kaText').blur(); kaDraw(k); mtMsg('kaMsg', 'カルテを保存しました。次の zip から 入ります。', 'ok'); }, function (e) { b.disabled = false; mtMsg('kaMsg', e.message, 'err'); }); });
@@ -19097,13 +19112,13 @@
   });
   /* ================= ★★ 事務所共通の取引先（2026-11-08） ================= */
   function opSet(r) { $('opText').value = r.text || ''; $('opText').readOnly = !r.master; $('opSave').hidden = !r.master; $('opN').textContent = (r.list || []).length + '件' + (r.master ? '' : '（入れられるのは マスターだけ）'); }
-  function opLoad() { gs('officePartyGet').then(opSet, function (e) { mtMsg('opMsg', e.message, 'err'); }); }
+  function opLoad() { swr('officePartyGet', [], opSet, function (e) { mtMsg('opMsg', e.message, 'err'); }, 'paneRule'); }
   $('opSave').addEventListener('click', function () {
     gs('officePartySave', $('opText').value).then(function (r) { opSet(r); mtMsg('opMsg', '保存しました（' + r.list.length + '件）。どの顧問先の AI 下書きにも 次から効きます。', 'ok'); }, function (e) { mtMsg('opMsg', e.message, 'err'); });
   });
   /* ================= ★★ ルールの一覧（もし A ならば B。2026-11-08） ================= */
   const RB = { data: null, ed: null };
-  function rbLoad() { const code = S.code; if (!code) return; gs('rbList', code).then(function (r) { if (code !== S.code) return; RB.data = r; rbDraw(); }, function (e) { mtMsg('rbMsg', e.message, 'err'); }); }
+  function rbLoad() { const code = S.code; if (!code) return; swr('rbList', [code], function (r) { if (code !== S.code) return; RB.data = r; rbDraw(); }, function (e) { mtMsg('rbMsg', e.message, 'err'); }, 'paneRule'); }
   function rbDraw() {
     const box = $('rbList'); if (!box) return; box.textContent = '';
     const r = RB.data || { mine: [], office: [] }, all = (r.mine || []).concat(r.office || []);
@@ -19155,7 +19170,7 @@
   const TQ = { data: null, txt: {}, busy: false };
   function tqLoad() {
     const code = S.code; if (!code) return;
-    gs('aiAskList', code).then(function (r) { if (code !== S.code) return; tqSet(r); }, function (e) { mtMsg('tqMsg', e.message, 'err'); });
+    swr('aiAskList', [code], function (r) { if (code !== S.code) return; tqSet(r); }, function (e) { mtMsg('tqMsg', e.message, 'err'); }, 'paneRule');
   }
   function tqSet(r) { TQ.data = r; tqDraw(); }
   function dlText(name, text) {
@@ -19278,7 +19293,7 @@
   function thMsg(t, kind) { $('thMsg').textContent = t || ''; $('thMsg').className = 'pagemsg' + (kind ? ' ' + kind : ''); }
   function thLoad() {
     const code = S.code; if (!code) return;
-    gs('tehonList', code).then(function (r) { if (code !== S.code) return; TH.data = r; thDraw(); }, function (e) { thMsg(e.message, 'err'); });
+    swr('tehonList', [code], function (r) { if (code !== S.code) return; TH.data = r; thDraw(); }, function (e) { thMsg(e.message, 'err'); }, 'paneRule');
   }
   function thDraw() {
     const r = TH.data; if (!r) return;
@@ -21440,7 +21455,7 @@
     });
     w.appendChild(el('p', 'note', '端末を なくしたら［外す］。その 端末は すぐ 使えなく なります（もう一度 入るには 名前・暗証番号と メールの 6けた）。'));
   }
-  function sLoad() { secLoad(); if (!S.me || !S.me.master) return; gs('staffList').then(sDraw, function (e) { smsg(e.message, 'err'); }); }
+  function sLoad() { secLoad(); if (!S.me || !S.me.master) return; swr('staffList', [], sDraw, function (e) { smsg(e.message, 'err'); }, 'paneStaff'); }
   function sDraw(list) {
     const tb = $('sBody'); tb.textContent = '';
     if (!list.length) { const tr = el('tr'); const td = el('td', null, 'まだ誰もいません。下で足してください。'); td.colSpan = 3; tr.appendChild(td); tb.appendChild(tr); }
