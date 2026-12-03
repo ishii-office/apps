@@ -18,7 +18,7 @@
 <meta name="apple-mobile-web-app-title" content="資料回収 事務所">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#0F6E5C">
-<script>window.__PAGE_VER=1796275281;</script>
+<script>window.__PAGE_VER=1796277640;</script>
 <!-- ==================================================================
      事務所の画面（パソコン・スマホ）。1枚で2つの開き方をする：
        アプリ … https://ishii-office.github.io/apps/collect/office.html
@@ -1834,6 +1834,28 @@
   table.aqstat th { background: #f4f8fb; }
   .mnprev{font-weight:400;font-size:12.5px;color:#4b4f4c;margin:3px 0 0 1.6em;line-height:1.5}
   .mnthumb{display:block;max-width:220px;max-height:160px;margin:4px 0 0 1.6em;border-radius:8px;border:1px solid #d9d4c6}
+  /* ★ 2026-12-03 議事録の 3つの 列 */
+  .mnv{background:#fff8f6;border:1px solid #f0dcd6;border-radius:14px;padding:12px;margin:8px 0 12px}
+  .mnv-hd{display:flex;align-items:center;gap:8px;margin-bottom:8px}.mnv-hd b{font-size:17px}
+  .mnv-n{border:1px solid #e9b9ad;color:#b3402a;border-radius:8px;padding:1px 9px;font-size:13px;font-weight:700}
+  .mnv-cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr) minmax(0,1fr);gap:10px}
+  @media (max-width:900px){.mnv-cols{grid-template-columns:minmax(0,1fr)}}
+  .mnv-col{background:#fff;border:1px solid #ecdcd6;border-radius:12px;padding:10px;min-width:0}
+  .mnv-t{color:#b3402a;font-weight:700;font-size:12px;letter-spacing:.1em;margin-bottom:8px}
+  .mnv-list{max-height:420px;overflow:auto;display:flex;flex-direction:column;gap:2px}
+  .mnv-it{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid #f1e6e2;background:none;padding:8px;border-radius:8px;cursor:pointer;font:inherit}
+  .mnv-it.on{background:#fdecea}.mnv-it b{display:block;font-size:14px;margin:3px 0 1px}.mnv-it small{color:#9a8f8a}
+  .mnv-bd{display:inline-block;font-size:11px;font-weight:700;color:#fff;border-radius:6px;padding:0 6px}
+  .mnv-bd.jun{background:#2f8a4f}.mnv-bd.nai{background:#3a6fc4}.mnv-bd.ken{background:#d0822a}.mnv-bd.etc{background:#8a8f99}
+  .mnv-play iframe{width:100%;height:110px;border:0;border-radius:10px;background:#fbe9e5}
+  .mnv-play .note{margin:2px 0 6px}
+  .mnv-text{max-height:360px;overflow:auto;font-size:14px;line-height:1.7;white-space:pre-wrap}
+  .mnv-text .ts{color:#b3402a;font-weight:700;margin-right:4px}
+  .mnv-made{display:flex;flex-direction:column;gap:8px}
+  .mnv-card{text-align:left;border:1px solid #ecdcd6;border-radius:10px;background:#fff;padding:8px 10px;cursor:pointer;font:inherit}
+  .mnv-card b{display:block;font-size:13.5px}.mnv-card small{color:#9a8f8a}.mnv-card.off{opacity:.5;cursor:default}
+  .mnv-chain{margin-top:10px;border:1px solid #ecdcd6;border-radius:10px;background:#fff;padding:6px 10px;font-size:12.5px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+  .mnv-chain b{color:#b3402a}.mnv-chain code{color:#7a706b}
   #mnList details.mnitem{background:#fff;border:1px solid #e3ded0;border-radius:12px;padding:6px 10px}
 .hjob{position:fixed;left:50%;transform:translateX(-50%);bottom:12px;z-index:9000;max-width:min(760px,calc(100vw - 32px));background:#0F6E56;color:#fff;padding:8px 14px;border-radius:10px;box-shadow:0 4px 14px rgba(0,0,0,.25);font-size:14px;line-height:1.5}.hjob.ok{background:#1E7B4F}.hjob.err{background:#B03A2E}.hjob[hidden]{display:none}.hstat:empty{display:none}.hstat{font-weight:600;color:#0F6E56}.hstat.err{color:#B03A2E}
 .fxhow{margin:4px 0 8px}.fxhow summary{cursor:pointer;color:#0F6E56;font-weight:600}.fxmock{border:1px solid #c9d3dc;border-radius:6px;max-width:560px;margin:6px 0;font-size:12px;background:#fff;overflow:hidden}.fxbar{display:flex;justify-content:space-between;align-items:center;padding:5px 8px;border-bottom:1px solid #dde3ea;color:#1d4f86}.fxic i,.fxic b{display:inline-block;margin-left:8px;font-style:normal;color:#1d4f86}.fxic b{border:2px solid #d0342c;border-radius:50%;padding:0 5px;font-size:15px}.fxsub{padding:5px 8px;color:#333}.fxarrow{text-align:right;padding:0 8px 6px;color:#d0342c;font-weight:700}
@@ -2541,6 +2563,16 @@
 <div class="pane page" id="paneMin" hidden>
   <h2>議事録 <small id="minClient"></small></h2>
   <div class="seg mnseg" id="mnSeg" role="group" aria-label="どの 議事録"><button type="button" data-n="0" aria-pressed="true">👥 この 顧問先の 議事録</button><button type="button" data-n="1" aria-pressed="false" id="mnNaiB">🏢 所内の 議事録（事務所の 中で 話したこと）</button></div>
+  <!-- ★★★ 2026-12-03（石井「喋るときは、録音」）：議事録の 画面は 3つの 列。録音の 一覧 ／ 文字起こし（聞ける）／ ここから 作った もの。下に 改ざん防止の 鎖 -->
+  <section id="mnView" class="mnv" aria-label="議事録（音声と 文字起こし）">
+    <div class="mnv-hd"><b>議事録</b><span class="mnv-n" id="mnvN"></span><span style="flex:1"></span><button type="button" class="btn sm" id="mnvRec">🎙 録音して 取り込む</button></div>
+    <div class="mnv-cols">
+      <div class="mnv-col"><div class="mnv-t">録 音 の 一 覧</div><div id="mnvList" class="mnv-list" role="list"></div></div>
+      <div class="mnv-col"><div class="mnv-t">文 字 起 こ し</div><div id="mnvPlay" class="mnv-play"></div><div id="mnvText" class="mnv-text"></div></div>
+      <div class="mnv-col"><div class="mnv-t">こ こ か ら 作 っ た も の</div><div id="mnvMade" class="mnv-made"></div></div>
+    </div>
+    <div class="mnv-chain" id="mnvChain"></div>
+  </section>
   <p class="note">顧問先で 話したこと・見てきたこと（現物確認の 写真・パソコンや モニターの 様子 など）は ぜんぶ ここへ。あとから 直せない 記録（ハッシュの鎖）に 残し、エージェントの zip にも 入ります。次の 経営助言・企業防衛の 前提・カルテ・巡回監査報告書・書面添付・顧問料の 合意の 証拠 などの もとに なります。</p>
   <details class="rbox" id="inboxBox"><summary>📥 議事録の 受け口（Notta などの 文字起こしと 音声を ドライブに 置くだけ）</summary>
     <p class="note">スマホの 録音（PCM録音・ボイスメモ）は［🎙 録音ファイルを 入れる］（Android は 録音の［共有］→ Ism agent でも）。Notta などで できた 文字起こしと 音声（mp3 など）を 下の フォルダに 置くと、10分おきに 拾って 議事録に 入れ、エージェントが まとめます。<b>録り始めに「606巡回」のように 顧問先コードを 言う</b>（か ファイル名の 頭に 付ける）と その 顧問先へ、無ければ 所内へ。題に 同席者（例「606 巡回 社長・林」）を 書くと 話し手を その 名前で 当てます。音声は 証拠の 原本として 指紋つきで 残し、消しません。音声だけの ものと ハヤトの 録音は Gemini で 字に してから まとめます（数分〜翌朝）。くわしくは 右上の［📖 操作ガイド］。</p>
@@ -9091,7 +9123,7 @@
       steps: ['「確定申告の 書類集め」… 締切を 入れて［顧問先に 聞きはじめる］。顧問先の 画面に「確定申告の 書類」が 出て、質問に「はい・いいえ・わからない」で 答え、「はい」の 書類だけ 出す（手元に 無ければ「あとで 出す」）。ここには「あと ◯ 件」と 要フォロー（未提出／あとで 提出／答えの 確認が 要る＝わからない）が 出る。次の 年は 去年の 答えを 引き継ぐ。止めるときは［止める］（答えは 残る）', '「巡回監査報告書」… 所長への 報告（事務所の 中だけ。顧問先には 出さない）。議事録（文字起こし）が 入ると エージェントが 会計・税務・経営助言・保証の 分野ごとに 話した ことだけを 正直に まとめて 作る。だれも 直せない（議事録と 同じ 記録の 鎖に 入る）。巡回の月を 選ぶと その月の 訪問ぶんが 並ぶ。［議事録と 並べて 見る］で 文字起こしと 見くらべる', '「書面添付」… 議事録（巡回監査・社長面談 など）が 入るたびに エージェントが 案を 3つ（確認整理した事項＝どこを 確認したか／顕著な増減事項＝その うち 増減の 理由／相談に応じた事項）に 分けて「🗂 貯めた案」に 貯める。担当者も その都度［＋ 案を 足す］・要らない 案は［外す］。案ごとの［📚 文例］で TKC の 文例データベース（法人税・所得税・消費税・相続税）から 近い 言い回しが 出る（中身は 事実だけに 直す）。決算時に 決算期を 選んで［📝 貯めた案を 書面添付の形に まとめる］（総合所見には 文例の 案が 添わる）→ 直して［保存（新しい版）］→［✔ 担当者が 判定した］→ 所長（マスター）が［✔ 所長が 確かめた］→ 書面添付を 付ける（新しい 版に すると 判定は やり直し）。Claude Code で 下書きする ときは［🤖 下書きの zip を作る（1年分）］（基礎知識と 貯めた案も 入る）', '「決算書類の 確認」… 決算期と 書類の名前を 入れて［PDF を 選んで 出す］→ 顧問先が［内容を確認しました］を 押すと ✅ が 付く。［出すのを やめる］で 引っ込める'],
       tips: ['書き方の 決まりは［📚 書面添付の基礎知識］（エージェントと 職員の 基礎資料。全員 これで 学ぶ）', '雛形・書き方（巡回監査報告書・書面添付）は［📚 雛形・書き方を 入れる］から 事務所共通の資料へ。どの顧問先の zip にも 入る'] },
     Min: { t: '議事録', lead: '顧問先で 話したこと・見てきたことを ぜんぶ 残す タブです。あとから 直せない 記録に 残り、エージェントの zip にも 入って 次の 経営助言・企業防衛の 前提・カルテの もとに なります。',
-      steps: ['巡回監査の 議事録は［📋 この回の 巡回監査報告書を 開く］で 保証タブの その月の 巡回監査報告書へ、［📝 書面添付の 案を 見る］で その 決算期の 書面添付（貯めた案）へ', '「🗓 議事録を 日時順に 見る」に 巡回・公式LINE・メール・電話・写真が LINE の トークの ように 日時順で 1本に 並ぶ（閉じていても 中身の 頭と 写真が 見える。押すと 全文）', 'Notta などで できた 文字起こしと 音声（mp3 など）は「📥 議事録の 受け口」の［📁 受け口の フォルダを 開く］の フォルダに 置くだけ（同じ 名前の 文字と 音声は 1つの 議事録に。音声が 証拠の 原本に なり、指紋つきで 残して 消さない。題に 同席者「606 巡回 社長・林」を 書くと 話し手を その 名前で 当てる。音声だけの ものと ハヤトの 録音は Gemini（月の 上限 15,000円）で 字に してから まとめる（数分〜翌朝。Notta の 文字起こしが いっしょに ある ものは 頼まない）。Gemini の 鍵と 月の 上限は、所長が 受け口の 枠の「🎧 Gemini の 鍵（所長だけ）」で 入れる［保存］。録り始めに「606巡回」と 顧問先コードを 言うか、ファイル名の 頭に 付ける。Notta は 保存先を この フォルダ・形式を Google ドキュメントに。10分おきに 拾って まとめる。急ぐときは［いま 取り込む］）', '巡回で スマホの ほかの 操作も する ときは 無料の 録音アプリ（Android は PCM録音〈形式は MP3・64kbps〉、iPhone は ボイスメモ）で 録る。Android は 録音を［共有］→ Ism agent（事務所の アプリを ホーム画面に 入れて おく）、iPhone・パソコンは「📥 議事録の 受け口」の［🎙 録音ファイルを 入れる］で 選んで、顧問先・種類・題（同席者）・日を 選んで［送る］（200MB まで）', '録音は 右上の［🎙 ハヤト］（巡回・決算検討会・決算報告会・社長面談）。会社の スマホで 行く ときも ハヤトを 起動して 置いておき、帰りに［⏹ 終わる］。日付と 種類は 終わる ときに 直せる（あとで 入れる ときは 会った 日に）', '公式LINE・メール・所内の チャット（職員と 所長の やりとり）も 種類を 選んで 貼るだけで よい（種類「チャット（所内）」は 所内の 議事録で）。たまったら［🤖 議事録を エージェントに 渡す（zip）］→ 自分の Claude Code で 整えて［📥 できあがりを 戻す］。議事録の まとめ・カルテの 案・社長に 聞くこと・助言の 下書き・事務所の 標準の 候補に 振り分けられる', '種類（巡回監査・社長面談・訪問（現物確認）など）・日・題を 選び、OMS などの 議事録を［文字で入れる］か［ファイル・写真で入れる（txt・PDF・Word・音声・写真）］。写真は 何枚でも（車・設備・パソコンや モニターの 様子 など）', '公式LINE・メール・電話の やりとりも 議事録：種類を 選び、やりとりの 日に 合わせて 文を 貼るか スクショを 入れる（公式LINE・メールの スクショは 字を ひとりでに 読んで 本文に する。12けたの 数字が 写っていたら 字は 入れない）。スクショ・ファイルは 枠に ドラッグ＆ドロップで 何枚でも（コピーした 画像は Ctrl+V）。録音は 右上の［🎙 ハヤト］で（「👤 この 顧問先の 議事録」を 選ぶ。止めて［✓ はい（議事録に 入れて まとめる）］で この タブに 入り、すぐ まとまる。集音器などで 録った 音声ファイルは［ファイル・写真で入れる（txt・PDF・Word・音声・写真）］で）。文字起こしの ある 議事録は エージェントの zip に「まとめ まだ」と 入り、エージェントの 議事録まとめ.json（要点・決定事項・やること）が 戻すと「決定事項」に 足される。下の 並べ方を「古い日から（時系列）」に すると、会った 日の 会話と 1本に 並ぶ。「本文も 並べて 読む」で 続けて 読める', '録音が 原本の 議事録は［🎧 録音を 聞く］で アプリの 中で 聞ける（共有ドライブ「顧問先資料回収」の メンバーで ある こと）。録音・文字起こし（Gemini・Notta）・まとめの ファイルは［📁 この 顧問先の 議事録の フォルダ（録音・文字起こし）］で 直接 見られる', '［🔒 本物か確かめる］で いじっていないことを 示せる。決定事項は［＋ 決定事項・やること］で 足す（顧問料の 合意 など 言った 言わないの 証拠にも なる）', '「🔎 議事録を 探す」… ことば・種類で しぼる →［📎 巡回監査報告書へ 引く］［📎 書面添付へ 引く］で 保証タブの 下書きに 引用を 足す', 'エージェントに 渡すと 議事録（写真も）を 読んで、助言の 下書き（経営助言タブの「これから 出す 助言」）・企業防衛の 前提・カルテ案を 直して くる。［✓ 顧問先に 出す］まで 顧問先には 出ない'],
+      steps: ['巡回監査の 議事録は［📋 この回の 巡回監査報告書を 開く］で 保証タブの その月の 巡回監査報告書へ、［📝 書面添付の 案を 見る］で その 決算期の 書面添付（貯めた案）へ', '「🗓 議事録を 日時順に 見る」に 巡回・公式LINE・メール・電話・写真が LINE の トークの ように 日時順で 1本に 並ぶ（閉じていても 中身の 頭と 写真が 見える。押すと 全文）', 'Notta などで できた 文字起こしと 音声（mp3 など）は「📥 議事録の 受け口」の［📁 受け口の フォルダを 開く］の フォルダに 置くだけ（同じ 名前の 文字と 音声は 1つの 議事録に。音声が 証拠の 原本に なり、指紋つきで 残して 消さない。題に 同席者「606 巡回 社長・林」を 書くと 話し手を その 名前で 当てる。音声だけの ものと ハヤトの 録音は Gemini（月の 上限 15,000円）で 字に してから まとめる（数分〜翌朝。Notta の 文字起こしが いっしょに ある ものは 頼まない）。Gemini の 鍵と 月の 上限は、所長が 受け口の 枠の「🎧 Gemini の 鍵（所長だけ）」で 入れる［保存］。録り始めに「606巡回」と 顧問先コードを 言うか、ファイル名の 頭に 付ける。Notta は 保存先を この フォルダ・形式を Google ドキュメントに。10分おきに 拾って まとめる。急ぐときは［いま 取り込む］）', '巡回で スマホの ほかの 操作も する ときは 無料の 録音アプリ（Android は PCM録音〈形式は MP3・64kbps〉、iPhone は ボイスメモ）で 録る。Android は 録音を［共有］→ Ism agent（事務所の アプリを ホーム画面に 入れて おく）、iPhone・パソコンは「📥 議事録の 受け口」の［🎙 録音ファイルを 入れる］で 選んで、顧問先・種類・題（同席者）・日を 選んで［送る］（200MB まで）', '録音は 右上の［🎙 ハヤト］（巡回・決算検討会・決算報告会・社長面談）。会社の スマホで 行く ときも ハヤトを 起動して 置いておき、帰りに［⏹ 終わる］。日付と 種類は 終わる ときに 直せる（あとで 入れる ときは 会った 日に）', '公式LINE・メール・所内の チャット（職員と 所長の やりとり）も 種類を 選んで 貼るだけで よい（種類「チャット（所内）」は 所内の 議事録で）。たまったら［🤖 議事録を エージェントに 渡す（zip）］→ 自分の Claude Code で 整えて［📥 できあがりを 戻す］。議事録の まとめ・カルテの 案・社長に 聞くこと・助言の 下書き・事務所の 標準の 候補に 振り分けられる', '種類（巡回監査・社長面談・訪問（現物確認）など）・日・題を 選び、OMS などの 議事録を［文字で入れる］か［ファイル・写真で入れる（txt・PDF・Word・音声・写真）］。写真は 何枚でも（車・設備・パソコンや モニターの 様子 など）', '公式LINE・メール・電話の やりとりも 議事録：種類を 選び、やりとりの 日に 合わせて 文を 貼るか スクショを 入れる（公式LINE・メールの スクショは 字を ひとりでに 読んで 本文に する。12けたの 数字が 写っていたら 字は 入れない）。スクショ・ファイルは 枠に ドラッグ＆ドロップで 何枚でも（コピーした 画像は Ctrl+V）。録音は 右上の［🎙 ハヤト］で（「👤 この 顧問先の 議事録」を 選ぶ。止めて［✓ はい（議事録に 入れて まとめる）］で この タブに 入り、すぐ まとまる。集音器などで 録った 音声ファイルは［ファイル・写真で入れる（txt・PDF・Word・音声・写真）］で）。文字起こしの ある 議事録は エージェントの zip に「まとめ まだ」と 入り、エージェントの 議事録まとめ.json（要点・決定事項・やること）が 戻すと「決定事項」に 足される。下の 並べ方を「古い日から（時系列）」に すると、会った 日の 会話と 1本に 並ぶ。「本文も 並べて 読む」で 続けて 読める', 'いちばん 上は 3つの 列：左「録音の 一覧」で 押すと、真ん中「文字起こし」で 録音を 聞けて 字が 読め、右「ここから 作った もの」（書面添付の 材料・巡回監査報告書・業務日報・顧問先カルテ・経営助言の 案。所内は 事務所の 標準の 候補・解説の 記録）へ 飛べる。下の「改ざん防止」の［🔒 本物か 確かめる］で 鎖を 確かめる。［🎙 録音して 取り込む］で 録音ファイルを 入れる', '録音が 原本の 議事録は［🎧 録音を 聞く］で アプリの 中で 聞ける（共有ドライブ「顧問先資料回収」の メンバーで ある こと）。録音・文字起こし（Gemini・Notta）・まとめの ファイルは［📁 この 顧問先の 議事録の フォルダ（録音・文字起こし）］で 直接 見られる', '［🔒 本物か確かめる］で いじっていないことを 示せる。決定事項は［＋ 決定事項・やること］で 足す（顧問料の 合意 など 言った 言わないの 証拠にも なる）', '「🔎 議事録を 探す」… ことば・種類で しぼる →［📎 巡回監査報告書へ 引く］［📎 書面添付へ 引く］で 保証タブの 下書きに 引用を 足す', 'エージェントに 渡すと 議事録（写真も）を 読んで、助言の 下書き（経営助言タブの「これから 出す 助言」）・企業防衛の 前提・カルテ案を 直して くる。［✓ 顧問先に 出す］まで 顧問先には 出ない'],
       tips: ['★ ハヤトで 録って 止めると すぐ AI が まとめる（1回 20〜30円ほど・月の 上限 3000円）。所内の 議事録は「📘 事務所の 標準に なりそうな こと」の［事務所の 考え方に 足す］（所長・管理者）で 事務所の AI の 考え方に 入る。議事録の まとめ・書面添付の 材料は 決定事項と 共有ドライブ（_議事録/コード/…_まとめ.md）に 入り、「🤖 まとめの 下書き」の［📨 顧問先に ご報告として 出す］［④の 助言に 写す］［カルテに 入れる］は 押した ものだけ 使う。社長に 聞くことは ④の いちばん上へ。まとめて いない 録音は［🤖 いま まとめる（AI・20〜30円ほど）］。AI の 利用を 撤回した 顧問先は まとめない', '議事録は 追記だけ（消せない）。まちがえたら［✎ 直す］（元は 残り、直した 内容が「✎ 直し」として 下に 足される）', '上の［🏢 所内の 議事録（事務所の 中で 話したこと）］に 切り替えると 所内会議・打ち合わせを ためられる（顧問先には 出ない）。新しい 20件が どの 顧問先の エージェントの zip にも「所内議事録/」として 入り、事務所の 考え方・やり方の 材料に なる', '文字起こしは ブラウザの 音声認識（お金は かからない。聞きまちがいが あり得る）。スマホでは 画面を 消すと 止まることが あるので、ハヤトで 録っている あいだは 画面を つけたまま'] },
     Jun: { t: '巡回の 見える化', lead: '職員ごとに、どこの 顧問先で いつ 会計・税務・経営助言・保証の どの 話を したかを 一覧に します（見合いっこ）。',
       steps: ['期間（今月〜24か月）を 選ぶ。［↻ 数え直す］で 最新に', '上の 表 … 職員（名簿の 人と 所長）ごとの 訪問の 回数・顧問先の 数・分野ごとの 回数', '下の 表 … 訪問ごとに 日付・職員・顧問先・種類と、話した 分野に ●。● か［議事録を 見る］［巡回監査報告書を 見る］を 押すと 議事録（文字起こし）と 巡回監査報告書が 並んで 出る（どちらも 直せない）', '職員を 選ぶと その人の 訪問だけ 並ぶ'],
@@ -17082,8 +17114,74 @@
     box.hidden = false;
   }
   if ($('mnPlayX')) $('mnPlayX').addEventListener('click', function () { $('mnPlay').hidden = true; $('mnPlayF').src = 'about:blank'; });
+  /* ★★★ 2026-12-03（石井「録音も 聞けて、文字起こしも 読める。そこから 何が 作られたかまで 同じ 画面に」）：議事録の 3つの 列 */
+  let MNV_SEL = '';
+  function mnvBadge(x) { const k = String(x.kind || ''); if (/巡回|決算|面談|訪問/.test(k)) return ['jun', '巡回']; if (/研修/.test(k)) return ['ken', '研修']; if (/所内/.test(k) || MNC() === '*') return ['nai', '所内']; return ['etc', k.replace(/（.*）/, '').slice(0, 4) || 'その他']; }
+  function mnvTranscript(x) {
+    const g = (x.notes || []).filter(function (n) { return /^【文字起こし（Gemini）/.test(n.body || ''); }).map(function (n) { return String(n.body).replace(/^【[^】]*】\n?/, ''); });
+    return g.length ? g.join('\n\n') : String(x.body || '');
+  }
+  function mnvDraw(r) {
+    const box = $('mnView'); if (!box) return;
+    const L = (r && r.list) || [];
+    const ym = new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 7);
+    $('mnvN').textContent = '今月 ' + L.filter(function (x) { return String(x.day || '').slice(0, 7) === ym; }).length + '件';
+    const lw = $('mnvList'); lw.textContent = '';
+    if (!L.length) { lw.appendChild(el('div', 'note', 'まだ ありません。［🎙 録音して 取り込む］か 受け口へ。')); $('mnvPlay').textContent = ''; $('mnvText').textContent = ''; $('mnvMade').textContent = ''; $('mnvChain').textContent = ''; return; }
+    if (!L.some(function (x) { return x.id === MNV_SEL; })) MNV_SEL = L[0].id;
+    L.slice(0, 80).forEach(function (x) {
+      const b = el('button', 'mnv-it' + (x.id === MNV_SEL ? ' on' : '')); b.type = 'button'; b.setAttribute('role', 'listitem'); b.dataset.mid = x.id;
+      const bd = mnvBadge(x); b.appendChild(el('span', 'mnv-bd ' + bd[0], bd[1]));
+      b.appendChild(el('b', null, (mnIsAudio(x) ? '🎙 ' : '') + (x.title || x.kind || '')));
+      b.appendChild(el('small', null, String(x.day || '').replace(/-/g, '/') + ' ／ ' + (x.kind || '') + (x.who ? ' ／ ' + x.who : '')));
+      b.addEventListener('click', function () { MNV_SEL = x.id; mnvDraw(MN_R); });
+      lw.appendChild(b);
+    });
+    const x = L.filter(function (y) { return y.id === MNV_SEL; })[0];
+    /* 文字起こし（録音は ここで 聞ける） */
+    const pl = $('mnvPlay'); pl.textContent = '';
+    if (x.fid && mnIsAudio(x)) { const f = el('iframe'); f.title = '録音'; f.loading = 'lazy'; f.src = 'https://drive.google.com/file/d/' + encodeURIComponent(x.fid) + '/preview'; pl.appendChild(f); pl.appendChild(el('p', 'note', '聞けない ときは 共有ドライブ「顧問先資料回収」の メンバーか 確かめて ください。')); }
+    else if (x.fid) { const a = el('a', 'btn ghost sm', '📄 原本を 開く'); a.href = 'https://drive.google.com/file/d/' + encodeURIComponent(x.fid) + '/view'; a.target = '_blank'; a.rel = 'noopener'; pl.appendChild(a); }
+    const tw = $('mnvText'); tw.textContent = '';
+    const tx = mnvTranscript(x).slice(0, 60000);
+    const hasG = (x.notes || []).some(function (n) { return /^【文字起こし（Gemini）/.test(n.body || ''); });
+    if (!tx.trim() || (mnIsAudio(x) && !hasG && tx.replace(/（[^）]*）/g, '').trim().length < 40)) tw.appendChild(el('div', 'note', gsPendingTxt(x)));
+    tx.split('\n').forEach(function (line) {
+      const m = line.match(/^\s*[［\[]((?:\d{1,2}:)?\d{1,2}:\d{2})[］\]]\s*(.*)$/);
+      const d = el('div'); if (m) { d.appendChild(el('span', 'ts', '[' + m[1] + ']')); d.appendChild(document.createTextNode(m[2])); } else d.textContent = line;
+      tw.appendChild(d);
+    });
+    /* ここから 作った もの */
+    const mw = $('mnvMade'); mw.textContent = '';
+    const dr = x.draft || {}, nai = MNC() === '*';
+    const card = function (ic, t, sub, fn) { const c = el('button', 'mnv-card' + (fn ? '' : ' off')); c.type = 'button'; c.appendChild(el('b', null, ic + ' ' + t)); c.appendChild(el('small', null, sub)); if (fn) c.addEventListener('click', fn); else c.disabled = true; mw.appendChild(c); };
+    const sum = (x.notes || []).filter(function (n) { return /^【エージェントの まとめ|^【AI の まとめ|まとめ/.test(String(n.body || '').slice(0, 30)) && !/^【文字起こし/.test(n.body || ''); }).length;
+    if (nai) {
+      card('🧭', '事務所の 標準の 候補', (dr.std || []).length ? (dr.std || []).map(function (s1) { return s1.title; }).slice(0, 2).join('・') : (sum ? 'まとめに 書いて あります' : 'まだ（まとめると 出ます）'), (dr.std || []).length || sum ? function () { mnvOpenItem(x); } : null);
+      card('📚', '所内の 解説・研修の 記録', '文字起こしと 録音が この 議事録に 残ります', function () { mnvOpenItem(x); });
+      card('🛠', 'アプリの 改善要望', '話に 出た 直したい ことは 改善要望タブへ', function () { selectTab('Kaizen'); });
+    } else {
+      const jun = /巡回|決算|面談|訪問/.test(String(x.kind || ''));
+      card('📑', '書面添付の 材料', (dr.audit ? String(dr.audit).replace(/[#*\-]/g, '').trim().slice(0, 30) : (jun ? 'この 決算期の 書面添付（貯めた 案）' : '巡回の 議事録から 作られます')), jun ? function () { mnOpenGrt('shomen', x); } : null);
+      card('📋', '巡回監査報告書', jun ? (sum ? '確かめた 項目を 下書き' : 'まとめると 下書きが 入ります') : '巡回の 議事録から 作られます', jun ? function () { mnOpenGrt('report', x); } : null);
+      card('🗒', '業務日報', '訪問の 記録として 見える化タブに', jun ? function () { selectTab('Jun'); } : null);
+      card('🗂', '顧問先カルテ', (dr.karte || []).length ? (dr.karte || []).slice(0, 1).join('').slice(0, 30) : 'カルテに 足す ことの 案', function () { selectTab('Rule'); setTimeout(function () { const k = $('kaBox'); if (k) { k.open = true; k.scrollIntoView({ block: 'start' }); } }, 300); });
+      card('💬', '経営助言の 案', (dr.advice || []).length ? (dr.advice || []).map(function (a) { return a.item; }).slice(0, 2).join('・') : 'まとめると 案が 入ります', function () { selectTab('Advice'); });
+    }
+    /* 改ざん防止 */
+    const cw = $('mnvChain'); cw.textContent = '';
+    cw.appendChild(el('b', null, '改ざん防止')); cw.appendChild(el('span', null, '録音と 文字起こしを 一件ずつ 鎖で つないで います'));
+    if (x.sha) cw.appendChild(el('code', null, 'sha256:' + String(x.sha).slice(0, 4) + '…' + String(x.sha).slice(-4)));
+    const vb = el('button', 'btn ghost sm', '🔒 本物か 確かめる'); vb.type = 'button'; vb.id = 'mnvVerify';
+    vb.addEventListener('click', function () { vb.disabled = true; gs('minutesVerify', MNC(), x.id).then(function (v) { vb.disabled = false; vs.textContent = (v.ok ? '✓ ' : '★ ') + v.msg; }, function (e) { vb.disabled = false; vs.textContent = e.message; }); });
+    const vs = el('span', 'note'); cw.appendChild(vb); cw.appendChild(vs);
+    const ob = el('button', 'btn ghost sm', '下の 一覧で ひらく'); ob.type = 'button'; ob.addEventListener('click', function () { mnvOpenItem(x); }); cw.appendChild(ob);
+  }
+  function gsPendingTxt(x) { return mnIsAudio(x) ? '文字起こしを 待って います（Gemini。数分〜翌朝）。録音は 上で 聞けます。' : '文字は ありません（ファイルの 議事録）。'; }
+  function mnvOpenItem(x) { const d = document.querySelector('#mnList details.mnitem[data-mid="' + x.id + '"]'); if (d) { d.open = true; d.scrollIntoView({ block: 'start' }); } }
+  if ($('mnvRec')) $('mnvRec').addEventListener('click', function () { const f = $('recUpFile'); if (f) f.click(); });
   function mnDraw(r) {
-    MN_R = r;
+    MN_R = r; try { mnvDraw(r); } catch (e) {}
     if (r.kinds && !MN_KINDS) { MN_KINDS = r.kinds; const k = $('mnKind'); k.textContent = ''; r.kinds.forEach(function (x) { const o = el('option', null, x); o.value = x; k.appendChild(o); }); const qk = $('mnQk'); if (qk) r.kinds.forEach(function (x) { const o = el('option', null, x); o.value = x; qk.appendChild(o); }); }
     if (!$('mnDay').value) $('mnDay').value = new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10);
     if ($('mnFold')) { $('mnFold').hidden = !r.folder; if (r.folder) $('mnFold').href = r.folder; }   /* ★ 2026-12-03 */
