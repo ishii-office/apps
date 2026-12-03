@@ -18,7 +18,7 @@
 <meta name="apple-mobile-web-app-title" content="資料回収 事務所">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#0F6E5C">
-<script>window.__PAGE_VER=1796283046;</script>
+<script>window.__PAGE_VER=1796285327;</script>
 <!-- ==================================================================
      事務所の画面（パソコン・スマホ）。1枚で2つの開き方をする：
        アプリ … https://ishii-office.github.io/apps/collect/office.html
@@ -5482,6 +5482,7 @@
     S.clients.filter(function (x) { return x.code !== S.code; }).forEach(function (x) { const o = el('option', null, x.code + '　' + x.name); o.value = x.code; f.appendChild(o); });
     $('aTitle2').textContent = '勘定科目と口座：' + (c ? c.code + '　' + c.name : '');
     if (soft) return;
+    try { clientTabRefresh(); } catch (e) {}   /* ★ 2026-12-03（石井「顧問先を 替えても 議事録が 替わらない。ほかの タブも」） */
     S.docs = null; S.docsAt = 0; S.per = ''; S.trash = null; $('perY').value = ''; $('perM').value = ''; S.bsig = '';
     if (S.pendBundle) return;          /* 開いたときの束が すぐあとに当たる */
     const code = S.code;
@@ -17520,6 +17521,18 @@
   $('junDlgX').addEventListener('click', function () { $('junDlg').hidden = true; });
   $('junDlg').addEventListener('click', function (e) { if (e.target === this) this.hidden = true; });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !$('junDlg').hidden) $('junDlg').hidden = true; });
+  /* ★★ 2026-12-03（石井「上の プルダウンで 顧問先を 替えたら、いま 開いている タブも その 顧問先に」）：束を 待たない タブを ここで 読み直す
+       （回収資料・送付物・AIの考え方・経営助言・保証 は 束が 届いた ときに 読み直す）。議事録で 所内の 棚に いたら ① 顧問先と に 戻す */
+  function clientTabRefresh() {
+    const k = S.tab;
+    if (k === 'Tb') tbLoad();
+    if (k === 'Clients') { try { if (typeof aOpen === 'function' && A.list && A.list.some(function (c) { return c.code === S.code; }) && A.cur !== S.code) aOpen(S.code); } catch (e) {} }
+    if (k === 'Grt') { try { ksLoad(); } catch (e) {} }
+    if (k === 'Min') {
+      if (MNS.nai) { MNS.shelf = 'kyaku'; MNS.nai = false; Array.prototype.forEach.call($('mnSeg').querySelectorAll('button'), function (b) { b.setAttribute('aria-pressed', String(b.dataset.s === 'kyaku')); }); }
+      MNV_SEL = ''; MNV_LISTEN = false; MN_R = null; $('mnList').textContent = ''; ['mnvList', 'mnvPlay', 'mnvText', 'mnvNotes', 'mnvMade', 'mnvDraft', 'mnvChain'].forEach(function (id) { if ($(id)) $(id).textContent = ''; }); if ($('mnvList')) $('mnvList').appendChild(el('div', 'note', '読んでいます…')); minLoadTab();
+    }
+  }
   function minLoadTab() {
     const sh = mnShelf(); MNS.nai = sh.nai;
     $('mnShow').closest('label').hidden = sh.k !== 'kyaku'; if (sh.k !== 'kyaku') $('mnShow').checked = false;
