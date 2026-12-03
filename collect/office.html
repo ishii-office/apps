@@ -18,7 +18,7 @@
 <meta name="apple-mobile-web-app-title" content="資料回収 事務所">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#0F6E5C">
-<script>window.__PAGE_VER=1796286263;</script>
+<script>window.__PAGE_VER=1796286656;</script>
 <!-- ==================================================================
      事務所の画面（パソコン・スマホ）。1枚で2つの開き方をする：
        アプリ … https://ishii-office.github.io/apps/collect/office.html
@@ -7373,7 +7373,10 @@
     });
     body.appendChild(w);
   }
+  let DNM_LATER = false;   /* ★ S1203-林-03：名前を 打っている あいだは 描き直さない（8秒おきの 見回りで 欄が 消えていた）。打ち終わったら 描き直す */
   function docsDraw() {
+    const ae0 = document.activeElement;
+    if (ae0 && ae0.classList && ae0.classList.contains('dnm-in') && $('dBody').contains(ae0)) { DNM_LATER = true; return; }
     try { if (!AGP.r && !AGP.once) { AGP.once = 1; agpLine(false); } else agpLine(true); } catch (e) {}   /* はじめの 1回だけ 進み具合を 読む（戻す ボタンを 出すため） */
     try { aNchkSync(); } catch (e) {}
     try { wsRefresh(); } catch (e) {}
@@ -10923,7 +10926,8 @@
         if (done) return; done = true;
         if (tile && wasDrag) tile.draggable = true;
         const v = inp.value.trim(); inp.replaceWith(b);
-        if (ok && v && v !== dNameShow(it.name)) dRename(it, v);
+        const later = DNM_LATER; DNM_LATER = false;
+        if (ok && v && v !== dNameShow(it.name)) dRename(it, v); else if (later) docsDraw();
       };
       ['click', 'pointerdown', 'mousedown', 'touchstart', 'dblclick'].forEach(function (ev) { inp.addEventListener(ev, function (e) { e.stopPropagation(); }); });
       inp.addEventListener('keydown', function (e) {
