@@ -18,7 +18,7 @@
 <meta name="apple-mobile-web-app-title" content="資料回収 事務所">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#0F6E5C">
-<script>window.__PAGE_VER=1796360405;</script>
+<script>window.__PAGE_VER=1796361213;</script>
 <!-- ==================================================================
      事務所の画面（パソコン・スマホ）。1枚で2つの開き方をする：
        アプリ … https://ishii-office.github.io/apps/collect/office.html
@@ -13088,17 +13088,23 @@
   /* 写真を押すと戻る（顧問先の画面と同じ） */
   /* ★ 写真のまわりの 余白を押しても閉じる（2026-10-13）
      ★ PDF（ページの絵）を押しても戻る（2026-10-26）。書きこみのあいだは 戻らない */
-  /* ★ 2026-11-12（細谷）：写真の枠の外（まわりの 灰色のところ）を押す＝閉じて 回収資料に戻る。写真の上＝前のページ */
+  /* ★ 2026-11-12（細谷）：写真の上＝前のページ。★ 2026-12-04（細谷）：マウスなら 枠の外を 押しても 前のページ（閉じるのは［✕ 閉じる］・Esc）。スマホで 押すと 閉じる */
   let DV_DOWN_BUSY = false;   /* 押したとき 書きかけの欄・選んだ書きこみが あったか（あれば 置く・選ぶのをやめる だけで 閉じない） */
   $('dvBody').addEventListener('pointerdown', function () { DV_DOWN_BUSY = !!document.querySelector('.mkin') || (MK.on && MK.sel >= 0); }, true);
   function dvOnPic(e) { return !!(e.target.closest && e.target.closest('#dvBody > img, #dvBody canvas, #dvBody .mksvg')); }
   $('dvBody').addEventListener('click', function (e) {
-    if (MK.on) { if (!dvOnPic(e) && !MK.m && !DV_DOWN_BUSY && dvMouse(e) && !(e.target.closest && e.target.closest('button, a, input, select, textarea, label'))) docsClose(); return; }   /* 書きこみは 保存してから 閉じる */
+    /* ★ 2026-12-04（細谷）：マウスの 左クリック＝前の写真・右クリック＝次の写真（写真の上でも 外でも。書きこむ帯が 出ていても 道具を 選んでいなければ）。
+         閉じるのは［✕ 閉じる］か Esc（前は 写真の 外や 書きこむ帯の ときの 左クリックで 一覧に 戻ってしまい 作業しにくかった） */
+    if (MK.on) {
+      if (MK.m || DV_DOWN_BUSY || MK.sel >= 0 || MK.drag || (e.target.closest && e.target.closest('button, a, input, select, textarea, label, .mkin'))) return;
+      if (dvMouse(e)) { if (Date.now() - DV_PG_AT >= 600) { DV_PG_AT = Date.now(); dvPage(-1); } }
+      return;
+    }
     if (e.target.closest && e.target.closest('button, a, input, select, textarea, label')) return;
     if (DVZ.moved) { DVZ.moved = false; return; }   /* 動かしただけ。閉じない */
     if (DVZ.s > 1) { dvZReset(); return; }         /* 拡大中に押す＝元の大きさへ */
     if (Date.now() - DV_PG_AT < 600) return;       /* 書きこむ帯の上で めくったばかり（同じ押しで 二度めくらない） */
-    if (dvMouse(e)) { if (dvOnPic(e)) dvPage(-1); else docsClose(); return; }   /* ★ 2026-11-12（細谷）：マウスの左クリック＝写真の上は 前のページ・枠の外は 閉じる */
+    if (dvMouse(e)) { dvPage(-1); return; }   /* ★ 2026-12-04（細谷）：マウスの左クリック＝前の写真（写真の 外でも。閉じるのは［✕ 閉じる］か Esc） */
     docsClose();
   });
   /* ★ 2026-11-12（細谷）：マウスの右クリック＝次のページ（書きこむ帯が出ていても 道具を選んでいなければ） */
