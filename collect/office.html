@@ -18,7 +18,7 @@
 <meta name="apple-mobile-web-app-title" content="資料回収 事務所">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#0F6E5C">
-<script>window.__PAGE_VER=1796345641;</script>
+<script>window.__PAGE_VER=1796346647;</script>
 <!-- ==================================================================
      事務所の画面（パソコン・スマホ）。1枚で2つの開き方をする：
        アプリ … https://ishii-office.github.io/apps/collect/office.html
@@ -1564,10 +1564,13 @@
   /* ★ 2026-11-17：資料のそろい具合 */
   .sor-s { max-width: 980px; max-height: 92vh; overflow: auto; }
   /* ★ 2026-11-17：操作ガイド */
-  .guidev { position: fixed; inset: 0; z-index: 90; background: rgba(0,0,0,.45); display: flex; align-items: center; justify-content: center; padding: 12px; }
+  /* ★ 2026-12-02（柳田「操作ガイドを 開くと 動かせず ほかの 作業が できない」）：暗い 幕を やめ、上の 帯を つかんで 動かせる 窓に（ほかの 所も そのまま 押せる）。右下の 角で 大きさも 変えられる。［↗ 別ウィンドウ］で 別の 窓にも 出せる */
+  .guidev { position: fixed; top: 64px; right: 12px; z-index: 90; width: min(760px, calc(100vw - 24px)); }
   .guidev[hidden] { display: none; }
-  .guidev .gd-s { background: #fff; border-radius: 16px; width: 100%; max-width: 760px; max-height: 92vh; overflow: auto; padding: 14px 18px 18px; box-shadow: 0 8px 30px rgba(0,0,0,.25); }
-  .guidev .gd-h { display: flex; align-items: center; justify-content: space-between; font-size: 18px; color: #1f3a5f; }
+  .guidev .gd-s { background: #fff; border-radius: 16px; width: 100%; max-height: calc(100vh - 80px); overflow: auto; resize: both; padding: 0 18px 18px; box-shadow: 0 10px 36px rgba(0,0,0,.35); border: 1px solid #c8d0d8; box-sizing: border-box; }
+  .guidev .gd-h { display: flex; align-items: center; gap: 6px; font-size: 18px; color: #1f3a5f; position: sticky; top: 0; z-index: 1; background: #fff; padding: 12px 0 6px; cursor: move; touch-action: none; user-select: none; }
+  .guidev .gd-h b { flex: 1; } .guidev .gd-h b small { font-size: 11px; font-weight: 400; color: #6b7785; margin-left: 6px; }
+  .guidev .gd-w { font: inherit; font-size: 13px; padding: 3px 10px; border-radius: 999px; border: 1px solid #1f3a5f; background: #fff; color: #1f3a5f; cursor: pointer; }
   .guidev .gd-x { font: inherit; font-size: 18px; border: 0; background: none; cursor: pointer; padding: 4px 8px; }
   .guidev .gd-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 4px; }
   .guidev .gd-tabs button { font: inherit; font-size: 13px; padding: 4px 10px; border-radius: 999px; border: 1px solid #c8d0d8; background: #fff; cursor: pointer; }
@@ -9201,7 +9204,7 @@
     order: ['top', 'Docs', 'In', 'Tb', 'Out', 'Prog', 'Advice', 'Grt', 'Min', 'Jun', 'Clients', 'Dict', 'Rule', 'Fold', 'Send', 'Kaizen', 'Staff'],
     top: { t: '🧭 全体・右上のボタン', pic: 'g_otop', lead: '上の「顧問先」で 顧問先を選び、タブで 仕事を切り替えます。右上のボタンは どのタブからでも使えます。',
       steps: ['［👤 担当］で 自分の担当先だけにする（マイページ）', '［📊 そろい具合］… 顧問先 × 月分で 資料が そろっているか（✓／△／✕）。マスを押すと 箱ごと、足りない箱は［📩 お願いを送る］で 顧問先へ', '［📋 回覧］… 事務所の中で 回された書類（［👁 見ました］［✅ 承認］）と 自分が回したもの（誰が見たか）。回すのは 作業場で 札を選んで［📋 回覧に回す］', '［🔔 お知らせ］… 顧問先から 届いた知らせ（赤い数字は まだ見ていない数）。顧問先が「要確認」の色を付けたものも 🔴 で出ます（顧問先の一覧の 赤い枠「要確認 n」は その数）', '［📥 未処理］… 届いて まだ処理していない資料。押すと その顧問先の 回収資料へ'],
-      tips: ['［⏺ とりあえず 録りはじめる］… 急ぐ ときは これ。行き先（顧問先か 所内か）は ［⏹ 終わる］ ときに 選ぶ。画面を 開いた 直後（用意が できる 前）は 右下に［🎙 ハヤト］が 出て、押すと その場で 録りはじめる', '［🎙 ハヤト］… 事務所の AI（AI ハヤト）で、議事録の 録音も ここ 1つ。押すと はじめに「👤 この 顧問先の 議事録」（開いて いる 顧問先が 選ばれて いる。プルダウンで 選び直せる）か「🏢 所内の 議事録（会議・研修・ふだんの 会話）」を 選び、そのまま 聞きはじめる（途中で 画面を 替えても 行き先は 変わらない）。話が 別の 顧問先に 移ったら、録音中の［🔀 この 議事録に 切り替える］か、はっきり「次は ◯◯さん」と 言うと とめずに 切り替わる（それまでの 分は 前の 行き先の 議事録に 入って まとまる）。［⏹ 終わる］→［✓ はい］の あとは すぐ「どの 議事録？」に 戻る。聞いている あいだ「ハヤト、◯◯さんの 試算表を 出して」「ハヤト、この 判断 合ってる？」と 呼ぶと 声と 画面で 答える（顧問先の 議事録の ときは その 顧問先を 前提に 答える）。［⏹ 終わる］で 止めると「◯◯の 議事録で よかったですか？」── 種類・題を 選んで［✓ はい（議事録に 入れて まとめる）］で 議事録に 入り、すぐ エージェントが まとめる（顧問先＝ご報告・巡回の 下書き・カルテ候補・聞くこと。所内＝決まったこと・やること・事務所の 標準の 候補・確かめる こと）。行き先は［🏢 所内に 変える］で 変えられる。［🗑 残さない］は 2回 押して 捨てる。途中で 閉じても 聞いた 文字は その 端末に 残り、次に 押すと 確かめて 入れられる。顧問先の 議事録の ときは 音声も 原本として 残る。話し手は 自動では 分からない（AI が 呼びかけから 推測して 添える）。答えごとに 絵が しぐさを する。［🎨 マイエージェント］で 名前・絵・声（男性／女性・速さ・高さ。［▶ 声を 試す］で 聞ける。Edge なら 自然な 声）を 自分用に（その 名前で 呼ぶと 答える）。録音中は 画面を 消さない。ほかの タブを 見ても・✕ を 押しても 録音は 続く（✕ は 小さく するだけ）。スマホで ほかの アプリに 切り替えた あいだは ブラウザが 聞くのを 休み、戻ると ひとりでに 聞き直す。［▣ 小さくする］で 右下に 小さく、［🔈 声で 答える］で 声の 入り切り。Chrome か Edge で 開く', 'タブを 右クリック →［新しいタブで開く］［別ウィンドウで開く］で 複数の 画面を 並べて 使えます（いまの 顧問先・月分を 引き継ぐ。Ctrl＋クリック・中ボタンでも 新しいタブ）', '紫の枠「📩」のマスは お願いを送ったのに まだ届いていない月分です', '画面が古いときは 上に「新しくなりました」が出ます。［開き直す］で 新しくなります'] },
+      tips: ['［📖 操作ガイド］の 窓は 上の 帯を つかんで 好きな 所へ 動かせます（開いた まま ほかの 作業が できます。右下の 角で 大きさも 変えられる）。［↗ 別ウィンドウ］で 別の 窓に 出すと、画面の 横に 並べて 読めます', '［⏺ とりあえず 録りはじめる］… 急ぐ ときは これ。行き先（顧問先か 所内か）は ［⏹ 終わる］ ときに 選ぶ。画面を 開いた 直後（用意が できる 前）は 右下に［🎙 ハヤト］が 出て、押すと その場で 録りはじめる', '［🎙 ハヤト］… 事務所の AI（AI ハヤト）で、議事録の 録音も ここ 1つ。押すと はじめに「👤 この 顧問先の 議事録」（開いて いる 顧問先が 選ばれて いる。プルダウンで 選び直せる）か「🏢 所内の 議事録（会議・研修・ふだんの 会話）」を 選び、そのまま 聞きはじめる（途中で 画面を 替えても 行き先は 変わらない）。話が 別の 顧問先に 移ったら、録音中の［🔀 この 議事録に 切り替える］か、はっきり「次は ◯◯さん」と 言うと とめずに 切り替わる（それまでの 分は 前の 行き先の 議事録に 入って まとまる）。［⏹ 終わる］→［✓ はい］の あとは すぐ「どの 議事録？」に 戻る。聞いている あいだ「ハヤト、◯◯さんの 試算表を 出して」「ハヤト、この 判断 合ってる？」と 呼ぶと 声と 画面で 答える（顧問先の 議事録の ときは その 顧問先を 前提に 答える）。［⏹ 終わる］で 止めると「◯◯の 議事録で よかったですか？」── 種類・題を 選んで［✓ はい（議事録に 入れて まとめる）］で 議事録に 入り、すぐ エージェントが まとめる（顧問先＝ご報告・巡回の 下書き・カルテ候補・聞くこと。所内＝決まったこと・やること・事務所の 標準の 候補・確かめる こと）。行き先は［🏢 所内に 変える］で 変えられる。［🗑 残さない］は 2回 押して 捨てる。途中で 閉じても 聞いた 文字は その 端末に 残り、次に 押すと 確かめて 入れられる。顧問先の 議事録の ときは 音声も 原本として 残る。話し手は 自動では 分からない（AI が 呼びかけから 推測して 添える）。答えごとに 絵が しぐさを する。［🎨 マイエージェント］で 名前・絵・声（男性／女性・速さ・高さ。［▶ 声を 試す］で 聞ける。Edge なら 自然な 声）を 自分用に（その 名前で 呼ぶと 答える）。録音中は 画面を 消さない。ほかの タブを 見ても・✕ を 押しても 録音は 続く（✕ は 小さく するだけ）。スマホで ほかの アプリに 切り替えた あいだは ブラウザが 聞くのを 休み、戻ると ひとりでに 聞き直す。［▣ 小さくする］で 右下に 小さく、［🔈 声で 答える］で 声の 入り切り。Chrome か Edge で 開く', 'タブを 右クリック →［新しいタブで開く］［別ウィンドウで開く］で 複数の 画面を 並べて 使えます（いまの 顧問先・月分を 引き継ぐ。Ctrl＋クリック・中ボタンでも 新しいタブ）', '紫の枠「📩」のマスは お願いを送ったのに まだ届いていない月分です', '画面が古いときは 上に「新しくなりました」が出ます。［開き直す］で 新しくなります'] },
     Docs: { t: '回収資料・仕訳化', pic: 'g_odocs', lead: '届いた資料を 箱ごとに 確かめ、そのまま エージェントに渡して 仕訳を作り、元帳で 確かめる タブです（前の 回収資料と 仕訳化を 1つに しました）。',
       steps: ['上の［🤖 エージェントに渡す］の 島：月分の 札で 月分、下の 箱の 札の［選ぶ］で 箱・小箱を 選んで［🤖 新規に渡す］（まだ 仕訳の ない 月）か［🧪 答え合わせ付きで渡す］（研究）。できた zip は 島の 中の［⬇ ダウンロード］。zip を Claude Code に 投げる だけで よい（指示は 要らない。zip の 中に Claude への 指示が 入っている。zip は 共有ドライブの 1回ぶんの フォルダ G:\\共有ドライブ\\…\\_エージェントに渡す に できている。ダウンロード 不要）。ブラウザの Claude Code は［⬇ 全部まとめてダウンロード］で 保存して 添付', 'できあがりは Claude Code が 同じ フォルダの「結果」に 置けば アプリが ひとりでに 拾う（［📂 フォルダの できあがりを 拾う］でも）。ほかに［⬆ できあがりを戻す］か 島へ ドラッグ。半年・1年・気づき・書面添付 などは［⚙ ほかの渡し方（半年・1年・気づき・書面添付 など）］', '右の［📗 元帳チェック］の 島：［📗 元帳で確かめる・直す］［📥 結果と学び］［📊 試算表へ］［📤 取込ファイルへ］。しまってある 辞書の 画面は［📇 辞書の画面を開く］', '上で 顧問先を選ぶと 箱の一覧（📦 毎月の箱／🗓 スポットの箱／📁 事務所の箱）。箱を押すと その中（年分 › 月分）。［‹ 箱の一覧へ］で 戻る。［▤ すべての箱を 並べて見る］で 箱を またいで さがす', '中に 小箱が ある 箱を 押すと 顧問先の 画面と 同じく 小箱の 札が 出る（小箱の 中で 年分 › 月分）', '📁 事務所の箱 … 返済予定表・概算減価償却の一覧表 など 通年の 参照資料を［＋ ファイルを 入れる］（顧問先からは 見えない・エージェントの zip に いつも 入る）。名前は［⚙ 事務所の箱を 決める］', 'まとまった PDF（スキャナで 何十枚も 1つに なったもの）は 大きく見るで［✂ 1ページずつに分ける］。1ページ ＝ 1つの 資料に なり、元の PDF は 破棄したものへ（戻せます）', '赤い枠の［⚠ 二重では？］… 先に届いた写真と 同じ写真・同じ日付と金額と相手・同じ字（日付・合計）。二重なら その写真を 破棄、ちがえば 2回押して「二重ではない」（顧問先には 聞かない）', '写真を押すと 大きく見る（← → で前後、Enter で 確認済にして次へ。スマホは 2本指で つまむと 拡大・縮小、拡大中は 指で 動かして 端まで 見られる。上のボタンは 折り返して 全部 並ぶ。［⬇ 保存］で その書類を パソコン・スマホに保存。［↗ 別ウィンドウ］の 大きく見る にも［⬇ 保存］）', '選んで 下の帯から［✓ 確認済］［⊘ 対象外にする］［📎 まとめる］［↪ 別の箱へ移す］［破棄］', '［PDF切り出し］［🖨 印刷］［✉ Gmailに添付］で 外へ', '［📂 フォルダへ写す］で Google共有ドライブの 好きなフォルダへ コピー', '［🤖 エージェントに渡す（zip）］で その月分の材料を zip に（自分の Claude Code に渡して 仕訳を作ってもらう）', '試算表の［📈 気づき］は 月次のあと、巡回監査の前に 1回（社長面談の 論点の下書き）。資料が多くて zip に 入りきらないときは「半年分」で 2回に 分ける', '戻した結果は［📥 結果と学び］で 見る。学びは ✓ して カルテへ（次の zip から エージェントに 渡る）。年一の先は「1年分」に ✓、試算表からの 社長面談の論点は［📈 気づき（試算表から）］', '［📚 事務所の標準体系］で 記帳の考え方・科目の標準・企業防衛の考え方を 自分の Claude Code に 入れておく（分からないことは そこで 聞く）', '［✅ 要る資料のチェック表］で その顧問先の 要る資料を そろえてから 投げる（はじめは［過去の仕訳からの案］を ✓ して 足す。毎月の ✗ は［📨 足りない資料を 顧問先に お願い］）', '月別減価償却確認表・返済予定表 などは［🤖 エージェントに渡す（zip）］→［📎 事務所の資料（通年）］に 足す（月に しばられず zip に いつも入る）', '書面添付の下書き・標準保障額・格付けは［🤖 エージェントに渡す（zip）］の［📝 書面添付の下書き］［🛡 標準保障額］［🏦 格付け］。様式・算定書・Fプラスの資料は［📎 事務所の資料（通年）］→［📚 事務所共通の資料］に 入れておく', 'Claude Code の できあがりは zip にして［🤖 エージェントに渡す（zip）］→［⬆ できあがりを戻す］で 戻す（エージェント研究 1回として 集計に 数える）', '戻したら［📗 元帳で確かめる］… TKC と同じ形（月別の残高 → 口座別 → 総勘定元帳 → 伝票）。伝票は 左に 写真（預金は 通帳の行）、右に 10行。Enter で ✓ して 次の伝票・0 で 前・T（F2）で 訂正・1・2 で エージェントの 別の案・Esc で 戻る。全部 ✓ で［📤 取り込みファイルにする］（FX の 一括読み込み。使った箱は 処理済ボックスへ）', '元帳の［損益計算書］は［税込］［税抜］を 選べる（税抜は 消費税を 四捨五入で 引く＝FX の 税抜経理と 同じ。総勘定元帳も 同じ 向き）。預金・現金の 残高は 出納帳の 前月繰越、ほかの 貸借は 取り込んだ 試算表の 月末に 合わせる'],
       tips: ['顧問先から「入力しました」と 来たら … 上の「補助簿」の 帯の［🕘 最近 書いたもの］を 押すと、最近 60日に 顧問先が 書いた 補助簿が 新しい順に 並びます（いつ・どの箱・何日の分・ひとこと）。行を 押すと その月の 補助簿が 開きます', '資料を 選ぶ … ［選ぶ］を押さなくても、Ctrl（Mac は ⌘）＋押す で 1つずつ、Shift＋押す で 前に押したものから ここまで まとめて、何もない所から マウスで 囲んでも 選べます（Ctrl・Shift を押しながら 囲むと 足す。DocuWorks と 同じ）', '［🗂 束ねる］… 下の バー（［↗ 別ウィンドウ］では 上の 帯。札を Ctrl＋押す で 束ねたい順に 選ぶ）で 選んだ 書類（PDF・写真・まとめた書類）を 選んだ順に 1つの PDF に（DocuWorks と 同じ。書きこみ・ハンコも 写る。元は 破棄したもの へ・戻せる）。［✂ ばらす］… 何ページもある PDF を 1ページずつに（元の PDF は 破棄したもの へ。別ウィンドウでは 何ページもある PDF の 札にも［✂ ばらす］）。まとめた書類を 選ぶと 1枚ずつに 戻す', '補助簿の 🍸 売上日報は、行を 押すと 下の 欄で 直せます（AI が 作った 🤖 の日を 正しい 売上表に 合わせる など）。［この日を 保存］で 保存（現金は 1日の売上 − キャッシュレス）。🤖 の日を 直すと AI が その顧問先の 直しを 覚えて 次から 読むときに 使います（メモに 直した わけを 書くと 伝わります）', '赤い「NEW」… 前に その箱を 開いたあとに 顧問先から 届いた資料（札の 届いた日時の 前）。箱の一覧には 箱ごとに「NEW 3」。札を 見たら 🔔 お知らせも 見たことになります。［↗ 別ウィンドウ］の 札にも 状態の 前に 赤い「NEW」。見ている あいだは NEW のまま、顧問先を 替えるか 開き直すと 消えます（自分の担当・補助担当の顧問先・直近30日。事務所が 入れたもの・確認済には 付きません）', '日ごとの箱（売上伝票など）は、日を選ばずに 届いたものも AI が 日付を読んで その日に並べます（札の左上に「🤖 10/12」。ちがう月の日付なら その月分へ移します）。別ウィンドウで 開いても 同じように 日ごとの見出しで 並びます。前から届いていて 日の無いものは 月分の見出しの［🤖 日付を読む］で 読めます（1回に 25件まで・1枚 0.03〜0.05円ほど）。手書きの日付を先に読み、夜0時すぎに出した 日計は 前の日に並べます', '日付を 人が付けた（直した）月分は、見出しの［🤖 日付の読み方を確かめる］で AI に もう一度読ませて 何件 合ったかを 数えられます（日は 書きかえません）。ちがったものは「AI → 正しい日」で 知らせ、覚えて 次から AI に 伝えます。🤖 の日を 直したときも 同じように 覚えます', '日ごとの箱の写真を 押して 大きく見ると、上の帯の左に 何月何日の伝票か（📅 10月3日（土）。🤖 は AI が読んだ日・日が無ければ 赤い「📅 日付なし」）。ちがうときは 右の欄で 正しい日を選ぶと すぐ直ります（ちがう月の日なら その月分へ移ります。確定済みでも 直せます）。［↗ 別ウィンドウ］の 大きく見る でも 同じです', 'パソコンのファイルは 箱へ ドラッグ＆ドロップで入れられます（フォルダごと落とすと 中のファイルが全部入ります）', '🍸 売上日報（現金）の 箱は 上の「補助簿」の［🤖 写真から日報］か、売上伝票の 箱を 開いたときの 見出しの［🤖 写真から 売上日報を まとめて作る］（どちらも 同じ）で 月の 小窓を 開き、［‹ 前の月］［次の月 ›］で 作る月を 選んで［🤖 写真から ◯月分の 売上日報を まとめて作る］を 押すと、日報が まだ無い日（数字が 1つも 入っていない日）の 売上伝票・日計の 写真を AI が 読んで 1日ずつ 作ります（届いた 写真だけ。書いてある日は さわりません。日付の 無い 写真は 伝票の 日付を 読んで その日に 入れます）。作った日は 🤖 の 印。顧問先が 確かめて 保存すると 消えます', '書きこむ道具に ➜ 矢印・◯ 丸（顧問先と そろえた）。日付印は［🔴 ハンコ］。ハンコの色は ハンコを選んでから 上の色（赤・黒・青…・🎨）で、大きさは ハンコの帯の 左の「大きさ 小・中・大・特大」で 押す前に選べます（この端末が覚える。押したハンコを選んで 変えても よい）。登録した画像のハンコは［🎨 画像のハンコも この色で］を入れると 選んだ色で塗って押せます（もう一度押すと 元の色）。最後に使った道具と色は 次に［書きこむ］を押したとき そのまま選んであります（置いたら外れるのは これまでどおり）。別ウィンドウの「🔎 名前・中の文字で探す」で 名前・メモ・下書き・写真や PDF の字（Google ドライブの 無料の文字起こし。マイナンバーは 読まない）から 絞れます。札の下の 丸を押すと 色のラベル（要確認・あとで・済み）を付けて 色で絞れます（顧問先の画面にも 同じ色が出ます）。PDF の札には 本当のページ数', '書きこみは［↶ 元に戻す］［↷ やり直す］（Ctrl＋Z／Ctrl＋Y）。［✍ ペン］で なぞったとおりの 手書きの線（顧問先と そろえた）。［📋 書いたもの］で 一覧（押すと そこへ飛んで 選ぶ）。別ウィンドウで 大きく見ると 左に ページの一覧（押すと そのページ・つかんで 順番）。［✂ このページを外す］［🗑 このページだけ］［↻ 回す］も。別ウィンドウで 札を選んで［🔴 選んだ書類に 受付印］を押すと まとめて押せます。別ウィンドウの 名前・まとめる・バラす も Ctrl＋Z で 元に戻せます', 'キーボード（DocuWorks と同じ）：Shift＋押す＝前に押した札から まとめて選ぶ／Ctrl＋A＝全部選ぶ／F2＝選んだ1つの名前を書き換え／Esc＝選ぶのをやめる。大きく見るでは PageUp・PageDown・Home（最初）・End（最後）。札の大きさは 下の「札の大きさ」か Ctrl＋ホイール', '破棄したものは［破棄したもの］から戻せます', '［✏ 書きこむ］で 文字・線・枠・ハンコ（事務所だけ）', '書きこむ途中でも［🔍＋］［🔍－］・ホイール（PDF は Ctrl＋ホイール）で 拡大・縮小。拡大中に 道具を選んでいなければ つかんで動かす。別ウィンドウで書きこむときも［🔍＋］［🔍－］［元の大きさ］'] },
@@ -9250,33 +9253,47 @@
      ★ 説明は この GUIDE の1か所に集める。画面のボタンの名前・手順を変えたら ここも一緒に直す
        （tools/guide.mjs が「［］で書いたボタンの名前が 画面に本当にあるか」「どの画面にも ガイドがあるか」を見張る） */
   /* ★ 操作ガイドを 全部の画面ぶん 1つにして 印刷・PDFで保存（2026-11-17。中身は GUIDE そのもの） */
-  function guidePrint() {
-    const w = window.open('', '_blank'); if (!w) return;
+  function guidePrint(key) {   /* key が あれば 別ウィンドウ（印刷しない・その画面の ところへ）。2026-12-02 */
+    const w = key ? window.open('', 'ism_guide', 'width=760,height=880,resizable=yes,scrollbars=yes') : window.open('', '_blank'); if (!w) return;
     const e = function (t) { return String(t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
     const base = location.href.replace(/[?#].*$/, '').replace(/[^/]*$/, '');
     let h = '<!doctype html><meta charset="utf-8"><title>資料回収アプリ 操作ガイド（事務所の画面）</title><style>body{font-family:sans-serif;color:#222;line-height:1.65;max-width:780px;margin:20px auto;padding:0 14px}h1{color:#1f3a5f}h2{color:#fff;background:#1f3a5f;padding:5px 10px;border-radius:6px;margin:18px 0 6px}h3{color:#1f3a5f;margin:8px 0 2px;font-size:15px}h2,h3{break-after:avoid}img{display:block;max-width:100%;max-height:320px;margin:6px auto;border:1px solid #c8d0d8;border-radius:8px;break-inside:avoid}</style><h1>資料回収アプリ 操作ガイド（事務所の画面）</h1>';
     GUIDE.order.forEach(function (k) {
       const g = GUIDE[k]; if (!g || (g.show && !g.show())) return;
-      h += '<h2>' + e(g.t) + '</h2>' + (g.lead ? '<p>' + e(g.lead) + '</p>' : '') + (g.pic ? '<img src="' + base + 'names/' + g.pic + '.jpg" onerror="this.remove()">' : '');
+      h += '<h2 id="g_' + k + '">' + e(g.t) + '</h2>' + (g.lead ? '<p>' + e(g.lead) + '</p>' : '') + (g.pic ? '<img src="' + base + 'names/' + g.pic + '.jpg" onerror="this.remove()">' : '');
       if (g.steps && g.steps.length) h += '<h3>操作のしかた</h3><ol>' + g.steps.map(function (s) { return '<li>' + e(s) + '</li>'; }).join('') + '</ol>';
       if (g.tips && g.tips.length) h += '<h3>こんなときは</h3><ul>' + g.tips.map(function (s) { return '<li>' + e(s) + '</li>'; }).join('') + '</ul>';
     });
-    h += '<script>window.addEventListener("load",function(){setTimeout(function(){window.print();},400);});<\/script>';
+    h += key ? '<script>window.addEventListener("load",function(){var x=document.getElementById("g_' + key + '");if(x)x.scrollIntoView();});<\/script>' : '<script>window.addEventListener("load",function(){setTimeout(function(){window.print();},400);});<\/script>';
     w.document.open(); w.document.write(h); w.document.close();
   }
   function guideOpen(key) {
     let v = document.getElementById('guidev');
     if (!v) {
-      v = document.createElement('div'); v.id = 'guidev'; v.className = 'guidev'; v.setAttribute('role', 'dialog'); v.setAttribute('aria-modal', 'true'); v.setAttribute('aria-label', '操作ガイド');
-      v.innerHTML = '<div class="gd-s"><div class="gd-h"><b>📖 操作ガイド</b><button type="button" class="gd-x" aria-label="閉じる">✕</button></div><div class="gd-tabs"></div><div class="gd-b"></div></div>';
+      v = document.createElement('div'); v.id = 'guidev'; v.className = 'guidev'; v.setAttribute('role', 'dialog'); v.setAttribute('aria-modal', 'false'); v.setAttribute('aria-label', '操作ガイド');
+      v.innerHTML = '<div class="gd-s"><div class="gd-h" title="ここを つかんで 動かせます"><b>📖 操作ガイド<small>✥ つかんで 動かせます</small></b><button type="button" class="gd-w" title="別の 窓で 開く（ほかの 画面を 見ながら 読める）">↗ 別ウィンドウ</button><button type="button" class="gd-x" aria-label="閉じる">✕</button></div><div class="gd-tabs"></div><div class="gd-b"></div></div>';
       document.body.appendChild(v);
-      v.addEventListener('click', function (e) { if (e.target === v || e.target.closest('.gd-x')) v.hidden = true; });
-      document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !v.hidden) v.hidden = true; });
+      v.addEventListener('click', function (e) { if (e.target.closest('.gd-x')) v.hidden = true; else if (e.target.closest('.gd-w')) { guidePrint(v.dataset.k || ''); v.hidden = true; } });
+      document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !v.hidden && v.contains(document.activeElement)) v.hidden = true; });
+      /* ★ 2026-12-02：上の 帯を つかんで 動かす（置いた 場所は その パソコンで 覚える） */
+      const place = function (x, y) { x = Math.max(80 - v.offsetWidth, Math.min(window.innerWidth - 80, x)); y = Math.max(0, Math.min(window.innerHeight - 48, y)); v.style.left = x + 'px'; v.style.top = y + 'px'; v.style.right = 'auto'; };
+      try { const p = JSON.parse(lsGet('collect_guide_pos') || 'null'); if (p && window.innerWidth > 700) place(p.x, p.y); } catch (e) {}
+      const hd = v.querySelector('.gd-h');
+      hd.addEventListener('pointerdown', function (e) {
+        if (e.button > 0 || e.target.closest('button')) return;
+        const r = v.getBoundingClientRect(), dx = e.clientX - r.left, dy = e.clientY - r.top;
+        try { hd.setPointerCapture(e.pointerId); } catch (q) {}
+        const mv = function (ev) { place(ev.clientX - dx, ev.clientY - dy); };
+        const up = function () { hd.removeEventListener('pointermove', mv); hd.removeEventListener('pointerup', up); hd.removeEventListener('pointercancel', up); lsSet('collect_guide_pos', JSON.stringify({ x: v.offsetLeft, y: v.offsetTop })); };
+        hd.addEventListener('pointermove', mv); hd.addEventListener('pointerup', up); hd.addEventListener('pointercancel', up);
+        e.preventDefault();
+      });
     }
     const keys = GUIDE.order.filter(function (k) { return GUIDE[k] && (!GUIDE[k].show || GUIDE[k].show()); });
     if (keys.indexOf(key) < 0) key = keys[0];
     const tabs = v.querySelector('.gd-tabs'); tabs.textContent = '';
     keys.forEach(function (k) { const b = document.createElement('button'); b.type = 'button'; b.textContent = GUIDE[k].t; if (k === key) b.className = 'on'; b.addEventListener('click', function () { guideOpen(k); }); tabs.appendChild(b); });
+    v.dataset.k = key;
     const g = GUIDE[key], body = v.querySelector('.gd-b'); body.textContent = '';
     const add = function (tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; body.appendChild(e); return e; };
     add('h3', null, g.t);
@@ -9286,7 +9303,7 @@
     if (g.steps && g.steps.length) { add('h4', null, '操作のしかた'); const ol = add('ol'); g.steps.forEach(function (s) { const li = document.createElement('li'); li.textContent = s; ol.appendChild(li); }); }
     if (g.tips && g.tips.length) { add('h4', null, 'こんなときは'); const ul = add('ul'); g.tips.forEach(function (s) { const li = document.createElement('li'); li.textContent = s; ul.appendChild(li); }); }
     if (g.more) g.more(body);
-    const pr = add('button', 'gd-pdf', '⬇ 操作ガイドを PDFで保存・印刷（全部の画面）'); pr.type = 'button'; pr.addEventListener('click', guidePrint);
+    const pr = add('button', 'gd-pdf', '⬇ 操作ガイドを PDFで保存・印刷（全部の画面）'); pr.type = 'button'; pr.addEventListener('click', function () { guidePrint(); });
     v.hidden = false;
     try { v.querySelector('.gd-x').focus(); } catch (e) {}
   }
