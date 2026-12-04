@@ -18,7 +18,7 @@
 <meta name="apple-mobile-web-app-title" content="資料回収 事務所">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#0F6E5C">
-<script>window.__PAGE_VER=1796358192;</script>
+<script>window.__PAGE_VER=1796360405;</script>
 <!-- ==================================================================
      事務所の画面（パソコン・スマホ）。1枚で2つの開き方をする：
        アプリ … https://ishii-office.github.io/apps/collect/office.html
@@ -1648,6 +1648,8 @@
   .bxlist { display: flex; flex-direction: column; gap: 6px; max-height: 50vh; overflow: auto; margin: 8px 0; }
   .bxlist label { display: flex; align-items: center; gap: 6px; font-size: 15px; }
   /* ★ 最近 顧問先が 書いたもの（2026-12-03 細谷） */
+  .alock-warn { margin: 6px 0; padding: 8px 10px; color: #B3261E; font-weight: 700; background: #FDF1F1; border: 1px solid #F2B8B5; border-radius: 8px; }
+  .alock-warn[hidden] { display: none; }
   .obrc { margin: -4px 0 10px; padding: 6px 10px; background: #FFFDF4; border: 1px solid #F0D98A; border-radius: 10px; }
   .obrc .obrcl { list-style: none; margin: 4px 0 0; padding: 0; }
   .obrc .obrcl li { margin: 0; }
@@ -2449,10 +2451,11 @@
           <div class="alock-r"><label class="chk"><input type="radio" name="aLockMode" id="aLockM4" value="" checked> 4けた（管理者・経営者／その他）</label>
             <label class="chk"><input type="radio" name="aLockMode" id="aLockMI" value="idpw"> ID・パスワード（30日 覚える）</label></div>
           <div class="alock-r" id="aLockIdRow" hidden><label class="chk"><input id="aLockIOn" type="checkbox"> ID・パスワードを使う</label>
-            <input id="aLockId" maxlength="30" autocomplete="off" spellcheck="false" placeholder="ID（例：代表者の氏名）" aria-label="ID（日本語・空白も 使える）" style="width:11em">
+            <input id="aLockId" maxlength="30" autocomplete="off" spellcheck="false" placeholder="ID（例：代表者の氏名）" aria-label="ID（日本語・空白も 使える。入るときは 空白の 有る無しを 見ない）" style="width:11em">
             <input id="aLockPw" maxlength="20" autocomplete="off" spellcheck="false" placeholder="パスワード（20けた以内）" aria-label="パスワード" style="width:13em">
             <button type="button" class="btn sm" id="aLockISave">ID・パスワードを保存</button><span class="alock-m" id="aLockIMsg" role="status"></span></div>
           <div id="aLockIdNow" class="hint" hidden></div>
+          <p class="alock-warn" id="aLockWarn" role="alert" hidden>⚠ いまは ID・パスワードを使っています。［この鍵を保存］を押すと ID・パスワードは消えて、4けたのやり方に変わります（顧問先は ID・パスワードで 入れなくなります）。</p>
           <div class="alock-r" id="aLock4Row"><label class="chk"><input id="aLockOn" type="checkbox"> パスワードを使う</label>
             <input id="aLockPin" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" autocomplete="off" placeholder="4けた（変えるときだけ）" aria-label="4けたのパスワード">
             <button type="button" class="btn sm" id="aLockSave">この鍵を保存</button></div>
@@ -21220,9 +21223,11 @@
     $('aLockMI').checked = m === 'idpw'; $('aLockM4').checked = m !== 'idpw';
     $('aLockIdRow').hidden = m !== 'idpw'; $('aLock4Row').hidden = m === 'idpw';
     const h = $('aLockRow').querySelector('.alock > .hint'); if (h) h.hidden = m === 'idpw';
+    /* ★ 2026-12-03（細谷）：ID・パスワードを 使っている 顧問先で「4けた」を 押したら、保存すると ID・パスワードが 消えることを 赤字で */
+    $('aLockWarn').hidden = !(m !== 'idpw' && A.lockIdpw);
   }
   function aLockPaintIdpw(r) {
-    aLockMode('idpw');
+    A.lockIdpw = !!r.on; aLockMode('idpw');
     const st = $('aLockSt'); $('aLockIOn').checked = !!r.on; $('aLockId').value = r.id || ''; $('aLockPw').value = r.pw || '';   /* ★ 2026-12-03（細谷）：保存した パスワードも 欄に 出したまま（下の行にも 出している） */
     st.className = 'st' + (r.on ? ' ok' : '');
     st.textContent = r.on ? '🔒 ID・パスワードを使っています（' + (r.at || '') + (r.by ? '・' + r.by : '') + ' に決めた）' : 'いまは 使っていません（だれでも開けます）';
@@ -21235,7 +21240,7 @@
       line.appendChild(b); w.appendChild(line);
     });
   }
-  function aLockPaintAny(r) { if (r && r.mode === 'idpw') aLockPaintIdpw(r); else { $('aLockIdNow').hidden = true; $('aLockId').value = ''; $('aLockPw').value = ''; $('aLockIOn').checked = false; aLockMode(''); aLockPaint(r); } }
+  function aLockPaintAny(r) { if (r && r.mode === 'idpw') aLockPaintIdpw(r); else { A.lockIdpw = false; $('aLockIdNow').hidden = true; $('aLockId').value = ''; $('aLockPw').value = ''; $('aLockIOn').checked = false; aLockMode(''); aLockPaint(r); } }
   ['aLockM4', 'aLockMI'].forEach(function (k) { $(k).addEventListener('change', function () { aLockMode($('aLockMI').checked ? 'idpw' : ''); }); });
   /* ★ 2026-12-03（細谷）：保存の結果は ボタンの となりにも出す（上の知らせは 下へ送っていると 見えず「保存されていない」と 思われた） */
   function aLockIMsg(t, ng) { const m = $('aLockIMsg'); m.textContent = t || ''; m.className = 'alock-m' + (ng ? ' ng' : t ? ' ok' : ''); if (t) amsg(t, ng ? 'err' : 'ok'); }
@@ -21262,7 +21267,7 @@
   function aLockLoad(code) {
     $('aLockRow').hidden = false; $('aLockSt').className = 'st'; $('aLockSt').textContent = '読み込み中…';
     /* ★ 2026-12-03（細谷）：ほかの顧問先を開いたら 入れかけの ID・パスワードを 消す（前は 前の顧問先の ID・パスワードが 残って 見えた） */
-    $('aLockId').value = ''; $('aLockPw').value = ''; $('aLockIOn').checked = false; $('aLockPin').value = ''; $('aLockIdNow').hidden = true; $('aLockIdNow').textContent = ''; aLockIMsg('');
+    A.lockIdpw = false; $('aLockWarn').hidden = true; $('aLockId').value = ''; $('aLockPw').value = ''; $('aLockIOn').checked = false; $('aLockPin').value = ''; $('aLockIdNow').hidden = true; $('aLockIdNow').textContent = ''; aLockIMsg('');
     gs('clockInfo', code).then(function (r) { if (code === A.cur) aLockPaintAny(r); }, function (e) { if (code === A.cur) $('aLockSt').textContent = e.message; });
   }
   $('aLockSave').addEventListener('click', function () {
