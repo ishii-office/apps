@@ -18,7 +18,7 @@
 <meta name="apple-mobile-web-app-title" content="資料回収 事務所">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#0F6E5C">
-<script>window.__PAGE_VER=1796350884;</script>
+<script>window.__PAGE_VER=1796354450;</script>
 <!-- ==================================================================
      事務所の画面（パソコン・スマホ）。1枚で2つの開き方をする：
        アプリ … https://ishii-office.github.io/apps/collect/office.html
@@ -18476,11 +18476,13 @@
       { const dft = hoDraftGet(); HO.inp = Object.assign(hoDefault(), dft || b.saved || {}); HO.dirty = !!dft; HO.autoDone = !!dft; } hoDraw();
     }, function (e) { if (!hb) $('hoCalc').textContent = '読めませんでした。' + e.message; });
   }
+  /** ★ 2026-12-04（柳田）：企業防衛の 金額欄は 3けたごとに コンマ（読みやすく）。打つときは コンマなしで よい・保存は 数字だけ */
+  function hoComma(v) { const t = v == null ? '' : String(v).replace(/[,，円\s]/g, ''); return /^-?\d+(\.\d+)?$/.test(t) ? t.replace(/^(-?\d+)/, function (m) { return m.replace(/\B(?=(\d{3})+(?!\d))/g, ','); }) : t; }
   function hoDraw() {
     const w = $('hoCalc'), x = HO.inp, b = HO.base || {}; w.textContent = '';
     if (b.savedBy === 'エージェント') w.appendChild(el('div', 'note hodraft', '🤖 エージェントの 下書き（' + b.savedAt + '）を 入れています。確かめて 直してから［📣 顧問先に 表示する］（入れた ところは この 端末に ひとりでに 残る。表示中に もう一度 押すと 外す）。' + (x.note ? '　メモ：' + x.note : '')));
     const yen = function (v) { return (Math.round(Number(v) || 0)).toLocaleString('ja-JP'); };
-    const f = function (lbl, key, note, kind) { const r = el('label', 'hof'); r.appendChild(el('span', null, lbl)); let i; if (kind === 'chk') { i = el('input'); i.type = 'checkbox'; i.checked = !!x[key]; i.addEventListener('change', function () { x[key] = i.checked; hoPaint(); }); } else { i = el('input'); i.inputMode = 'numeric'; i.value = x[key] == null ? '' : String(x[key]); i.addEventListener('input', function () { x[key] = i.value.replace(/[,，円\s]/g, ''); hoPaint(); }); } i.dataset.k = key; r.appendChild(i); if (note) r.appendChild(el('small', null, note)); return r; };
+    const f = function (lbl, key, note, kind) { const r = el('label', 'hof'); r.appendChild(el('span', null, lbl)); let i; if (kind === 'chk') { i = el('input'); i.type = 'checkbox'; i.checked = !!x[key]; i.addEventListener('change', function () { x[key] = i.checked; hoPaint(); }); } else { i = el('input'); i.inputMode = 'numeric'; i.value = hoComma(x[key]); i.addEventListener('input', function () { x[key] = i.value.replace(/[,，円\s]/g, ''); hoPaint(); }); i.addEventListener('blur', function () { i.value = hoComma(x[key]); }); } i.dataset.k = key; r.appendChild(i); if (note) r.appendChild(el('small', null, note)); return r; };
     const top = el('div', 'hobar');
     /* ★★★ 2026-11-29（石井）：ボタンは 無くした。直前の 決算（か いちばん 新しい 月）の 試算表から ひとりでに 入れる */
     const BS = b.bases || {}, src = el('select'); src.id = 'hoSrc';
@@ -18532,7 +18534,7 @@
     const g2 = el('fieldset', 'kyf'); g2.appendChild(el('legend', null, '④ 役員退職金・弔慰金（役員ごと）'));
     const tb = el('table', 'hot'), hd = el('tr'); ['氏名', '役位', '報酬月額', '在任年数', '功績倍率', '特別功労加算%', '弔慰金の月数', '退職金', '弔慰金', ''].forEach(function (h) { hd.appendChild(el('th', null, h)); }); tb.appendChild(hd);
     (x.officers || []).forEach(function (o, i) {
-      const tr = el('tr'), inp = function (k, wd) { const td = el('td'), q = el('input'); q.value = o[k] == null ? '' : String(o[k]); q.style.width = wd; q.addEventListener('input', function () { o[k] = q.value.replace(/[,，円\s]/g, ''); hoPaint(); }); td.appendChild(q); return td; };
+      const tr = el('tr'), inp = function (k, wd) { const td = el('td'), q = el('input'); q.value = k === 'pay' ? hoComma(o[k]) : (o[k] == null ? '' : String(o[k])); q.style.width = wd; q.addEventListener('input', function () { o[k] = q.value.replace(/[,，円\s]/g, ''); hoPaint(); }); if (k === 'pay') q.addEventListener('blur', function () { q.value = hoComma(o[k]); }); td.appendChild(q); return td; };
       tr.appendChild(inp('name', '7em'));
       const rs = el('select'); HO_ROLE.forEach(function (q) { const op = el('option', null, q[0]); op.value = q[0]; rs.appendChild(op); }); rs.value = o.role || '代表取締役社長'; rs.addEventListener('change', function () { o.role = rs.value; o.mul = (HO_ROLE.filter(function (q) { return q[0] === rs.value; })[0] || [0, 3])[1]; hoDraw(); }); const rtd = el('td'); rtd.appendChild(rs); tr.appendChild(rtd);
       tr.appendChild(inp('pay', '7em')); tr.appendChild(inp('years', '4em')); tr.appendChild(inp('mul', '4em')); tr.appendChild(inp('add', '4em'));
