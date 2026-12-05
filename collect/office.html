@@ -18,7 +18,7 @@
 <meta name="apple-mobile-web-app-title" content="資料回収 事務所">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#0F6E5C">
-<script>window.__PAGE_VER=1796482919;</script>
+<script>window.__PAGE_VER=1796488975;</script>
 <!-- ==================================================================
      事務所の画面（パソコン・スマホ）。1枚で2つの開き方をする：
        アプリ … https://ishii-office.github.io/apps/collect/office.html
@@ -48,6 +48,7 @@
      ★ 2026-11-14：アプリの名前（仮称）「Ism cloud」を いつも 画面の右下に うすく（押せない・下のボタンは そのまま押せる。箱や一覧に 隠れないよう 中身の上に 透かして重ねる） */
   .ismwm { position: fixed; right: 14px; bottom: calc(10px + var(--barh, 0px) + env(safe-area-inset-bottom, 0px));   /* ★ K-0394：下の帯（選んでいます）が出ているときは その上へ */ z-index: 30; mix-blend-mode: multiply; pointer-events: none; user-select: none; -webkit-user-select: none; font-family: "Avenir Next", "Futura", "Helvetica Neue", "Segoe UI", Arial, sans-serif; font-style: italic; font-weight: 800; font-size: clamp(30px, 6vw, 58px); line-height: 1; letter-spacing: -.02em; word-spacing: -.06em; color: #0F6E56; opacity: .3; white-space: nowrap; padding-right: .14em; }
   .ismwm b { font-size: 1.28em; font-weight: 900; background: linear-gradient(135deg, #0F6E56 0%, #19B88A 55%, #7BE3C0 100%); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; color: transparent; padding-right: .04em; }
+  .ismwm { z-index: -1; }   /* ★ 2026-12-06 表・カードの 上に 重ならない（中身の 後ろに 敷く） */
   @media print { .ismwm { display: none; } }
   body::before { content: ''; position: fixed; inset: 0; background: var(--mono) 0 0 / 180px 180px repeat; pointer-events: none; z-index: -1; }
   [hidden] { display: none !important; }
@@ -72,6 +73,20 @@
   /* ---- 上の帯 ---- */
   .top { display: flex; align-items: center; gap: 10px; padding: 6px 12px; background: var(--paper); border-bottom: 1px solid var(--line); flex-wrap: wrap; }
   .top .brand { font-weight: 700; }
+  /* ★ 2026-12-06 字と 記号：上の 帯の ボタンの 絵文字は 単色に 落とす（名前は そのまま。色で 目立たせるのは 主役の ボタンだけ） */
+  .top .ico { display: inline-block; filter: grayscale(1) contrast(1.1); opacity: .78; margin-right: 1px; }
+  .top button.primary .ico, .top button[aria-pressed="true"] .ico { filter: grayscale(1) brightness(2.2); opacity: .95; }
+  /* ★ 2026-12-06 事務所の 画面の 並べ直し：名前は Ism agent／タブは 日々の仕事・顧問先へ・事務所 の 3つの 棚（スマホは 3段の まま・棚の 名前は 出さない） */
+  .top .brand { font-family: "Avenir Next", "Helvetica Neue", "Segoe UI", Arial, sans-serif; font-style: italic; font-weight: 800; letter-spacing: -.02em; color: #1F2A26; white-space: nowrap; }
+  .top .brand b { color: #0F6E56; font-weight: 900; }
+  .top .brand small { font-family: inherit; font-style: normal; font-weight: 600; font-size: 11px; color: var(--sub); margin-left: 6px; letter-spacing: .04em; }
+  #tabs .tgrp { display: inline-flex; align-items: center; padding: 0 6px 0 10px; font-size: 10.5px; font-weight: 700; color: #6B7A75; letter-spacing: .06em; background: #EEF2F0; border-right: 1px solid var(--line); white-space: nowrap; }
+  #tabs .tgrp:first-child { padding-left: 8px; }
+  /* ★ 2026-12-06（石井「2段目も 見やすく」）：パソコンは 1段目＝日々の仕事・顧問先へ、2段目＝事務所 の 棚ごと。2段目の 頭にも 棚の 名前 */
+  #tabs .tbrk { flex-basis: 100%; height: 0; padding: 0; margin: 0; border: 0; }
+  #tabs .tgrp { min-width: 72px; justify-content: center; box-sizing: border-box; border-bottom: 1.5px solid #9DADA8; margin-bottom: -1px; }
+  #tabs .tgrp2 { padding-left: 8px; }
+  @media (max-width: 700px) { #tabs .tgrp, #tabs .tbrk { display: none; } }
   /* ★ いつでも開き直す（右上）・新しくなったときの小さなお知らせ（2026-10-12） */
   .reopen { position: fixed; top: calc(env(safe-area-inset-top, 0px) + 5px); right: 8px; z-index: 60; font: inherit; font-size: 13px; font-weight: 700; color: var(--accent); background: rgba(255,255,255,.94); border: 1.5px solid var(--accent); border-radius: 999px; padding: 3px 11px; cursor: pointer; box-shadow: 0 2px 8px rgba(0,0,0,.12); }
   .reopen:disabled { opacity: .6; }
@@ -268,7 +283,7 @@
   .jlhead .seg button { font: inherit; font-size: 13px; font-weight: 700; padding: 5px 10px; background: #fff; cursor: pointer; }
   .jlhead .seg button[aria-pressed="true"] { background: var(--accent); color: #fff; }
   /* ★★ 2026-11-22（石井）：辞書で 仕訳する 画面は しまう（消さない。［開く］で 戻る） */
-  .jdictbar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin: 6px 0; padding: 8px 10px; border: 1px dashed var(--line); border-radius: 8px; background: var(--bg2, #f6f7f5); font-size: 13px; }
+  .jdictbar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin: 6px 0; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg2, #f6f7f5); font-size: 13px; }
   .dictoff .jlhead, .dictoff #jlist, .dictoff #bdAsk { display: none !important; }
   .jlhead { position: sticky; top: 0; z-index: 3; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; padding: 8px 0; background: var(--bg); border-bottom: 1px solid var(--line); }
   .jlsum { font-weight: 700; }
@@ -389,7 +404,7 @@
   .dpz .dptbl tr.r1 td.num { font-size: 15px; font-weight: 800; }
   .dpz .dptbl td.fill, .dpz .fillsp { color: #9a948a; font-weight: 700; font-size: 11.5px; background: #F2EFE7 !important; text-align: center; }
   .dpz .fillsp { border-radius: 5px; padding: 2px 9px; }
-  .dpz .dpin { width: 100%; min-width: 0; border: 1px dashed var(--a-soft); border-radius: 4px; background: #fff; font-size: 12.5px; padding: 2px 5px; font-family: inherit; }
+  .dpz .dpin { width: 100%; min-width: 0; border: 1px solid var(--a-soft); border-radius: 4px; background: #fff; font-size: 12.5px; padding: 2px 5px; font-family: inherit; }
   .dpz .dpin:focus { border-style: solid; border-color: var(--ai); outline: 2px solid var(--gold); }
   .dpz .dpin.c { text-align: center; } .dpz .dpin.r { text-align: right; }
   .dpz .dpin.dpday, .dpz .dpin.amt { font-weight: 800; font-size: 15px; background: var(--a-faint); }
@@ -403,7 +418,7 @@
   .dpz .dptbl td { position: relative; }
   .dpz .dptbl .side-mk { position: absolute; left: 2px; top: 0; line-height: 1; pointer-events: none; }
   .dpz .dpsp { padding: 8px 10px 10px; }
-  .dpz .dpsp .spr { display: flex; align-items: center; gap: 8px; padding: 5px 0; border-bottom: 1px dashed var(--a-tint); }
+  .dpz .dpsp .spr { display: flex; align-items: center; gap: 8px; padding: 5px 0; border-bottom: 1px solid var(--a-tint); }
   .dpz .dpsp .spr:last-child { border-bottom: none; }
   .dpz .dpsp .spl { flex: 0 0 66px; font-size: 11.5px; font-weight: 800; color: var(--ai); }
   .dpz .dpsp .spv { flex: 1; min-width: 0; display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
@@ -411,7 +426,7 @@
   .dpz .dpsp .spv .dpin.dpday { flex: 0 0 110px; }
   .dpz .dpsp .spv .dpin.amt { flex: 1 1 140px; font-size: 22px; }
   .dpz .dpsp .spt { margin-left: auto; font-size: 11.5px; color: #777; text-align: right; }
-  .dpz .dpsp .spdc { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 6px 0; border-bottom: 1px dashed var(--a-tint); }
+  .dpz .dpsp .spdc { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 6px 0; border-bottom: 1px solid var(--a-tint); }
   .dpz .dpsp .spside { min-width: 0; border: 1px solid var(--a-soft); border-radius: 7px; padding: 4px 5px 3px; background: #FFFDF2; }
   .dpz .dpsp .sph { font-size: 10.5px; font-weight: 800; color: var(--ai); letter-spacing: .12em; margin: 0 0 3px; }
   .dpz .dpsp .spl1 { display: flex; gap: 4px; align-items: center; margin: 0 0 3px; min-width: 0; }
@@ -670,7 +685,7 @@
   .kzc .done { margin: 8px 0 0; padding: 8px 10px; border-radius: 8px; background: #E5F2E8; white-space: pre-wrap; font-size: 14px; }
   .kzc .news { margin: 6px 0 0; padding: 8px 10px; border-radius: 8px; background: #FFF3C4; white-space: pre-wrap; font-size: 14px; }
   .kzc details { margin-top: 6px; font-size: 12.5px; color: var(--sub); } .kzc details li { margin: 2px 0; }
-  .kzc .dform { margin-top: 8px; padding: 10px; border: 1px dashed var(--ok); border-radius: 8px; display: grid; gap: 6px; }
+  .kzc .dform { margin-top: 8px; padding: 10px; border: 1px solid var(--ok); border-radius: 8px; display: grid; gap: 6px; }
   .kzc .dform textarea, .kzf textarea, .kzf input[type=text], .kzf input[type=email], .kzf select { width: 100%; font: inherit; font-size: 14.5px; padding: 6px 8px; border: 1px solid var(--line); border-radius: 6px; box-sizing: border-box; }
   .kzc .dform textarea { min-height: 70px; }
   .kzdlg { position: fixed; inset: 0; z-index: 80; background: rgba(0,0,0,.45); overflow: auto; padding: 18px 10px; }
@@ -715,7 +730,7 @@
   .dgth { display: flex; align-items: center; gap: 8px; } .dgth b { flex: 1; } .dgico { width: 24px; height: 24px; color: #0F6E56; flex-shrink: 0; } .dggo { color: #0F6E56; font-size: 20px; font-weight: 700; } .dgtag { font-size: 11.5px; font-weight: 800; padding: 1px 7px; border-radius: 999px; background: #C46A12; color: #fff; }
   .dgt b { font-size: 15px; } .dgt .dgs { font-size: 12.5px; color: #5a6b7d; } .dgt:hover { border-color: #0F6E56; box-shadow: 0 2px 8px rgba(0,0,0,.06); }
   .dgt.todo { border-color: #0F6E56; } .dgt.none { opacity: .6; } .dgt.spt { border-color: #E0A15A; background: linear-gradient(180deg, #fff 0%, #FFF3E3 100%); } .dgt.spt .dgico { color: #C46A12; } .dgt.off { background: #f3faf6; border-style: solid; border-color: #9cc5b4; }
-  .dgset { align-self: flex-start; } .agdl { margin-left: auto; display: inline-flex; flex-wrap: wrap; gap: 6px; align-items: center; } .agdlb { font-weight: 700; } .tbtop { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin: 6px 0; } .tbck { font-size: 13px; } .fxst { flex-basis: 100%; width: 100%; margin-top: 6px; font-weight: 700; font-size: 13px; color: #0F6E56; } .fxst.err { color: #b42318; } .fxst.ok { color: #0F6E56; } .fxdrop.over { outline: 3px solid #0F6E56; background: #E6F4EE; } .tbimp { border: 1.5px dashed #9cc5b4; border-radius: 10px; padding: 8px; margin: 6px 0; } .tbimp textarea { width: 100%; font-size: 12px; } .tbinfo { font-size: 12.5px; margin: 4px 0 8px; } .tbkari { color: #a26100; } .tbpart { color: #0F6E56; } .tbmiss { color: #b23b3b; } .tbchk { border: 2px solid #b42318; background: #FEF3F2; border-radius: 10px; padding: 8px 10px; margin: 6px 0; font-size: 13px; } .tbchk.ok { border-color: #9cc5b4; background: #F1F8F5; } .tbchk b.ng { color: #b42318; } .tbchk table { font-size: 12px; margin-top: 4px; } .tbsrcr th { font-weight: 400; font-size: 11px; } .tbsrc-fx { color: #0F6E56; } .tbsrc-ag { color: #a26100; font-weight: 700; } .tbsrc-no { color: #888; } .tbcmp { border: 1.5px dashed #9cc5b4; border-radius: 10px; padding: 8px; margin: 6px 0; } .tbcmp .ngc { color: #b42318; font-weight: 700; } .tbok { color: #0F6E56; font-weight: 700; } .tbcap { font-weight: 700; font-size: 13.5px; margin: 8px 0 4px; } /* ★ 2026-11-24（石井）：セルの 線を はっきり・勘定科目残高は 大きく 横いっぱい・スマホは 指で 横に なめらかに 送れる */
+  .dgset { align-self: flex-start; } .agdl { margin-left: auto; display: inline-flex; flex-wrap: wrap; gap: 6px; align-items: center; } .agdlb { font-weight: 700; } .tbtop { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin: 6px 0; } .tbck { font-size: 13px; } .fxst { flex-basis: 100%; width: 100%; margin-top: 6px; font-weight: 700; font-size: 13px; color: #0F6E56; } .fxst.err { color: #b42318; } .fxst.ok { color: #0F6E56; } .fxdrop.over { outline: 3px solid #0F6E56; background: #E6F4EE; } .tbimp { border: 1.5px solid #9cc5b4; border-radius: 10px; padding: 8px; margin: 6px 0; } .tbimp textarea { width: 100%; font-size: 12px; } .tbinfo { font-size: 12.5px; margin: 4px 0 8px; } .tbkari { color: #a26100; } .tbpart { color: #0F6E56; } .tbmiss { color: #b23b3b; } .tbchk { border: 2px solid #b42318; background: #FEF3F2; border-radius: 10px; padding: 8px 10px; margin: 6px 0; font-size: 13px; } .tbchk.ok { border-color: #9cc5b4; background: #F1F8F5; } .tbchk b.ng { color: #b42318; } .tbchk table { font-size: 12px; margin-top: 4px; } .tbsrcr th { font-weight: 400; font-size: 11px; } .tbsrc-fx { color: #0F6E56; } .tbsrc-ag { color: #a26100; font-weight: 700; } .tbsrc-no { color: #888; } .tbcmp { border: 1.5px solid #9cc5b4; border-radius: 10px; padding: 8px; margin: 6px 0; } .tbcmp .ngc { color: #b42318; font-weight: 700; } .tbok { color: #0F6E56; font-weight: 700; } .tbcap { font-weight: 700; font-size: 13.5px; margin: 8px 0 4px; } /* ★ 2026-11-24（石井）：セルの 線を はっきり・勘定科目残高は 大きく 横いっぱい・スマホは 指で 横に なめらかに 送れる */
   .tbsc { overflow-x: auto; -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain; touch-action: pan-x pan-y; } .tbsc > .tbt:not(.tbtr):not(.tbgt) { width: 100%; font-size: 14.5px; } .tbsc > .tbt:not(.tbtr) td { padding: 5px 8px; } .tbt tr.tot td { border-color: #7F9A86; }
   @media (max-width: 760px) { .tbsc > .tbt:not(.tbtr):not(.tbgt) { font-size: 13.5px; min-width: 100%; } .tbsc > .tbt:not(.tbtr) td { padding: 6px 6px; } .tbt td.tbn { min-width: 9em; position: sticky; left: 0; background: #fff; } .tbt tr.tot td.tbn { background: #dbead8; } }
   /* ★★ 2026-11-30（石井「スマホで 横に スライドすると 二重に 重なる」）：表を 線ごとの 箱に して（collapse だと iPhone で 固定した 列の 字が はみ出す）、科目の 列を 幅 固定で 左に 止める。見出しも 一緒に 止める */
@@ -841,8 +856,8 @@
   .dbox-h h3 { margin: 0; font-size: 18px; }
   .dbox-i { width: 26px; height: 26px; color: var(--accent); flex-shrink: 0; }
   .dbox-c { margin-left: auto; font-size: 13px; font-weight: 700; color: var(--accent); }
-  .dmon { border: 1.5px dashed var(--a-soft); border-radius: 12px; background: #fff; margin-top: 8px; overflow: hidden; }
-  .dyr { border: 1.5px dashed var(--a-soft); border-radius: 12px; background: var(--a-faint); margin-top: 8px; overflow: hidden; }
+  .dmon { border: 1.5px solid var(--a-soft); border-radius: 12px; background: #fff; margin-top: 8px; overflow: hidden; }
+  .dyr { border: 1.5px solid var(--a-soft); border-radius: 12px; background: var(--a-faint); margin-top: 8px; overflow: hidden; }
   .dyr.open { border-style: solid; border-color: var(--a-mid); }
   .dyr-h { display: flex; align-items: center; gap: 8px; width: 100%; padding: 9px 12px; border: 0; background: transparent; font: inherit; color: var(--ink); cursor: pointer; text-align: left; }
   .dyr-h b { font-size: 16px; }
@@ -868,11 +883,11 @@
   .agout .agdl { margin-left: 0; display: flex; } .agout .agpath { display: block; word-break: break-all; margin-top: 3px; }
   .dmon-b { font: inherit; font-size: 12.5px; font-weight: 700; padding: 5px 9px; border-radius: 8px; border: 1px solid var(--line); background: #fff; color: var(--ink); cursor: pointer; }
   .agdocs { margin: 6px 0; padding: 8px 10px; border: 1px solid var(--line); border-radius: 10px; background: #fff; font-size: 13px; }
-  .agdocs .agrow { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; padding: 3px 0; border-top: 1px dashed var(--line); }
+  .agdocs .agrow { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; padding: 3px 0; border-top: 1px solid var(--line); }
   .agdocs .agrow .k { font-weight: 700; }
   .dmon-b.danger { color: #B3261E; border-color: #E7B4AF; }
   .dgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; padding: 0 8px 10px; }
-  .dgrid > .dday { grid-column: 1 / -1; font-size: 13px; font-weight: 800; color: var(--ok); border-bottom: 1px dashed var(--line); padding: 4px 2px 2px; }
+  .dgrid > .dday { grid-column: 1 / -1; font-size: 13px; font-weight: 800; color: var(--ok); border-bottom: 1px solid var(--line); padding: 4px 2px 2px; }
   @media (max-width: 600px) { .dgrid { grid-template-columns: repeat(3, 1fr); gap: 6px; } .dbox { padding: 10px; }
     .dmon-h { flex-basis: 100%; } .dmon-hd { padding: 0 8px 6px 0; justify-content: flex-end; } }
   img.dthumb:not([src]) { visibility: hidden; }
@@ -881,7 +896,7 @@
   .dnm { display: block; width: 100%; margin-top: 3px; padding: 2px 4px; border: 0; border-radius: 4px; background: transparent; color: var(--ink, #222); font: inherit; font-size: 12px; text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: text; }
   .dnm:hover { background: #fff; text-decoration: underline dotted; }
   .dnm-in { display: block; width: 100%; box-sizing: border-box; margin-top: 3px; font: inherit; font-size: 13px; padding: 3px 5px; border: 2px solid var(--ok); border-radius: 4px; background: #fff; }
-  .dchk { display: block; width: 100%; margin-top: 3px; padding: 4px 6px; border: 1.5px dashed #A9B5AF; border-radius: 8px; background: #fff; color: var(--sub); font: inherit; font-size: 12.5px; font-weight: 700; cursor: pointer; white-space: normal; line-height: 1.25;   /* ★ 総点検（2026-11-10）：細い列で「□ 確認済…」と切れていた。2行になってよい */ }
+  .dchk { display: block; width: 100%; margin-top: 3px; padding: 4px 6px; border: 1.5px solid #A9B5AF; border-radius: 8px; background: #fff; color: var(--sub); font: inherit; font-size: 12.5px; font-weight: 700; cursor: pointer; white-space: normal; line-height: 1.25;   /* ★ 総点検（2026-11-10）：細い列で「□ 確認済…」と切れていた。2行になってよい */ }
   .dchk:hover { border-color: var(--ok); color: var(--ok); }
   .ddup { display: block; width: 100%; margin-top: 3px; padding: 4px 6px; border: 1.5px solid #c0392b; border-radius: 8px; background: #fdecea; color: #a93226; font: inherit; font-size: 12.5px; font-weight: 700; cursor: pointer; white-space: normal; line-height: 1.25; }
   .dtile.isdup { outline: 2px solid #e6b0aa; }
@@ -1058,7 +1073,7 @@
   #fxBox.kk .fxo, #fxBox.kk #fxTagSave { opacity: .45; pointer-events: none; }
   .aiuse { font-weight: 700; }
   #aiKeyBar input { min-width: 260px; }
-  .jai { margin: 6px 0; padding: 8px 10px; border: 1.5px dashed var(--accent); border-radius: 10px; background: var(--a-faint); display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: center; font-size: 14px; }
+  .jai { margin: 6px 0; padding: 8px 10px; border: 1.5px solid var(--accent); border-radius: 10px; background: var(--a-faint); display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: center; font-size: 14px; }
   .jai b { color: var(--accent); }
   .jai .lo { color: #B3261E; font-weight: 700; }
   .jai .nt { flex-basis: 100%; color: #6b5a00; font-size: 13px; }
@@ -1082,7 +1097,7 @@
   .jai .pct.hi, .jail .pct.hi { background: var(--accent); color: #fff; }
   .jai .pct.lo, .jail .pct.lo { border-color: #B3261E; color: #B3261E; }
   .jai.pend { border-style: dotted; color: var(--sub); }
-  .jail { margin: 6px 0; padding: 8px 10px; border: 1.5px dashed var(--accent); border-radius: 10px; background: var(--a-faint); }
+  .jail { margin: 6px 0; padding: 8px 10px; border: 1.5px solid var(--accent); border-radius: 10px; background: var(--a-faint); }
   .jailh { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; margin-bottom: 6px; font-size: 14px; }
   .jailh .jdok { margin-left: auto; }
   .jailt { width: 100%; border-collapse: collapse; font-size: 13.5px; }
@@ -1148,13 +1163,13 @@
   .mtrow.none { border-color: #E8B4AE; background: #FFF8F7; }
   .mtrow .t b { font-size: 14.5px; } .mtrow .t .n { font-size: 13px; color: var(--accent); margin-left: 6px; }
   .mtrow .t .w { font-size: 12.5px; color: var(--sub); margin-top: 2px; }
-  .mthist { border-top: 1px dashed var(--line); padding-top: 8px; margin-top: 4px; }
+  .mthist { border-top: 1px solid var(--line); padding-top: 8px; margin-top: 4px; }
   .mthist.flash, .rbox.flash { animation: mtflash 1.4s ease; }
   @keyframes mtflash { 0%, 60% { box-shadow: 0 0 0 4px var(--accent); } 100% { box-shadow: none; } }
   .mhead { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: baseline; margin: 6px 0; }
   #mText { width: 100%; box-sizing: border-box; font-size: 14px; line-height: 1.6; font-family: inherit; }
   #pOffice { width: 100%; box-sizing: border-box; font-size: 14px; }
-  .mqs { border: 1px dashed #C9A100; background: #FFFBEA; border-radius: 10px; padding: 8px 12px; font-size: 13.5px; margin: 6px 0; }
+  .mqs { border: 1px solid #C9A100; background: #FFFBEA; border-radius: 10px; padding: 8px 12px; font-size: 13.5px; margin: 6px 0; }
   .mqs ul { margin: 4px 0 0 18px; padding: 0; }
   .ckbar { gap: 6px 10px; } #ckFile { max-width: 100%; }
   .ckres { margin: 8px 0; border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; background: #fff; }
@@ -1169,7 +1184,7 @@
   .tqbox { border: 2px solid #C9A100; }
   .tqbar { gap: 6px 8px; align-items: center; } .tqbar b { margin-right: 6px; }
   .tqimp textarea, .tqmerge textarea { width: 100%; box-sizing: border-box; font-size: 13.5px; font-family: inherit; }
-  .tqmerge { border: 1px dashed var(--accent); border-radius: 10px; padding: 8px 10px; margin: 8px 0; background: var(--a-faint); }
+  .tqmerge { border: 1px solid var(--accent); border-radius: 10px; padding: 8px 10px; margin: 8px 0; background: var(--a-faint); }
   .tqlist { display: grid; gap: 10px; margin: 8px 0; }
   .tq { display: grid; grid-template-columns: 120px minmax(0, 1fr); gap: 8px 12px; border: 1px solid var(--line); border-radius: 12px; padding: 10px; background: #fff; }
   .tq img { width: 120px; max-height: 160px; object-fit: cover; border-radius: 8px; border: 1px solid var(--line); cursor: zoom-in; }
@@ -1197,12 +1212,12 @@
   .tqe .sc.off { background: var(--accent); color: #fff; } .tqe.st-止め { opacity: .55; } .tqe .sc.prop { background: #FFF1C2; color: #6b5a00; }
   .tqe .th { white-space: pre-wrap; } .tqe .bt { display: flex; gap: 4px; align-items: start; }
   /* 仕訳化の帯の中で教える */
-  .jai .teach { flex-basis: 100%; border-top: 1px dashed var(--line); padding-top: 6px; display: grid; gap: 4px; }
+  .jai .teach { flex-basis: 100%; border-top: 1px solid var(--line); padding-top: 6px; display: grid; gap: 4px; }
   .jai .teach textarea { width: 100%; box-sizing: border-box; font-size: 13.5px; font-family: inherit; }
   .jai .teach .fr { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
   .kbtbl td { vertical-align: top; font-size: 13px; } .kbtbl td.w { max-width: 280px; }
   .kbtbl tr.off td { opacity: .45; }
-  .kbform { margin: 8px 0; padding: 8px 10px; border: 1px dashed var(--line); border-radius: 10px; display: grid; gap: 6px; }
+  .kbform { margin: 8px 0; padding: 8px 10px; border: 1px solid var(--line); border-radius: 10px; display: grid; gap: 6px; }
   .jai .aiinv { margin-left: 8px; font-size: 12px; color: #2A4A7F; }
   .jai .aiyen { margin-left: 8px; font-size: 12px; color: #6B6B6B; white-space: nowrap; }
   .exset { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; } .exset input { width: 4.5em; }
@@ -1213,7 +1228,7 @@
   .thprop h4 { margin: 0 0 4px; font-size: 14px; }
   .thsum { white-space: pre-wrap; font-size: 13px; margin: 4px 0 6px; color: #6B4A00; }
   .thgrp { margin: 6px 0; } .thgrp > b { font-size: 13px; }
-  .thit { display: grid; grid-template-columns: 1fr auto; gap: 6px; padding: 5px 0; border-bottom: 1px dashed var(--line); font-size: 13px; align-items: start; }
+  .thit { display: grid; grid-template-columns: 1fr auto; gap: 6px; padding: 5px 0; border-bottom: 1px solid var(--line); font-size: 13px; align-items: start; }
   .thit.done { opacity: .5; } .thit .why { color: #777; font-size: 12px; }
   .thit textarea, .thit input { font: inherit; font-size: 13px; box-sizing: border-box; }
   .thit textarea { width: 100%; } .thit .ins { display: flex; flex-wrap: wrap; gap: 4px; }
@@ -1373,7 +1388,7 @@
   .fdnode .tw { width: 22px; height: 26px; flex: none; border: 0; background: none; padding: 0; color: var(--sub); font-size: 11px; }
   .fdnode .nm { flex: 1; min-width: 0; text-align: left; border: 0; background: none; padding: 5px 4px; font-size: 14px; overflow: hidden; text-overflow: ellipsis; }
   .fdnode.on { background: var(--a-tint); } .fdnode.on .nm { font-weight: 700; color: var(--accent); }
-  .grstock { margin: 6px 0 8px; } .grstock .grcat { margin: 6px 0 2px; font-weight: 700; color: var(--accent); } .grstock .grit { display: flex; gap: 8px; align-items: flex-start; padding: 3px 0; border-bottom: 1px dashed var(--line); } .grstock .grit .tx { flex: 1; white-space: pre-wrap; } .grstock .grit .src { color: var(--sub); font-size: 12px; white-space: nowrap; }
+  .grstock { margin: 6px 0 8px; } .grstock .grcat { margin: 6px 0 2px; font-weight: 700; color: var(--accent); } .grstock .grit { display: flex; gap: 8px; align-items: flex-start; padding: 3px 0; border-bottom: 1px solid var(--line); } .grstock .grit .tx { flex: 1; white-space: pre-wrap; } .grstock .grit .src { color: var(--sub); font-size: 12px; white-space: nowrap; }
   .grjudge { display: inline-flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-left: 8px; }
   .grdocv { white-space: pre-wrap; line-height: 1.7; font-size: 14px; max-height: 70vh; overflow: auto; }
   .fdnode[draggable="true"] .nm { cursor: grab; } .fdnode.dragging { opacity: .45; }
@@ -1605,7 +1620,7 @@
   .sor-d { margin-top: 8px; padding: 8px 10px; border: 1px solid #d5dbe2; border-radius: 10px; background: #f9fbfd; font-size: 13px; line-height: 1.7; }
   .sor-d b { margin-right: 6px; } .sor-d button { font: inherit; font-size: 13px; margin: 2px 4px 2px 0; padding: 2px 9px; border-radius: 999px; border: 1px solid #c8d0d8; background: #fff; cursor: pointer; }
   .sor-d button.ng { border-color: #B3261E; color: #B3261E; } .sor-d button.ok { border-color: #1E8E3E; color: #1E8E3E; }
-  .sor-ask { margin-top: 8px; padding-top: 8px; border-top: 1px dashed #c8d0d8; }
+  .sor-ask { margin-top: 8px; padding-top: 8px; border-top: 1px solid #c8d0d8; }
   .sor-at { font-weight: 800; color: #1f3a5f; margin-bottom: 4px; }
   .sor-bx, .sor-op { display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 4px 0; } .sor-bx label, .sor-op label { display: inline-flex; gap: 4px; align-items: center; }
   .sor-memo { font: inherit; font-size: 13px; width: 100%; padding: 5px 8px; border: 1px solid #c8d0d8; border-radius: 8px; box-sizing: border-box; margin: 4px 0; }
@@ -1658,7 +1673,7 @@
   .obrc { margin: -4px 0 10px; padding: 6px 10px; background: #FFFDF4; border: 1px solid #F0D98A; border-radius: 10px; }
   .obrc .obrcl { list-style: none; margin: 4px 0 0; padding: 0; }
   .obrc .obrcl li { margin: 0; }
-  .obrc .obrcb { display: flex; gap: 8px; flex-wrap: wrap; width: 100%; text-align: left; background: none; border: 0; border-bottom: 1px dashed #EBDDAA; padding: 6px 2px; cursor: pointer; font: inherit; color: inherit; }
+  .obrc .obrcb { display: flex; gap: 8px; flex-wrap: wrap; width: 100%; text-align: left; background: none; border: 0; border-bottom: 1px solid #EBDDAA; padding: 6px 2px; cursor: pointer; font: inherit; color: inherit; }
   .obrc .obrcb:hover, .obrc .obrcb:focus-visible { background: #FFF3C4; }
   .obrc .obrct { color: #6B5B1E; font-variant-numeric: tabular-nums; white-space: nowrap; }
   .obrc .obrcx { font-weight: 700; white-space: nowrap; }
@@ -1818,7 +1833,7 @@
   .isle { min-width: 0; } .isle button { white-space: normal; max-width: 100%; }   /* ★ 2026-12-01：長い ボタン（⚙ ほかの渡し方 など）は 折り返す。スマホで 横に はみ出さない */
   .isle .pkbar { margin: 0; border: 0; padding: 0; background: none; }
   .isle-mon { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
-  .agbar { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; padding: 6px 8px; margin: 0 0 6px; border: 1px dashed #c9b28a; border-radius: 8px; background: #fffaf0; }   /* ★ 2026-11-21 エージェントの帯（仕訳化タブ） */
+  .agbar { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; padding: 6px 8px; margin: 0 0 6px; border: 1px solid #c9b28a; border-radius: 8px; background: #fffaf0; }   /* ★ 2026-11-21 エージェントの帯（仕訳化タブ） */
   .agbar > button, .agbar > label { flex: 0 0 auto; align-self: center; height: auto; }
   .agbar > .agdocs { flex: 1 1 100%; }
   .agbar .agbar-t { margin-right: 4px; }
@@ -1855,7 +1870,7 @@
   .hof { display: grid; grid-template-columns: 17em 10em 1fr; gap: 6px; align-items: center; margin: 3px 0; font-size: 14px; } .hof input:not([type=checkbox]) { text-align: right; } .hof small { color: #667; font-size: 12px; }
   .hot { border-collapse: collapse; margin: 4px 0; font-size: 13px; } .hot th, .hot td { border: 1px solid #dde4e0; padding: 3px 6px; } .hot th { background: #f1f5f3; } .hot td.n { text-align: right; white-space: nowrap; }
   .hobig { border-radius: 8px; padding: 10px 12px; font-size: 18px; font-weight: 700; margin: 6px 0; } .hobig.ng { background: #FDECEC; color: #A3271F; } .hobig.ok { background: #E3F3E8; color: #1E6B3A; }
-  .fasb > summary { font-size: 14px; } .fasf { display: inline-flex; align-items: center; gap: 3px; font-size: 13px; } .fasf input[type=number] { text-align: right; } .fasrow { border-bottom: 1px dashed #dde4e0; padding-bottom: 4px; }   /* ★★★ FASコンサルティング（2026-11-25） */
+  .fasb > summary { font-size: 14px; } .fasf { display: inline-flex; align-items: center; gap: 3px; font-size: 13px; } .fasf input[type=number] { text-align: right; } .fasrow { border-bottom: 1px solid #dde4e0; padding-bottom: 4px; }   /* ★★★ FASコンサルティング（2026-11-25） */
   .faspos { display: flex; gap: 2px; margin: 4px 0; flex-wrap: wrap; } .faspos span { flex: 1; min-width: 26px; text-align: center; padding: 3px 0; border: 1px solid #ccd; border-radius: 4px; font-size: 12px; background: #f6f8f7; } .faspos span.on { background: #0F6E56; color: #fff; font-weight: 700; } .faspos span.plan { outline: 2px dashed #0F6E56; }
   .fasmx td { text-align: center; } .fasmx td.on { background: #0F6E56; color: #fff; font-weight: 700; } .fasmx td.bk { outline: 2px solid #E2BE5C; } .fassub { font-size: 13px; font-weight: 400; margin-top: 2px; }
   .fast tr.ng td:nth-child(5) { color: #A3271F; font-weight: 700; } .fast tr.ok td:nth-child(5) { color: #1E6B3A; } .fast tr.mid td:nth-child(5) { color: #8A5A00; } .fasact { display: flex; gap: 6px; align-items: flex-start; font-size: 13px; margin: 3px 0; } .fasact b { min-width: 3.5em; } .fasask { margin: 4px 0; font-size: 13px; } .fasask .fasf { margin-right: 8px; }
@@ -1902,11 +1917,11 @@
   .mnv-tb{margin:0 0 6px;gap:6px}.mnv-h{display:block;margin:8px 0 2px;color:#7a2e1f}#mnvAudio{width:100%;height:80px;border:0}
   .mnv-text .ts{color:#b3402a;font-weight:700;margin-right:4px}
   .mnv-made{display:flex;flex-direction:column;gap:8px}
-  .mnv-notes{margin-top:8px;border-top:1px dashed #ecdcd6;padding-top:6px;max-height:520px;overflow:auto}.mnv-notes pre{max-height:none!important}.mnv-notes .bar{position:sticky;bottom:0;background:#fff;padding:6px 0}.mnv-draft{margin-top:8px;max-height:640px;overflow:auto}.mnv-draft .mndraft,.mnv-draft>div{margin:0}.mnv-find{margin:0 0 8px}
+  .mnv-notes{margin-top:8px;border-top:1px solid #ecdcd6;padding-top:6px;max-height:520px;overflow:auto}.mnv-notes pre{max-height:none!important}.mnv-notes .bar{position:sticky;bottom:0;background:#fff;padding:6px 0}.mnv-draft{margin-top:8px;max-height:640px;overflow:auto}.mnv-draft .mndraft,.mnv-draft>div{margin:0}.mnv-find{margin:0 0 8px}
   .mnv-it b{white-space:normal;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.mnv-list{overflow-x:hidden}
   .mnshelf{display:flex;flex-wrap:wrap;gap:4px}.mnshelf button{flex:1 1 auto;min-width:9em}.mnshelfnote{margin:2px 0 8px}
   .lplast{background:#f3faf6;border-left:3px solid #0F6E56;padding:6px 10px;margin:4px 0 6px}.lptail{color:#555;font-size:13px;margin:2px 0}#lpText{width:100%}
-  .mnv-kind{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:6px 0 8px;border-bottom:1px dashed #ecdcd6;margin-bottom:6px}.mnv-kind select{max-width:100%}.mnv-ai{color:#7A4FB0}
+  .mnv-kind{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:6px 0 8px;border-bottom:1px solid #ecdcd6;margin-bottom:6px}.mnv-kind select{max-width:100%}.mnv-ai{color:#7A4FB0}
   .oshie-card{border:1px solid #d9d4c6;border-left:4px solid #7A4FB0;border-radius:8px;background:#fff;padding:8px 12px;margin:6px 0}.oshie-card.read{border-left-color:#9bb5a8;opacity:.85}.oshie-t{white-space:pre-wrap;margin:4px 0;font-size:14px}
   @media (max-width:640px){.mnshelf button{min-width:calc(50% - 4px);font-size:13px;padding:6px 4px}}
   .mnv-card{text-align:left;border:1px solid #ecdcd6;border-radius:10px;background:#fff;padding:8px 10px;cursor:pointer;font:inherit}
@@ -2043,28 +2058,32 @@
 <div class="vtoast" id="vtoast" role="status" hidden><span>アプリが新しくなりました</span><button type="button" id="vtGo">開き直す</button><button type="button" class="x" id="vtX" aria-label="閉じる（このまま続ける）">×</button></div>
 <button type="button" id="hyQuick" hidden title="AI ハヤト（画面の 用意を 待たずに すぐ 録りはじめる。行き先は 終わる ときに 選ぶ）">🎙 ハヤト</button>
 <div class="top" id="top" hidden>
-  <span class="brand">資料回収（事務所）</span>
+  <span class="brand" title="資料回収（事務所）"><b>I</b>sm agent<small>事務所</small></span>
   <span class="seg" role="tablist" id="tabs">
+    <span class="tgrp" aria-hidden="true">日々の仕事</span>
     <button type="button" role="tab" data-tab="Docs" aria-pressed="true">回収資料・仕訳化</button>
     <button type="button" role="tab" data-tab="In" aria-pressed="false" hidden>仕訳化</button>
     <button type="button" role="tab" data-tab="Tb" aria-pressed="false" id="tabTb">試算表</button>
     <button type="button" role="tab" data-tab="Out" aria-pressed="false">取込ファイル</button>
     <button type="button" role="tab" data-tab="Prog" aria-pressed="false" id="tabProg">進捗</button>
+    <span class="tgrp" aria-hidden="true">顧問先へ</span>
     <button type="button" role="tab" data-tab="Advice" aria-pressed="false" id="tabAdvice">経営助言</button>
     <button type="button" role="tab" data-tab="Grt" aria-pressed="false" id="tabGrt">保証</button>
     <button type="button" role="tab" data-tab="Min" aria-pressed="false" id="tabMin">議事録</button>
+    <button type="button" role="tab" data-tab="Send" aria-pressed="false" id="tabSend">送付物</button>
+    <button type="button" role="tab" data-tab="Clients" aria-pressed="false">顧問先</button>
+    <span class="tbrk" aria-hidden="true"></span>
+    <span class="tgrp tgrp2" aria-hidden="true">事務所</span>
     <button type="button" role="tab" data-tab="Jun" aria-pressed="false" id="tabJun" title="巡回の 見える化（訪問ごとに 会計・税務・経営助言・保証・その他の どれを やったか。職員ごとの 統計）">見える化</button>
     <button type="button" role="tab" data-tab="Staff" aria-pressed="false" id="tabStaff" hidden>担当者</button>
-    <button type="button" role="tab" data-tab="Clients" aria-pressed="false">顧問先</button>
     <button type="button" role="tab" data-tab="Uri" aria-pressed="false" id="tabUri" hidden title="売上・売掛（いまは 源泉の 納付書。売上アプリを 少しずつ 合体）">売上・売掛</button>
     <button type="button" role="tab" data-tab="Kin" aria-pressed="false" id="tabKin" hidden title="勤怠（打刻・押し忘れ・有給／代休）">勤怠</button>
-    <button type="button" role="tab" data-tab="Boss" aria-pressed="false" id="tabBoss" hidden title="ハヤトの部屋（石井さん だけ）">ハヤトの部屋</button>
     <button type="button" role="tab" data-tab="Kog" aria-pressed="false" id="tabKog" hidden title="小口現金（記帳・出納帳・現金実査）">小口現金</button>
+    <button type="button" role="tab" data-tab="Boss" aria-pressed="false" id="tabBoss" hidden title="ハヤトの部屋（石井さん だけ）">ハヤトの部屋</button>
     <button type="button" role="tab" data-tab="Dict" aria-pressed="false" hidden>仕訳辞書</button>
     <button type="button" role="tab" data-tab="Rule" aria-pressed="false">AIの考え方</button>
     <button type="button" role="tab" data-tab="Fold" aria-pressed="false" id="tabFold">Google共有ドライブ</button>
     <button type="button" role="tab" data-tab="Kaizen" aria-pressed="false" id="tabKaizen">改善要望<b class="kzbadge" id="kzBadge" hidden></b></button>
-    <button type="button" role="tab" data-tab="Send" aria-pressed="false" id="tabSend">送付物</button>
   </span>
   <span class="who"><select class="cursel" id="client" aria-label="顧問先（いま 開いている 顧問先。どの タブでも ここで 替えられる）" title="いま 開いている 顧問先。どの タブでも ここで 替えられます"></select><select class="minesel" id="mineSel" hidden aria-label="どの担当者の顧問先を出すか" title="担当者ごとのマイページ：自分（または選んだ担当者）の担当・補助担当の顧問先だけを 一覧と 上の顧問先の欄に出す"></select><button type="button" class="arrbtn bellbtn" id="circBtn" hidden aria-expanded="false" title="事務所の中の 回覧（自分あて・自分が回したもの）">📋<span class="bt"> 回覧</span><b class="belln" id="circN" hidden></b></button><button type="button" class="arrbtn bellbtn" id="bellBtn" hidden aria-expanded="false" title="顧問先から届いた知らせ（直近30日）。赤い数字は まだ見ていない数">🔔<span class="bt"> お知らせ</span><b class="belln" id="bellN" hidden></b></button><button type="button" class="arrbtn" id="hyBtn" hidden title="AI ハヤト：「ハヤト」と 呼ぶと 声で 答える 事務所の AI。呼ばれて いない 所内の 会話は 所内議事録に ためます">🎙<span class="bt"> ハヤト</span></button><button type="button" class="arrbtn" id="guideBtn" hidden title="この画面の 使い方（操作ガイド）">📖<span class="bt"> 操作ガイド</span></button><button type="button" class="arrbtn" id="bossBtn" hidden title="石井さん だけの 部屋：ハヤトが 事務所の 全部を 読んで 石井さんへ 書く 助言">🏛<span class="bt"> ハヤトの部屋</span></button><button type="button" class="arrbtn" id="ismAppsBtn" hidden title="事務所の ほかの アプリ（勤怠・売上・小口現金 など）を ここから 開く">🧩<span class="bt"> 事務所の アプリ</span></button><button type="button" class="arrbtn" id="agpBtn" hidden title="エージェントの 進み具合（zip を 渡した → 戻した → 元帳で 確かめ中 → 取り込みファイルに した）。担当の顧問先・月分ごと">🤖<span class="bt"> エージェント</span></button><button type="button" class="arrbtn" id="sorBtn" hidden title="担当の顧問先の 資料のそろい具合（月分ごと・箱ごと）。いつも来る箱が まだ来ていない顧問先が 一目で分かります">📊<span class="bt"> そろい具合</span></button><button type="button" class="arrbtn" id="arrBtn" hidden aria-expanded="false" title="担当の顧問先から届いて まだ処理していない資料（顧問先ごと）">📥<span class="bt"> 未処理</span> <b id="arrN">0</b></button><span id="whoName"></span><button type="button" id="signOut" hidden>ログアウト</button></span>
 </div>
@@ -23754,5 +23773,22 @@ function mapStaffToEmps(staff){
 </script>
 
 
+<script>
+/* ★ 2026-12-06 字と 記号：上の 帯の ボタンの 頭の 絵文字を <span class="ico"> で 包む（文字は 変えない＝ガイド・見張りは そのまま） */
+(function () {
+  const RE = /^(\s*)((?:\p{Extended_Pictographic}|\p{Emoji_Presentation})(?:\uFE0F|\u200D(?:\p{Extended_Pictographic}|\p{Emoji_Presentation})|\p{Emoji_Modifier})*)/u;
+  function wrap(root) {
+    root.querySelectorAll('button, a.btn, label.btn').forEach(function (b) {
+      if (b.querySelector('.ico')) return;
+      const t = b.firstChild; if (!t || t.nodeType !== 3) return;
+      const m = RE.exec(t.nodeValue); if (!m) return;
+      const sp = document.createElement('span'); sp.className = 'ico'; sp.textContent = m[2];
+      t.nodeValue = t.nodeValue.slice(m[0].length); b.insertBefore(sp, t); if (m[1]) b.insertBefore(document.createTextNode(m[1]), sp);
+    });
+  }
+  function go() { const top = document.getElementById('top'); if (!top) return; wrap(top); if (window.MutationObserver) new MutationObserver(function () { wrap(top); }).observe(top, { childList: true, subtree: true, characterData: false }); }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', go); else go();
+})();
+</script>
 </body>
 </html>
