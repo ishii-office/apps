@@ -18,7 +18,7 @@
 <meta name="apple-mobile-web-app-title" content="資料回収 事務所">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#0F6E5C">
-<script>window.__PAGE_VER=1796571172;</script>
+<script>window.__PAGE_VER=1796574454;</script>
 <!-- ==================================================================
      事務所の画面（パソコン・スマホ）。1枚で2つの開き方をする：
        アプリ … https://ishii-office.github.io/apps/collect/office.html
@@ -4199,7 +4199,8 @@
     const op = function (v, t) { const o = el('option', null, t); o.value = v; sl.appendChild(o); };
     op('', '👥 全員の顧問先');
     if (me) op('@me', '👤 自分の担当（' + me + '）');
-    Object.keys(names).sort().forEach(function (n) { if (n !== me) op(n, '👤 ' + n + ' の担当'); });
+    const nk = function (x) { return String(x || '').replace(/[\s　]+/g, ''); }, rk = function (x) { const k = nk(x); return k === '石井重洋' ? 0 : /^吉澤/.test(k) ? 2 : 1; };   /* ★ 2026-12-06 石井：所長が 先頭・吉澤さんが いちばん 下（サーバの staffSort_ と 同じ） */
+    Object.keys(names).sort(function (a, b) { return (rk(a) - rk(b)) || (a < b ? -1 : a > b ? 1 : 0); }).forEach(function (n) { if (n !== me) op(n, '👤 ' + n + ' の担当'); });
     if (cur && !Array.prototype.some.call(sl.options, function (o) { return o.value === cur; })) op(cur, '👤 ' + cur + ' の担当');
     sl.value = cur; sl.classList.toggle('on', !!cur);
     sl.hidden = !S.started;
