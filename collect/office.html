@@ -18,7 +18,7 @@
 <meta name="apple-mobile-web-app-title" content="資料回収 事務所">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#0F6E5C">
-<script>window.__PAGE_VER=1796626440;</script>
+<script>window.__PAGE_VER=1796626835;</script>
 <!-- ==================================================================
      事務所の画面（パソコン・スマホ）。1枚で2つの開き方をする：
        アプリ … https://ishii-office.github.io/apps/collect/office.html
@@ -14958,11 +14958,13 @@
       if (ti >= 0 && MK.m && MK.list[ti] && (MK.list[ti].t === 'line' || MK.list[ti].t === 'box')) ti = -1;
       /* ★ 2026-11-12（細谷）：書きかけの欄があれば まず置く（外を押すと 置く）。続けて書く道具なら そのまま次を置く */
       const pend = mkD().querySelector('.mkin');
+      if (pend && ti >= 0 && pend._i === ti && Date.now() - (pend._t0 || 0) < 700) return;   /* ★ S1207-林-07：ダブルクリックの 2回めで 開いたばかりの 直す欄を 閉じない */
       if (pend) { if (pend._done) pend._done(true); else pend.remove(); if (ti >= 0 || ['text', 'note', 'stamp', 'check'].indexOf(MK.m) < 0) return; }
       if (ti >= 0 && MK.list[ti] && MK_SEL_T[MK.list[ti].t]) {
+        const was = MK.sel === ti;
         if (MK.sel !== ti) mkSelect(ti);
         const m = MK.list[ti];
-        MK.mv = { i: ti, p: p, dx: m.x - a.x, dy: m.y - a.y, x0: m.x, y0: m.y, moved: false };
+        MK.mv = { i: ti, p: p, dx: m.x - a.x, dy: m.y - a.y, x0: m.x, y0: m.y, moved: false, was: was };
         try { sv.setPointerCapture(e.pointerId); } catch (x) {}
         return;
       }
@@ -15015,7 +15017,8 @@
     });
     sv.addEventListener('pointerup', function (e) {
       if (MK.end) { const en = MK.end; MK.end = null; if (en.moved) { const m = MK.list[en.i]; if (m && (m.t === 'box' ? (m.w < 0.005 || m.h < 0.005) : Math.abs(m.w) + Math.abs(m.h) < 0.005)) { MK.list.splice(en.i, 1); MK.sel = -1; $('mkSelBar').hidden = true; } mkDirty(); mkPaint(); } return; }   /* 端を重ねるほど 縮めたら 消す */
-      if (MK.mv) { const mv = MK.mv; MK.mv = null; if (mv.moved) { mkDirty(); mkPaint(); } else if (MK.list[mv.i] && MK.list[mv.i].t === 'note') mkFixText(mv.i); return; }   /* ★ 2026-11-12（細谷）：付箋は 押す（動かさない）だけで 直せる */
+      if (MK.mv) { const mv = MK.mv; MK.mv = null; if (mv.moved) { mkDirty(); mkPaint(); } else if (MK.list[mv.i] && (MK.list[mv.i].t === 'note' || (MK.list[mv.i].t === 'text' && mv.was))) mkFixText(mv.i); return; }   /* ★ 2026-11-12（細谷）：付箋は 押す（動かさない）だけで 直せる。
+           ★ S1207-林-07（2026-12-07）：文字は 選んでいる文字を もう一度 押す（＝ダブルクリック）と 直す欄が出る。前は つかむ（setPointerCapture）ため ダブルクリックが 文字に届かず 直せなかった */
       if (!MK.drag || MK.drag.p !== p) return;
       const m = MK.drag.cur; MK.drag = null;
       if (m && (Math.abs(m.w) > 0.01 || Math.abs(m.h) > 0.01 || (m.t === 'pen' && m.q && m.q.length > 1))) { MK.list.push(m); mkDirty(); mkToolUsed(); }
@@ -15073,7 +15076,7 @@
         if (kind === 'note') { const wh = mkPageWH(p); noteFit(m, wh[0], wh[1]); }
         MK.list.push(m); mkDirty(); mkPaint();
       } };
-    inp._done = done;
+    inp._done = done; inp._i = edit != null ? edit : -1; inp._t0 = Date.now();
     inp.addEventListener('keydown', function (e) { e.stopPropagation(); if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); done(true); } if (e.key === 'Escape') { e.preventDefault(); done(false); } });
     inp.addEventListener('blur', function () { done(true); });
   }
