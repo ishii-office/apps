@@ -18,7 +18,7 @@
 <meta name="apple-mobile-web-app-title" content="資料回収 事務所">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#0F6E5C">
-<script>window.__PAGE_VER=1796626835;</script>
+<script>window.__PAGE_VER=1796628896;</script>
 <!-- ==================================================================
      事務所の画面（パソコン・スマホ）。1枚で2つの開き方をする：
        アプリ … https://ishii-office.github.io/apps/collect/office.html
@@ -1026,6 +1026,23 @@
   .dv-mk .mksvg { pointer-events: auto; cursor: crosshair; }
   .dvmk .mk-sel { display: inline-flex; align-items: center; gap: 4px; padding: 2px 6px; border-radius: 8px; background: #E5EEFF; }
   .dvmk .mk-sel[hidden] { display: none; }
+  /* ★ 2026-12-07（林）：文字の 背景・枠線（DocuWorks の 塗りつぶしの色・ペンの色・線の太さ）と 回す */
+  .dvmk .mk-tx { display: inline-flex; gap: 3px; }
+  .dvmk .mk-dd { font: inherit; font-size: 12.5px; font-weight: 700; border: 1.5px solid var(--line); background: #fff; border-radius: 8px; padding: 2px 8px; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; }
+  .dvmk .mk-dd[aria-expanded="true"] { border-color: #1A4FD0; color: #1A4FD0; }
+  .dvmk .mk-sw { display: inline-block; width: 14px; height: 14px; border-radius: 3px; border: 1px solid #9aa4ae; background: repeating-linear-gradient(45deg, #fff 0 3px, #e6e9ec 3px 6px); }
+  .dvmk .mk-pop { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; flex-basis: 100%; padding: 6px; background: #fff; border: 1px solid var(--line, #d5dbe2); border-radius: 8px; font-size: 12.5px; }
+  .dvmk .mk-pop[hidden] { display: none; }
+  .dvmk .mk-pop b { margin-right: 4px; }
+  .dvmk .mk-pop button { font: inherit; font-size: 12px; border: 1.5px solid #c8d0d8; background: #fff; border-radius: 6px; padding: 2px 6px; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; }
+  .dvmk .mk-pop button[aria-pressed="true"] { border-color: #1A4FD0; color: #1A4FD0; font-weight: 700; }
+  .dvmk .mk-pop button i { display: inline-block; width: 14px; height: 14px; border-radius: 3px; border: 1px solid rgba(0,0,0,.25); }
+  .dvmk .mk-pop label { display: inline-flex; align-items: center; gap: 4px; cursor: pointer; border: 1.5px solid #c8d0d8; border-radius: 6px; padding: 1px 6px; }
+  .dvmk .mk-pop input[type=color] { width: 22px; height: 18px; padding: 0; border: 0; background: none; }
+  .dvmk .mk-pop .mk-pw i { width: 22px; height: auto; border: 0; border-radius: 0; background: #222; }
+  .dvmk .mk-rot { display: inline-flex; align-items: center; gap: 2px; }
+  .dvmk .mk-rot input { width: 3.2em; font: inherit; font-size: 12.5px; text-align: right; padding: 1px 3px; border: 1.5px solid var(--line); border-radius: 6px; }
+  .mksvg .mkrotk { cursor: grab; }
   .dv-mk .mksvg text { cursor: move; }
   .mksel { fill: none; stroke: #1A4FD0; stroke-dasharray: 6 4; pointer-events: none; }
   .mkin { position: fixed; z-index: 90; font: inherit; font-size: 16px; padding: 3px 6px; border: 2px solid #D0201A; border-radius: 6px; min-width: 200px; }
@@ -3793,8 +3810,9 @@
     <button type="button" class="mk-alpha" id="mkAlpha" aria-pressed="false" title="下線・枠を 透ける色（マーカー）で引く。下線は 太い蛍光ペン、枠は 中を うすく塗る。もう一度押すと ふつうの線に戻る">🖍 透過（マーカー）</button>
     <span class="mk-w" id="mkW" role="group" aria-label="線の太さ（下線・枠）" title="これから引く 下線・枠・透過（マーカー）の 太さ（この端末が覚える）"><span>線</span><button type="button" data-w="0.5" aria-pressed="true">細</button><button type="button" data-w="1" aria-pressed="false">中</button><button type="button" data-w="1.8" aria-pressed="false">太</button></span>
     <label class="mk-z">文字の大きさ <input id="mkSize" type="text" inputmode="decimal" list="mkSizeList" value="18" autocomplete="off" aria-label="文字の大きさ（ポイント。一覧から選ぶか 数字を打つ）" title="マウスのホイールを回すと 10・11・12・14・16・18・20・22・24・26・28・36・48・72・90 の順に変わる。一覧から選ぶか、数字を打って Enter でも（4〜200）">pt<datalist id="mkSizeList"><option value="10"></option><option value="11"></option><option value="12"></option><option value="14"></option><option value="16"></option><option value="18"></option><option value="20"></option><option value="22"></option><option value="24"></option><option value="26"></option><option value="28"></option><option value="36"></option><option value="48"></option><option value="72"></option><option value="90"></option></datalist></label>
+    <span class="mk-tx" role="group" aria-label="文字の背景・枠線"><button type="button" class="mk-dd" id="mkBgBtn" aria-expanded="false" title="文字の 背景の色（塗りつぶし）。選んでいる文字に効き、これから書く文字にも 続けて付く（この端末が覚える）。［なし］で 外す"><i class="mk-sw" id="mkBgSw"></i>背景 ▾</button><button type="button" class="mk-dd" id="mkBdBtn" aria-expanded="false" title="文字を 囲む 枠線の 色と 太さ（1〜13pt）。選んでいる文字に効き、これから書く文字にも 続けて付く（この端末が覚える）。［なし］で 外す"><i class="mk-sw" id="mkBdSw"></i>枠線 ▾</button></span><span class="mk-pop" id="mkPop" hidden></span>
     <span class="mk-st" id="mkStBar" hidden></span>
-    <span class="mk-sel" id="mkSelBar" hidden><b id="mkSelL">選んだ文字：</b><button type="button" class="btn ghost sm" id="mkFix">文字を直す</button><button type="button" class="btn ghost sm" id="mkSmall" title="少し小さく">A－</button><button type="button" class="btn ghost sm" id="mkBig" title="少し大きく">A＋</button><button type="button" class="btn ghost sm" id="mkDel">🗑 消す</button></span>
+    <span class="mk-sel" id="mkSelBar" hidden><b id="mkSelL">選んだ文字：</b><button type="button" class="btn ghost sm" id="mkFix">文字を直す</button><button type="button" class="btn ghost sm" id="mkSmall" title="少し小さく">A－</button><button type="button" class="btn ghost sm" id="mkBig" title="少し大きく">A＋</button><span class="mk-rot" role="group" aria-label="回す"><button type="button" class="btn ghost sm" id="mkRotL" title="左へ 15° 回す（Shift＋押すと 1°）。選んだものの上の 丸い つまみを つかんでも 回せる">↺</button><label title="角度（時計回り。数字を打って Enter）"><input id="mkAng" type="text" inputmode="numeric" value="0" autocomplete="off" aria-label="回す角度（度）">°</label><button type="button" class="btn ghost sm" id="mkRotR" title="右へ 15° 回す（Shift＋押すと 1°）">↻</button></span><button type="button" class="btn ghost sm" id="mkDel">🗑 消す</button></span>
     <button type="button" class="btn ghost sm" id="mkUndo" title="Ctrl＋Z">↶ 元に戻す</button><button type="button" class="btn ghost sm" id="mkRedo" title="Ctrl＋Y">↷ やり直す</button>
     <button type="button" class="btn ghost sm" id="mkListBtn" aria-expanded="false" title="書いたものの一覧（押すと そこへ飛んで 選ぶ）">📋 書いたもの</button><span class="mk-list" id="mkListPop" hidden></span>
     <button type="button" class="btn ghost sm" id="mkClear">全部消す</button>
@@ -9914,7 +9932,7 @@
       tips: ['頭に ▸ が 付いた 1行の 説明は、押すと 全部 読めます（もう一度 押すと 1行に 戻る）', '［📖 操作ガイド］の 窓は 上の 帯を つかんで 好きな 所へ 動かせます（開いた まま ほかの 作業が できます。右下の 角で 大きさも 変えられる）。［↗ 別ウィンドウ］で 別の 窓に 出すと、画面の 横に 並べて 読めます', '［⏺ とりあえず 録りはじめる］… 急ぐ ときは これ。行き先（顧問先か 所内か）は ［⏹ 終わる］ ときに 選ぶ。画面を 開いた 直後（用意が できる 前）は 右下に［🎙 ハヤト］が 出て、押すと その場で 録りはじめる', '小窓（下から 出る 画面・まん中の 窓）が 出て いる ときは、右上に いつも「✕ 閉じる」が 出ます。押すと 閉じます。操作ガイドを 別ウィンドウで 開いた ときも、上に「✕ 閉じる」が 付いて います', '大きな タブの 中に 小タブが ある ところ（売上・売掛＝売掛帳／NSS システム収納／源泉の 納付書／FX4 の 仕訳、経営助言＝助言の チャンス／予算／企業防衛／FAS コンサル／顧問先ごとの 助言／要望・その他、勤怠）は、上の 小タブで 切り替える。下へ スクロールしても 小タブは 上に 残る。パソコンでは 上の 段と 下の 段の あいだに 線が 入る', 'タブは 3つの 棚：日々の仕事（回収資料・試算表・取込ファイル・進捗）／顧問先へ（経営助言・保証・議事録・送付物・顧問先）／事務所（見える化・売上・売掛・勤怠・小口現金。石井さんには 査定・ハヤトの部屋も）。スマホでは 査定・ハヤトの部屋が「所長」、AIの考え方・Google共有ドライブ・改善要望が「道具」の 段に 並ぶ', '［🧩 事務所の アプリ］… 自分の 目標と 評価の 流れ・工数を 手で 入れる・古い アプリ（見るだけ。合体 済み）。［⏱ 工数を 手で 入れる］… 外での 仕事（巡回・訪問・電話）の 時間を 顧問先・業務ごとに 入れる（Ism agent の 中の 時間は ひとりでに 数える）。社長・人事管理者は［✅ 承認 待ちを 見る］、石井さんは［📊 年の 費用対効果］で 顧問先ごとの 売上・工数・人件費・粗利・時間あたり。事務所の 画面で 手を 動かした 時間は 顧問先ごとに ひとりでに 工数として 数える（開きっぱなしは 数えない）', 'ハヤトに 顧問先の ことを 聞く ときは 名前を まるごとか コードで（名字だけで 似た 顧問先が 2つ 以上 あると、ハヤトは 取り違えない ように「どちらですか」と 聞き返す。お金は かからない）。ハヤトは 契約の 台帳（いまの 顧問料・システム料・次の 変更）も 知って いて 答える', '［🎙 ハヤト］… 事務所の AI（AI ハヤト）で、議事録の 録音も ここ 1つ。押すと はじめに「👤 この 顧問先の 議事録」（開いて いる 顧問先が 選ばれて いる。プルダウンで 選び直せる）か「🏢 所内の 議事録（会議・研修・ふだんの 会話）」を 選び、そのまま 聞きはじめる（途中で 画面を 替えても 行き先は 変わらない）。話が 別の 顧問先に 移ったら、録音中の［🔀 この 議事録に 切り替える］か、はっきり「次は ◯◯さん」と 言うと とめずに 切り替わる（それまでの 分は 前の 行き先の 議事録に 入って まとまる）。［⏹ 終わる］→［✓ はい］の あとは すぐ「どの 議事録？」に 戻る。聞いている あいだ「ハヤト、◯◯さんの 試算表を 出して」「ハヤト、この 判断 合ってる？」と 呼ぶと 声と 画面で 答える（顧問先の 議事録の ときは その 顧問先を 前提に 答える）。［⏹ 終わる］で 止めると「◯◯の 議事録で よかったですか？」── 種類・題を 選んで［✓ はい（議事録に 入れて まとめる）］で 議事録に 入り、すぐ エージェントが まとめる（顧問先＝ご報告・巡回の 下書き・カルテ候補・聞くこと。所内＝決まったこと・やること・事務所の 標準の 候補・確かめる こと）。行き先は［🏢 所内に 変える］で 変えられる。［🗑 残さない］は 2回 押して 捨てる。途中で 閉じても 聞いた 文字は その 端末に 残り、次に 押すと 確かめて 入れられる。顧問先の 議事録の ときは 音声も 原本として 残る。話し手は 自動では 分からない（AI が 呼びかけから 推測して 添える）。答えごとに 絵が しぐさを する。［🎨 マイエージェント］で 名前・絵・声（男性／女性・速さ・高さ。［▶ 声を 試す］で 聞ける。Edge なら 自然な 声）を 自分用に（その 名前で 呼ぶと 答える）。録音中は 画面を 消さない。ほかの タブを 見ても・✕ を 押しても 録音は 続く（✕ は 小さく するだけ）。スマホで ほかの アプリに 切り替えた あいだは ブラウザが 聞くのを 休み、戻ると ひとりでに 聞き直す。［▣ 小さくする］で 右下に 小さく、［🔈 声で 答える］で 声の 入り切り。Chrome か Edge で 開く', 'タブを 右クリック →［新しいタブで開く］［別ウィンドウで開く］で 複数の 画面を 並べて 使えます（いまの 顧問先・月分を 引き継ぐ。Ctrl＋クリック・中ボタンでも 新しいタブ）', '紫の枠「📩」のマスは お願いを送ったのに まだ届いていない月分です', '画面が古いときは 上に「新しくなりました」が出ます。［開き直す］で 新しくなります'] },
     Docs: { t: '回収資料・仕訳化', pic: 'g_odocs', lead: '届いた資料を 箱ごとに 確かめ、そのまま エージェントに渡して 仕訳を作り、元帳で 確かめる タブです（前の 回収資料と 仕訳化を 1つに しました）。',
       steps: ['上の［🤖 エージェントに渡す］の 島：月分の 札で 月分、下の 箱の 札の［選ぶ］で 箱・小箱を 選んで［🤖 新規に渡す］（まだ 仕訳の ない 月）か［🧪 答え合わせ付きで渡す］（研究）。できた zip は 島の 中の［⬇ ダウンロード］。zip を Claude Code に 投げる だけで よい（指示は 要らない。zip の 中に Claude への 指示が 入っている。zip は 共有ドライブの 1回ぶんの フォルダ G:\\共有ドライブ\\…\\_エージェントに渡す に できている。ダウンロード 不要）。ブラウザの Claude Code は［⬇ 全部まとめてダウンロード］で 保存して 添付', 'できあがりは Claude Code が 同じ フォルダの「結果」に 置けば アプリが ひとりでに 拾う（［📂 フォルダの できあがりを 拾う］でも）。ほかに［⬆ できあがりを戻す］か 島へ ドラッグ。半年・1年・気づき・書面添付 などは［⚙ ほかの渡し方（半年・1年・気づき・書面添付 など）］', '右の［📗 元帳チェック］の 島：［📗 元帳で確かめる・直す］［📥 結果と学び］［📊 試算表へ］［📤 取込ファイルへ］。しまってある 辞書の 画面は［📇 辞書の画面を開く］', '上で 顧問先を選ぶと 箱の一覧（📦 毎月の箱／🗓 スポットの箱／📁 事務所の箱）。箱を押すと その中（年分 › 月分）。［‹ 箱の一覧へ］で 戻る。［▤ すべての箱を 並べて見る］で 箱を またいで さがす', '中に 小箱が ある 箱を 押すと 顧問先の 画面と 同じく 小箱の 札が 出る（小箱の 中で 年分 › 月分）', '📁 事務所の箱 … 返済予定表・概算減価償却の一覧表 など 通年の 参照資料を［＋ ファイルを 入れる］（顧問先からは 見えない・エージェントの zip に いつも 入る）。名前は［⚙ 事務所の箱を 決める］', 'まとまった PDF（スキャナで 何十枚も 1つに なったもの）は 大きく見るで［✂ 1ページずつに分ける］。1ページ ＝ 1つの 資料に なり、元の PDF は 破棄したものへ（戻せます）', '赤い枠の［⚠ 二重では？］… 先に届いた写真と 同じ写真・同じ日付と金額と相手・同じ字（日付・合計）。二重なら その写真を 破棄、ちがえば 2回押して「二重ではない」（顧問先には 聞かない）', '写真を押すと 大きく見る（← → で前後、Enter で 確認済にして次へ。スマホは 2本指で つまむと 拡大・縮小、拡大中は 指で 動かして 端まで 見られる。上のボタンは 折り返して 全部 並ぶ。［⬇ 保存］で その書類を パソコン・スマホに保存。［↗ 別ウィンドウ］の 大きく見る にも［⬇ 保存］）', '選んで 下の帯から［✓ 確認済］［⊘ 対象外にする］［📎 まとめる］［↪ 別の箱へ移す］［破棄］', '「顧問先が削除」の写真は［↩ 戻す］で 元に戻る（顧問先の画面にも もう一度 出る。お知らせは 出ない）。選んで まとめて戻すときは 下の帯の［↩ 顧問先の削除を戻す］。送る前に消したもの・ページに分けた／束ねた 元は 戻せない', '［PDF切り出し］［🖨 印刷］［✉ Gmailに添付］で 外へ', '［📂 フォルダへ写す］で Google共有ドライブの 好きなフォルダへ コピー', '［🤖 エージェントに渡す（zip）］で その月分の材料を zip に（自分の Claude Code に渡して 仕訳を作ってもらう）', '試算表の［📈 気づき］は 月次のあと、巡回監査の前に 1回（社長面談の 論点の下書き）。資料が多くて zip に 入りきらないときは「半年分」で 2回に 分ける', '戻した結果は［📥 結果と学び］で 見る。学びは ✓ して カルテへ（次の zip から エージェントに 渡る）。年一の先は「1年分」に ✓、試算表からの 社長面談の論点は［📈 気づき（試算表から）］', '［📚 事務所の標準体系］で 記帳の考え方・科目の標準・企業防衛の考え方を 自分の Claude Code に 入れておく（分からないことは そこで 聞く）', '［✅ 要る資料のチェック表］で その顧問先の 要る資料を そろえてから 投げる（はじめは［過去の仕訳からの案］を ✓ して 足す。毎月の ✗ は［📨 足りない資料を 顧問先に お願い］）', '月別減価償却確認表・返済予定表 などは［🤖 エージェントに渡す（zip）］→［📎 事務所の資料（通年）］に 足す（月に しばられず zip に いつも入る）', '書面添付の下書き・標準保障額・格付けは［🤖 エージェントに渡す（zip）］の［📝 書面添付の下書き］［🛡 標準保障額］［🏦 格付け］。様式・算定書・Fプラスの資料は［📎 事務所の資料（通年）］→［📚 事務所共通の資料］に 入れておく', 'Claude Code の できあがりは zip にして［🤖 エージェントに渡す（zip）］→［⬆ できあがりを戻す］で 戻す（エージェント研究 1回として 集計に 数える）', '戻したら［📗 元帳で確かめる］… TKC と同じ形（月別の残高 → 口座別 → 総勘定元帳 → 伝票）。伝票は 左に 写真（預金は 通帳の行）、右に 10行。Enter で ✓ して 次の伝票・0 で 前・T（F2）で 訂正・1・2 で エージェントの 別の案・Esc で 戻る。全部 ✓ で［📤 取り込みファイルにする］（FX の 一括読み込み。使った箱は 処理済ボックスへ）', '元帳の［損益計算書］は［税込］［税抜］を 選べる（税抜は 消費税を 四捨五入で 引く＝FX の 税抜経理と 同じ。総勘定元帳も 同じ 向き）。預金・現金の 残高は 出納帳の 前月繰越、ほかの 貸借は 取り込んだ 試算表の 月末に 合わせる'],
-      tips: ['顧問先から「入力しました」と 来たら … 上の「補助簿」の 帯の［🕘 最近 書いたもの］を 押すと、最近 60日に 顧問先が 書いた 補助簿が 新しい順に 並びます（いつ・どの箱・何日の分・ひとこと）。行を 押すと その月の 補助簿が 開きます', '資料を 選ぶ … ［選ぶ］を押さなくても、Ctrl（Mac は ⌘）＋押す で 1つずつ、Shift＋押す で 前に押したものから ここまで まとめて、何もない所から マウスで 囲んでも 選べます（Ctrl・Shift を押しながら 囲むと 足す。DocuWorks と 同じ）', '［🗂 束ねる］… 下の バー（［↗ 別ウィンドウ］では 上の 帯。札を Ctrl＋押す で 束ねたい順に 選ぶ）で 選んだ 書類（PDF・写真・まとめた書類）を 選んだ順に 1つの PDF に（DocuWorks と 同じ。書きこみ・ハンコも 写る。元は 破棄したもの へ・戻せる）。［✂ ばらす］… 何ページもある PDF を 1ページずつに（元の PDF は 破棄したもの へ。別ウィンドウでは 何ページもある PDF の 札にも［✂ ばらす］）。まとめた書類を 選ぶと 1枚ずつに 戻す', '補助簿の 🧾 店舗売上日報は、日の行を 押すと 左に その日の 売上合計レシート・右に 顧問先が 入れた 内訳が 並びます。見比べて 仕訳を 入れたら［✓ 確認済にして次へ］（レシートの 写真が 確認済に なり 次の 日へ。一覧の 日付に ✓）。Enter＝確認済にして次へ／0＝1日 戻って 外す／← →＝見るだけで 前後へ', '補助簿の 🍸 売上日報は、行を 押すと 下の 欄で 直せます（AI が 作った 🤖 の日を 正しい 売上表に 合わせる など）。［この日を 保存］で 保存（現金は 1日の売上 − キャッシュレス）。🤖 の日を 直すと AI が その顧問先の 直しを 覚えて 次から 読むときに 使います（メモに 直した わけを 書くと 伝わります）', '赤い「NEW」… 前に その箱を 開いたあとに 顧問先から 届いた資料（札の 届いた日時の 前）。箱の一覧には 箱ごとに「NEW 3」。自分が その箱を 開くまで 消えません（🔔 お知らせを 押しただけ・［すべて既読にする］では 消えません）。札を 見たら 🔔 お知らせも 見たことになります。［↗ 別ウィンドウ］の 札にも 状態の 前に 赤い「NEW」。見ている あいだは NEW のまま、顧問先を 替えるか 開き直すと 消えます（自分の担当・補助担当の顧問先・直近30日。事務所が 入れたもの・確認済には 付きません）', '日ごとの箱（売上伝票など）は、日を選ばずに 届いたものも AI が 日付を読んで その日に並べます（札の左上に「🤖 10/12」。ちがう月の日付なら その月分へ移します）。別ウィンドウで 開いても 同じように 日ごとの見出しで 並びます。前から届いていて 日の無いものは 月分の見出しの［🤖 日付を読む］で 読めます（1回に 25件まで・1枚 0.03〜0.05円ほど）。手書きの日付を先に読み、夜0時すぎに出した 日計は 前の日に並べます', '日付を 人が付けた（直した）月分は、見出しの［🤖 日付の読み方を確かめる］で AI に もう一度読ませて 何件 合ったかを 数えられます（日は 書きかえません）。ちがったものは「AI → 正しい日」で 知らせ、覚えて 次から AI に 伝えます。🤖 の日を 直したときも 同じように 覚えます', '日ごとの箱の写真を 押して 大きく見ると、上の帯の左に 何月何日の伝票か（📅 10月3日（土）。🤖 は AI が読んだ日・日が無ければ 赤い「📅 日付なし」）。ちがうときは 右の欄で 正しい日を選ぶと すぐ直ります（ちがう月の日なら その月分へ移ります。確定済みでも 直せます）。［↗ 別ウィンドウ］の 大きく見る でも 同じです', 'パソコンのファイルは 箱へ ドラッグ＆ドロップで入れられます（フォルダごと落とすと 中のファイルが全部入ります）', '🍸 売上日報（現金）の 箱は 上の「補助簿」の［🤖 写真から日報］か、売上伝票の 箱を 開いたときの 見出しの［🤖 写真から 売上日報を まとめて作る］（どちらも 同じ）で 月の 小窓を 開き、［‹ 前の月］［次の月 ›］で 作る月を 選んで［🤖 写真から ◯月分の 売上日報を まとめて作る］を 押すと、日報が まだ無い日（数字が 1つも 入っていない日）の 売上伝票・日計の 写真を AI が 読んで 1日ずつ 作ります（届いた 写真だけ。書いてある日は さわりません。日付の 無い 写真は 伝票の 日付を 読んで その日に 入れます）。作った日は 🤖 の 印。顧問先が 確かめて 保存すると 消えます', '書きこむ道具に ➜ 矢印・◯ 丸（顧問先と そろえた）。日付印は［🔴 ハンコ］。ハンコの色は ハンコを選んでから 上の色（赤・黒・青…・🎨）で、大きさは ハンコの帯の 左の「大きさ 小・中・大・特大」で 押す前に選べます（この端末が覚える。押したハンコを選んで 変えても よい）。登録した画像のハンコは［🎨 画像のハンコも この色で］を入れると 選んだ色で塗って押せます（もう一度押すと 元の色）。最後に使った道具と色は 次に［書きこむ］を押したとき そのまま選んであります（置いたら外れるのは これまでどおり）。別ウィンドウの「🔎 名前・中の文字で探す」で 名前・メモ・下書き・写真や PDF の字（Google ドライブの 無料の文字起こし。マイナンバーは 読まない）から 絞れます。札の下の 丸を押すと 色のラベル（要確認・あとで・済み）を付けて 色で絞れます（顧問先の画面にも 同じ色が出ます）。PDF の札には 本当のページ数', '書きこみは［↶ 元に戻す］［↷ やり直す］（Ctrl＋Z／Ctrl＋Y）。［✍ ペン］で なぞったとおりの 手書きの線（顧問先と そろえた）。［📋 書いたもの］で 一覧（押すと そこへ飛んで 選ぶ）。別ウィンドウで 大きく見ると 左に ページの一覧（押すと そのページ・つかんで 順番）。［✂ このページを外す］［🗑 このページだけ］［↻ 回す］も。別ウィンドウで 札を選んで［🔴 選んだ書類に 受付印］を押すと まとめて押せます。別ウィンドウの 名前・まとめる・バラす も Ctrl＋Z で 元に戻せます', '🗒 付箋（FX クラウドの 付箋と 同じ）… 札の 左上の［🗒］を 押すと 小窓が 出るので メモを 書いて［OK］（Ctrl＋Enter でも）。付箋の ある 札は［🗒］が 青くなり、マウスを 乗せると 中身と 付けた人・日時が ふきだしで 出ます（札の 下にも 1行）。直す・消すは もう一度 押して 書き直すか［はがす］。📎 まとめた書類は 見出しの［🗒］で 書類に 1つ。選んで 下の帯の［🗒 付箋］（右クリックの［🗒 付箋を貼る］でも）で まとめて 同じ 付箋。箱の 札に「🗒 付箋 3」、箱の 中の 上の［🗒 付箋のある書類だけ］で 絞れます。大きく見る・［↗ 別ウィンドウ］・仕訳化の 伝票にも 出て、エージェントにも 渡ります。写真には 何も 書かず、事務所の中だけの メモです（顧問先の画面には 出ません）', '名前を付ける … 1枚ずつの 資料は 札の下の 名前を 押して 書き換え Enter。📎 まとめた書類（何枚かで1つ）は 上の札の 横の［🏷 名前を付ける］（右クリックの［🏷 書類に名前を付ける］・大きく見るの 上の帯・［↗ 別ウィンドウ］の 札の「📎 ◯枚」でも）。札が「📎 名前（6枚）」になり、顧問先の画面にも 同じ名前が出て、PDF 切り出しの ファイル名にもなる（40字まで。空にすると消える）', 'キーボード（DocuWorks と同じ）：Shift＋押す＝前に押した札から まとめて選ぶ／Ctrl＋A＝全部選ぶ／F2＝選んだ1つの名前を書き換え／Esc＝選ぶのをやめる。大きく見るでは PageUp・PageDown・Home（最初）・End（最後）。札の大きさは 下の「札の大きさ」か Ctrl＋ホイール', '破棄したものは［破棄したもの］から戻せます。消す前に 写真を 押すか［🔍 大きく見る］で 中身を 確かめられます（ホイール・［🔍＋］［🔍－］で 拡大、つかんで 動かす、← → で 前後、Esc で 閉じる。PDF は そのまま 拡大できる）。そこから［戻す］［ドライブから完全に消す］も できます。選ぶのは 札の 右上の ○（Ctrl・Shift＋押す でも）', '写真を 大きく見ている ときに 上の帯の［⊘ 対象外］で その写真を 対象外に（もう一度 押すと 対象に戻す。次へは 行かない。テンキーの 1 は 対象外にして 次へ）', '先に届いた 写真と 同じに 見えるものは 札の下と 大きく見る の 上の帯に［⚠ 二重では？］（大きく見る では 押すと 先に届いた ほうを 開く）。届いた 写真の 字は ひとりでに 読んでおくので、撮り直した 写真にも 数分で 付きます', '［✏ 書きこむ］で 文字・線・枠・ハンコ（事務所だけ）', '書きこむ途中でも［🔍＋］［🔍－］・ホイール（PDF は Ctrl＋ホイール）で 拡大・縮小。拡大中に 道具を選んでいなければ つかんで動かす。別ウィンドウで書きこむときも［🔍＋］［🔍－］［元の大きさ］'] },
+      tips: ['顧問先から「入力しました」と 来たら … 上の「補助簿」の 帯の［🕘 最近 書いたもの］を 押すと、最近 60日に 顧問先が 書いた 補助簿が 新しい順に 並びます（いつ・どの箱・何日の分・ひとこと）。行を 押すと その月の 補助簿が 開きます', '資料を 選ぶ … ［選ぶ］を押さなくても、Ctrl（Mac は ⌘）＋押す で 1つずつ、Shift＋押す で 前に押したものから ここまで まとめて、何もない所から マウスで 囲んでも 選べます（Ctrl・Shift を押しながら 囲むと 足す。DocuWorks と 同じ）', '［🗂 束ねる］… 下の バー（［↗ 別ウィンドウ］では 上の 帯。札を Ctrl＋押す で 束ねたい順に 選ぶ）で 選んだ 書類（PDF・写真・まとめた書類）を 選んだ順に 1つの PDF に（DocuWorks と 同じ。書きこみ・ハンコも 写る。元は 破棄したもの へ・戻せる）。［✂ ばらす］… 何ページもある PDF を 1ページずつに（元の PDF は 破棄したもの へ。別ウィンドウでは 何ページもある PDF の 札にも［✂ ばらす］）。まとめた書類を 選ぶと 1枚ずつに 戻す', '補助簿の 🧾 店舗売上日報は、日の行を 押すと 左に その日の 売上合計レシート・右に 顧問先が 入れた 内訳が 並びます。見比べて 仕訳を 入れたら［✓ 確認済にして次へ］（レシートの 写真が 確認済に なり 次の 日へ。一覧の 日付に ✓）。Enter＝確認済にして次へ／0＝1日 戻って 外す／← →＝見るだけで 前後へ', '補助簿の 🍸 売上日報は、行を 押すと 下の 欄で 直せます（AI が 作った 🤖 の日を 正しい 売上表に 合わせる など）。［この日を 保存］で 保存（現金は 1日の売上 − キャッシュレス）。🤖 の日を 直すと AI が その顧問先の 直しを 覚えて 次から 読むときに 使います（メモに 直した わけを 書くと 伝わります）', '赤い「NEW」… 前に その箱を 開いたあとに 顧問先から 届いた資料（札の 届いた日時の 前）。箱の一覧には 箱ごとに「NEW 3」。自分が その箱を 開くまで 消えません（🔔 お知らせを 押しただけ・［すべて既読にする］では 消えません）。札を 見たら 🔔 お知らせも 見たことになります。［↗ 別ウィンドウ］の 札にも 状態の 前に 赤い「NEW」。見ている あいだは NEW のまま、顧問先を 替えるか 開き直すと 消えます（自分の担当・補助担当の顧問先・直近30日。事務所が 入れたもの・確認済には 付きません）', '日ごとの箱（売上伝票など）は、日を選ばずに 届いたものも AI が 日付を読んで その日に並べます（札の左上に「🤖 10/12」。ちがう月の日付なら その月分へ移します）。別ウィンドウで 開いても 同じように 日ごとの見出しで 並びます。前から届いていて 日の無いものは 月分の見出しの［🤖 日付を読む］で 読めます（1回に 25件まで・1枚 0.03〜0.05円ほど）。手書きの日付を先に読み、夜0時すぎに出した 日計は 前の日に並べます', '日付を 人が付けた（直した）月分は、見出しの［🤖 日付の読み方を確かめる］で AI に もう一度読ませて 何件 合ったかを 数えられます（日は 書きかえません）。ちがったものは「AI → 正しい日」で 知らせ、覚えて 次から AI に 伝えます。🤖 の日を 直したときも 同じように 覚えます', '日ごとの箱の写真を 押して 大きく見ると、上の帯の左に 何月何日の伝票か（📅 10月3日（土）。🤖 は AI が読んだ日・日が無ければ 赤い「📅 日付なし」）。ちがうときは 右の欄で 正しい日を選ぶと すぐ直ります（ちがう月の日なら その月分へ移ります。確定済みでも 直せます）。［↗ 別ウィンドウ］の 大きく見る でも 同じです', 'パソコンのファイルは 箱へ ドラッグ＆ドロップで入れられます（フォルダごと落とすと 中のファイルが全部入ります）', '🍸 売上日報（現金）の 箱は 上の「補助簿」の［🤖 写真から日報］か、売上伝票の 箱を 開いたときの 見出しの［🤖 写真から 売上日報を まとめて作る］（どちらも 同じ）で 月の 小窓を 開き、［‹ 前の月］［次の月 ›］で 作る月を 選んで［🤖 写真から ◯月分の 売上日報を まとめて作る］を 押すと、日報が まだ無い日（数字が 1つも 入っていない日）の 売上伝票・日計の 写真を AI が 読んで 1日ずつ 作ります（届いた 写真だけ。書いてある日は さわりません。日付の 無い 写真は 伝票の 日付を 読んで その日に 入れます）。作った日は 🤖 の 印。顧問先が 確かめて 保存すると 消えます', '書きこむ道具に ➜ 矢印・◯ 丸（顧問先と そろえた）。日付印は［🔴 ハンコ］。ハンコの色は ハンコを選んでから 上の色（赤・黒・青…・🎨）で、大きさは ハンコの帯の 左の「大きさ 小・中・大・特大」で 押す前に選べます（この端末が覚える。押したハンコを選んで 変えても よい）。登録した画像のハンコは［🎨 画像のハンコも この色で］を入れると 選んだ色で塗って押せます（もう一度押すと 元の色）。最後に使った道具と色は 次に［書きこむ］を押したとき そのまま選んであります（置いたら外れるのは これまでどおり）。別ウィンドウの「🔎 名前・中の文字で探す」で 名前・メモ・下書き・写真や PDF の字（Google ドライブの 無料の文字起こし。マイナンバーは 読まない）から 絞れます。札の下の 丸を押すと 色のラベル（要確認・あとで・済み）を付けて 色で絞れます（顧問先の画面にも 同じ色が出ます）。PDF の札には 本当のページ数', '書きこみは［↶ 元に戻す］［↷ やり直す］（Ctrl＋Z／Ctrl＋Y）。［✍ ペン］で なぞったとおりの 手書きの線（顧問先と そろえた）。［📋 書いたもの］で 一覧（押すと そこへ飛んで 選ぶ）。別ウィンドウで 大きく見ると 左に ページの一覧（押すと そのページ・つかんで 順番）。［✂ このページを外す］［🗑 このページだけ］［↻ 回す］も。別ウィンドウで 札を選んで［🔴 選んだ書類に 受付印］を押すと まとめて押せます。別ウィンドウの 名前・まとめる・バラす も Ctrl＋Z で 元に戻せます', '🗒 付箋（FX クラウドの 付箋と 同じ）… 札の 左上の［🗒］を 押すと 小窓が 出るので メモを 書いて［OK］（Ctrl＋Enter でも）。付箋の ある 札は［🗒］が 青くなり、マウスを 乗せると 中身と 付けた人・日時が ふきだしで 出ます（札の 下にも 1行）。直す・消すは もう一度 押して 書き直すか［はがす］。📎 まとめた書類は 見出しの［🗒］で 書類に 1つ。選んで 下の帯の［🗒 付箋］（右クリックの［🗒 付箋を貼る］でも）で まとめて 同じ 付箋。箱の 札に「🗒 付箋 3」、箱の 中の 上の［🗒 付箋のある書類だけ］で 絞れます。大きく見る・［↗ 別ウィンドウ］・仕訳化の 伝票にも 出て、エージェントにも 渡ります。写真には 何も 書かず、事務所の中だけの メモです（顧問先の画面には 出ません）', '名前を付ける … 1枚ずつの 資料は 札の下の 名前を 押して 書き換え Enter。📎 まとめた書類（何枚かで1つ）は 上の札の 横の［🏷 名前を付ける］（右クリックの［🏷 書類に名前を付ける］・大きく見るの 上の帯・［↗ 別ウィンドウ］の 札の「📎 ◯枚」でも）。札が「📎 名前（6枚）」になり、顧問先の画面にも 同じ名前が出て、PDF 切り出しの ファイル名にもなる（40字まで。空にすると消える）', 'キーボード（DocuWorks と同じ）：Shift＋押す＝前に押した札から まとめて選ぶ／Ctrl＋A＝全部選ぶ／F2＝選んだ1つの名前を書き換え／Esc＝選ぶのをやめる。大きく見るでは PageUp・PageDown・Home（最初）・End（最後）。札の大きさは 下の「札の大きさ」か Ctrl＋ホイール', '破棄したものは［破棄したもの］から戻せます。消す前に 写真を 押すか［🔍 大きく見る］で 中身を 確かめられます（ホイール・［🔍＋］［🔍－］で 拡大、つかんで 動かす、← → で 前後、Esc で 閉じる。PDF は そのまま 拡大できる）。そこから［戻す］［ドライブから完全に消す］も できます。選ぶのは 札の 右上の ○（Ctrl・Shift＋押す でも）', '写真を 大きく見ている ときに 上の帯の［⊘ 対象外］で その写真を 対象外に（もう一度 押すと 対象に戻す。次へは 行かない。テンキーの 1 は 対象外にして 次へ）', '先に届いた 写真と 同じに 見えるものは 札の下と 大きく見る の 上の帯に［⚠ 二重では？］（大きく見る では 押すと 先に届いた ほうを 開く）。届いた 写真の 字は ひとりでに 読んでおくので、撮り直した 写真にも 数分で 付きます', '［✏ 書きこむ］で 文字・線・枠・ハンコ（事務所だけ）', '文字の 背景・枠線（DocuWorks と同じ）… 書きこむ帯の［背景 ▾］［枠線 ▾］で 色（16色・なし・その他の色で 自由に）と 枠線の 太さ（1〜13pt）。選んでいる文字に効き、これから書く文字にも 続けて付きます（この端末が覚える。外すときは［なし］）', '回す … 書いたものを 押して選ぶと 上に 丸い つまみ。つかんで ぐるっと 回せます（Shift を押しながら＝15°ずつ。0・45・90° の近くは 吸いつく）。選んだときの 帯の［↺］［↻］で 15°ずつ（Shift＋押す＝1°）、角度の欄に 数字を打って Enter でも。下線・矢印は 両端が回る。印刷・PDF にも その向きで 入ります', '書きこむ途中でも［🔍＋］［🔍－］・ホイール（PDF は Ctrl＋ホイール）で 拡大・縮小。拡大中に 道具を選んでいなければ つかんで動かす。別ウィンドウで書きこむときも［🔍＋］［🔍－］［元の大きさ］'] },
     In: { t: '仕訳化', pic: 'g_oin', lead: '届いた資料を エージェントに渡して 仕訳を作り、元帳で 確かめて 確定する タブです（AI 下書きは 止めました）。',
       steps: ['上の 札で 月分（「◯月分（一括）」で その月分を まとめて）と 箱・小箱を 選ぶ（いくつでも。［全部の箱］で 戻す）', '帯の［🤖 新規に渡す］（まだ 仕訳の ない 月）か［🧪 答え合わせ付きで渡す］（もう 仕訳の ある 月・研究）。その場で zip が できる（マイナンバーの書類は 入りません）', '直すのは［📗 元帳で確かめる・直す］から 手で（T／F2 で 訂正）。辞書で 仕訳する 画面は しまってあります（［📇 辞書の画面を開く］で 出せる）', '確定したものは［取込ファイル］タブへ', '［🤖 エージェントに渡す（zip）］で できた zip は 帯の 右上の［⬇ ダウンロード］で その場で 保存（30MB を 超えるときは 1／2・2／2 に 分かれるので 両方 落として 同じ フォルダに 展開）', 'エージェントは 上の帯で：［🤖 エージェントに渡す（zip）］→ 自分の Claude Code に 渡す → できあがりの zip を［⬆ できあがりを戻す］か 帯へ ドラッグ → ［📥 結果と学び］［📗 元帳で確かめる］（TKC と 同じ 伝票の形・Enter で ✓ して 次へ。写真は 先に 読んでおくので 速く 押しても 追いつきます）'],
       tips: ['スマホの［📗 元帳で確かめる］は 上から 下（上に 科目・下に 元帳／上に 写真・下に 伝票）。下の［✓ 次へ］［‹ 前］［✎ 訂正］［案1］［案2］［↩ 戻る］で 進みます', 'その顧問先だけの 決まりは［AIの考え方］へ'] },
@@ -13246,8 +13264,10 @@
       const c = m.c || '#D0201A', sw = Math.max(1.5, W * 0.004);
       x.save(); x.strokeStyle = c; x.fillStyle = c; x.lineCap = 'round';
       if (m.r && MK_UPR[m.t]) { const pv = mkPivot(m, W, H); x.translate(pv[0], pv[1]); x.rotate(-m.r * Math.PI / 180); x.translate(-pv[0], -pv[1]); }   /* ★ 回して書いたものは その向きで（画面と同じ） */
+      if (mkAngOn(m)) { const ac = mkCenter(m, W, H, true); x.translate(ac[0], ac[1]); x.rotate(m.ang * Math.PI / 180); x.translate(-ac[0], -ac[1]); }   /* ★ 2026-12-07（林）：好きな角度に 回したもの */
       if (m.t === 'text') {
         const fs = Math.max(12 * W / 1000, W * 0.03) * (m.z || 1);
+        if (m.bg || m.bc) { const b = mkTextBox(m, W, H, fs, 'sans-serif'), bw = m.bc ? mkBwPx(m, fs) : 0; if (m.bg) { x.fillStyle = m.bg; x.fillRect(b.x - bw / 2, b.y - bw / 2, b.w + bw, b.h + bw); } if (m.bc) { x.strokeStyle = m.bc; x.lineWidth = bw; x.strokeRect(b.x - bw / 2, b.y - bw / 2, b.w + bw, b.h + bw); } x.fillStyle = c; x.strokeStyle = c; }   /* ★ 2026-12-07（林）：背景色・枠線 */
         x.font = '700 ' + fs + 'px sans-serif'; x.textBaseline = 'middle'; String(m.s || '').split('\n').forEach(function (ln, i) { x.fillText(ln, m.x * W, m.y * H + i * fs * 1.3); });
       } else if (m.t === 'check') {
         const bx = m.x * W, by = m.y * H, bw = m.w * W, bh = m.h * H;
@@ -14729,6 +14749,7 @@
     if (!mkEl('dview') || mkEl('dview').hidden || !mkIt()) return;
     if (MK.on) { clearTimeout(MKH.t); MKH.t = setTimeout(mkCommit, 400); }
     if (MK.on && MK.sel < 0) mkLwPaint();   /* ★ K-0188 続き：線を選んでいないときは これから引く太さを 出す */
+    if (MK.on) mkTxPaint();
     const b = mkEl('dvBody');
     b.querySelectorAll('.mksvg').forEach(function (x) { x.remove(); });
     const tg = mkTargets(), ms = mkMarks();
@@ -14748,9 +14769,9 @@
       if (selEl) mkSelBox(sv, selEl);
       /* ★ 2026-11-17（柳田）：選んだ下線の 両端に 丸い つまみ。つかむと 長さ・傾きを 変えられる */
       const sm = MK.on && MK.sel >= 0 ? MK.list[MK.sel] : null;
-      if (sm && (sm.t === 'line' || sm.t === 'box') && (sm.p || 0) === p) mkEnds(sm).forEach(function (q, k) {
+      if (sm && (sm.t === 'line' || sm.t === 'box') && (sm.p || 0) === p) mkEndsPx(sm, W, H).forEach(function (q, k) {
         const c = document.createElementNS(SVGNS, 'circle'); c.setAttribute('class', 'mkend'); c.dataset.e = k;
-        c.setAttribute('cx', q[0] * W); c.setAttribute('cy', q[1] * H); c.setAttribute('r', Math.max(7, W * 0.012));
+        c.setAttribute('cx', q[0]); c.setAttribute('cy', q[1]); c.setAttribute('r', Math.max(7, W * 0.012));
         c.setAttribute('fill', '#fff'); c.setAttribute('stroke', '#1A4FD0'); c.setAttribute('stroke-width', Math.max(2, W * 0.003)); c.style.cursor = 'crosshair'; sv.appendChild(c);
       });
       if (MK.on) mkBind(sv, p);
@@ -14764,10 +14785,39 @@
   const MK_UPR = { text: 1, note: 1, stamp: 1, check: 1 };
   function mkPivot(m, W, H) { return m.t === 'text' || m.t === 'note' ? [m.x * W, m.y * H] : [(m.x + (m.w || 0) / 2) * W, (m.y + (m.h || 0) / 2) * H]; }
   function mkShape(m, W, H) {
-    const sh = mkShape0(m, W, H); if (!m.r || !MK_UPR[m.t]) return sh;
-    const c = mkPivot(m, W, H), g = document.createElementNS(SVGNS, 'g');
-    sh.setAttribute('transform', 'rotate(' + (-m.r) + ' ' + c[0] + ' ' + c[1] + ')'); g.appendChild(sh); return g;
+    let sh = mkShape0(m, W, H); const ra = !!(m.r && MK_UPR[m.t]), aa = mkAngOn(m); if (!ra && !aa) return sh;
+    if (aa) { const c = mkCenter(m, W, H), g0 = document.createElementNS(SVGNS, 'g'); g0.setAttribute('class', 'mkrot'); g0.setAttribute('transform', 'rotate(' + m.ang + ' ' + c[0] + ' ' + c[1] + ')'); g0.appendChild(sh); sh = g0; }   /* ★ 2026-12-07（林）：好きな角度に 回す（まん中を 軸に） */
+    if (ra) { const c = mkPivot(m, W, H), g1 = document.createElementNS(SVGNS, 'g'); g1.setAttribute('transform', 'rotate(' + (-m.r) + ' ' + c[0] + ' ' + c[1] + ')'); g1.appendChild(sh); sh = g1; }
+    const g = document.createElementNS(SVGNS, 'g'); g.appendChild(sh); return g;   /* いちばん外は 飾りの無い g（つかんで動かすときの translate を 回すのと ぶつけない） */
   }
+  /* ★★ 2026-12-07（林）：DocuWorks のように 文字に 背景色・枠線（色・太さ 1〜13pt）。書いたものを 好きな角度に 回す（m.ang＝時計回りの 度。下線・矢印は 両端を 回す）。
+       画面（SVG）と 印刷・PDF（キャンバス）で 同じ 形・同じ 軸 */
+  const MK_TX_FAM = '"Hiragino Sans","Noto Sans JP","Yu Gothic",sans-serif';
+  let MK_TXC = null;
+  function mkAngOn(m) { return !!(m && m.ang && m.t !== 'line'); }
+  function mkTextFs(m, W, cv) { return (cv ? Math.max(12 * W / 1000, W * 0.03) : Math.max(12, W * 0.03)) * (m.z || 1); }
+  function mkTextBox(m, W, H, fs, fam) {
+    if (!MK_TXC) MK_TXC = document.createElement('canvas').getContext('2d');
+    MK_TXC.font = '700 ' + fs + 'px ' + fam;
+    const ls = String(m.s || '').split('\n'), tw = ls.reduce(function (a, l) { return Math.max(a, MK_TXC.measureText(l).width); }, 0), pad = fs * 0.28;
+    return { x: m.x * W - pad, y: m.y * H - fs * 0.62 - pad * 0.7, w: tw + pad * 2, h: fs * 1.24 + (ls.length - 1) * fs * 1.3 + pad * 1.4 };
+  }
+  function mkBwPx(m, fs) { return Math.max(0.5, (m.bw || 1) * fs / ((m.z || 1) * MK_PT_TEXT)); }   /* 枠線の 太さ（pt）を 文字と 同じ 物差しで */
+  /* 回す軸＝書いたものの まん中（文字・付箋は 字の広がりで）。cv … 印刷・PDF（キャンバス）の 大きさで */
+  function mkCenter(m, W, H, cv) {
+    if (m.t === 'text') { const b = mkTextBox(m, W, H, mkTextFs(m, W, cv), cv ? 'sans-serif' : MK_TX_FAM); return [b.x + b.w / 2, b.y + b.h / 2]; }
+    if (m.t === 'note') { const L = noteLayout(m, W, H, cv ? Math.max(11 * W / 1000, W * 0.02) * (m.z || 1) : noteFs(m, W)); return [L.x + L.w / 2, L.y + L.h / 2]; }
+    return [(m.x + (m.w || 0) / 2) * W, (m.y + (m.h || 0) / 2) * H];
+  }
+  function mkAngN(a) { a = Math.round(Number(a) || 0) % 360; if (a > 180) a -= 360; if (a <= -180) a += 360; return a; }
+  /* 下線・矢印の 向き（度）／回す（まん中を 軸に 両端を 回す。ページの 縦横の 比を 合わせて） */
+  function mkLineAng(m) { const wh = mkPageWH(m.p); return Math.round(Math.atan2(m.h * wh[1], m.w * wh[0]) * 180 / Math.PI); }
+  function mkLineRot(m, d, o) {
+    const wh = mkPageWH(m.p), W = wh[0], H = wh[1], s = o || m, cx = (s.x + s.w / 2) * W, cy = (s.y + s.h / 2) * H, hw = s.w * W / 2, hh = s.h * H / 2, a = d * Math.PI / 180, ca = Math.cos(a), sa = Math.sin(a);
+    const rx = hw * ca - hh * sa, ry = hw * sa + hh * ca; m.x = (cx - rx) / W; m.y = (cy - ry) / H; m.w = 2 * rx / W; m.h = 2 * ry / H;
+  }
+  /* 回す（d 度 足す） */
+  function mkRotBy(m, d) { if (!m || !d) return; if (m.t === 'line') { mkLineRot(m, d); return; } const a = mkAngN((m.ang || 0) + d); if (a) m.ang = a; else delete m.ang; }
   /* いま 書く向き（回した写真なら その角度。PDF のページは 回さない） */
   function mkRotNow(p) { const t = mkTargets()[p || 0]; if (!t || t.tagName !== 'IMG') return 0; const m = /rotate\((-?\d+(?:\.\d+)?)deg\)/.exec(t.style.transform || ''); const r = m ? Math.round(Number(m[1]) / 90) * 90 : 0; return ((r % 360) + 360) % 360; }   /* 画面に出している向き（別ウィンドウは 回していない） */
   function mkWithR(m) { const r = mkRotNow(m.p); if (r) m.r = r; return m; }
@@ -14777,9 +14827,14 @@
     if (m.t === 'text') {
       /* ★ K-0094：改行した文字は 行ごとに。ひとまとまり（g）で 選ぶ・動かす */
       const g = document.createElementNS(SVGNS, 'g'), fs = Math.max(12, W * 0.03) * (m.z || 1);
+      if (m.bg || m.bc) {   /* ★ 2026-12-07（林）：背景色・枠線 */
+        const b = mkTextBox(m, W, H, fs, MK_TX_FAM), bw = m.bc ? mkBwPx(m, fs) : 0, rc = document.createElementNS(SVGNS, 'rect');
+        rc.setAttribute('x', b.x - bw / 2); rc.setAttribute('y', b.y - bw / 2); rc.setAttribute('width', b.w + bw); rc.setAttribute('height', b.h + bw);
+        rc.setAttribute('fill', m.bg || 'transparent'); if (m.bc) { rc.setAttribute('stroke', m.bc); rc.setAttribute('stroke-width', bw); } g.appendChild(rc);
+      }
       String(m.s || '').split('\n').forEach(function (ln, i) {
         const t = document.createElementNS(SVGNS, 'text'); t.setAttribute('x', m.x * W); t.setAttribute('y', m.y * H + i * fs * 1.3);
-        t.setAttribute('fill', m.c); t.setAttribute('font-size', fs); t.setAttribute('font-weight', '700'); t.setAttribute('dominant-baseline', 'middle'); t.textContent = ln; g.appendChild(t);
+        t.setAttribute('fill', m.c); t.setAttribute('font-size', fs); t.setAttribute('font-weight', '700'); t.setAttribute('font-family', MK_TX_FAM); t.setAttribute('dominant-baseline', 'middle'); t.textContent = ln; g.appendChild(t);
       });
       return g;
     }
@@ -14813,12 +14868,20 @@
   /* ★ K-0188 続き（2026-11-17 柳田）：書きこみ中は 細い線・枠も 押しやすいように 見えない太い当たり。いちばん下の層に置く（上の 文字・✔・ハンコを 押すのを じゃましない） */
   /* つまみの場所（下線＝両端 2つ・枠＝四隅 4つ。左上から 時計回り） */
   function mkEnds(m) { return m.t === 'box' ? [[m.x, m.y], [m.x + m.w, m.y], [m.x + m.w, m.y + m.h], [m.x, m.y + m.h]] : [[m.x, m.y], [m.x + m.w, m.y + m.h]]; }
+  /* つまみの 場所（描く 単位。回した 枠は 回した 角に） */
+  function mkEndsPx(m, W, H) {
+    const es = mkEnds(m).map(function (q) { return [q[0] * W, q[1] * H]; }); if (!mkAngOn(m)) return es;
+    const c = mkCenter(m, W, H), a = m.ang * Math.PI / 180, ca = Math.cos(a), sa = Math.sin(a);
+    return es.map(function (q) { const dx = q[0] - c[0], dy = q[1] - c[1]; return [c[0] + dx * ca - dy * sa, c[1] + dx * sa + dy * ca]; });
+  }
   function mkHitOf(m, W, H) {
     let d;
     if (m.t === 'line') d = 'M' + (m.x * W) + ' ' + (m.y * H) + ' L' + ((m.x + m.w) * W) + ' ' + ((m.y + m.h) * H);
     else if (m.t === 'box' && !m.a) { const x0 = m.x * W, y0 = m.y * H, x1 = (m.x + m.w) * W, y1 = (m.y + m.h) * H; d = 'M' + x0 + ' ' + y0 + ' L' + x1 + ' ' + y0 + ' L' + x1 + ' ' + y1 + ' L' + x0 + ' ' + y1 + ' Z'; }
     if (!d) return null;
-    const h = document.createElementNS(SVGNS, 'path'); h.setAttribute('d', d); h.setAttribute('fill', 'none'); h.setAttribute('stroke', 'transparent'); h.setAttribute('stroke-width', Math.max(14, W * 0.025)); h.setAttribute('class', 'mkhit'); return h;
+    const h = document.createElementNS(SVGNS, 'path'); h.setAttribute('d', d); h.setAttribute('fill', 'none'); h.setAttribute('stroke', 'transparent'); h.setAttribute('stroke-width', Math.max(14, W * 0.025)); h.setAttribute('class', 'mkhit');
+    if (mkAngOn(m)) { const c = mkCenter(m, W, H); h.setAttribute('transform', 'rotate(' + m.ang + ' ' + c[0] + ' ' + c[1] + ')'); }   /* 回した枠は 当たりも 回す */
+    return h;
   }
   /* ★★ K-0094：✔（チェック）と 付箋 */
   function mkInk(c) { const h = String(c || '').replace('#', ''); if (h.length !== 6) return '#111'; const r = parseInt(h.slice(0, 2), 16), g = parseInt(h.slice(2, 4), 16), b = parseInt(h.slice(4, 6), 16); return (0.299 * r + 0.587 * g + 0.114 * b) / 255 > 0.55 ? '#111' : '#fff'; }
@@ -14915,7 +14978,23 @@
     return { x: Math.max(0, Math.min(1, q.x / vb.width)), y: Math.max(0, Math.min(1, q.y / vb.height)) };
   }
   function mkSelBox(sv, el) {
-    try { const b = el.getBBox(), r = document.createElementNS(SVGNS, 'rect'), pad = 4; r.setAttribute('class', 'mksel'); r.setAttribute('x', b.x - pad); r.setAttribute('y', b.y - pad); r.setAttribute('width', b.width + pad * 2); r.setAttribute('height', b.height + pad * 2); sv.appendChild(r); } catch (e) {}
+    try {
+      /* ★ 2026-12-07（林）：回したものは 選んだ印も 回す。上に 回す つまみ（丸を つかんで ぐるっと） */
+      const rg = el.querySelector ? el.querySelector('.mkrot') : null, b = (rg ? rg.firstChild : el).getBBox(), r = document.createElementNS(SVGNS, 'rect'), pad = 4;
+      let tf = ''; if (rg) { tf = rg.getAttribute('transform') || ''; const pr = rg.parentNode; if (pr && pr !== el && pr.getAttribute('transform')) tf = pr.getAttribute('transform') + ' ' + tf; }
+      r.setAttribute('class', 'mksel'); r.setAttribute('x', b.x - pad); r.setAttribute('y', b.y - pad); r.setAttribute('width', b.width + pad * 2); r.setAttribute('height', b.height + pad * 2); if (tf) r.setAttribute('transform', tf); sv.appendChild(r);
+      const vb = sv.viewBox.baseVal, k = Math.max(7, vb.width * 0.011), cx = b.x + b.width / 2, ty = b.y - pad, ky = ty - k * 3;
+      const g = document.createElementNS(SVGNS, 'g'); if (tf) g.setAttribute('transform', tf);
+      const l = document.createElementNS(SVGNS, 'line'); l.setAttribute('class', 'mkrotl'); l.setAttribute('x1', cx); l.setAttribute('y1', ty); l.setAttribute('x2', cx); l.setAttribute('y2', ky); l.setAttribute('stroke', '#1A4FD0'); l.setAttribute('stroke-width', Math.max(1.5, vb.width * 0.002)); l.style.pointerEvents = 'none'; g.appendChild(l);
+      const c = document.createElementNS(SVGNS, 'circle'); c.setAttribute('class', 'mkrotk'); c.setAttribute('cx', cx); c.setAttribute('cy', ky); c.setAttribute('r', k); c.setAttribute('fill', '#fff'); c.setAttribute('stroke', '#1A4FD0'); c.setAttribute('stroke-width', Math.max(2, vb.width * 0.003));
+      const t = document.createElementNS(SVGNS, 'title'); t.textContent = 'つかんで 回す（Shift で 15°ずつ）'; c.appendChild(t); g.appendChild(c); g.setAttribute('class', 'mkrotg'); sv.appendChild(g);
+    } catch (e) {}
+  }
+  /* 回したり 角を 動かしたり している あいだ、その1つだけ 描き直す（ページの 絵ごと 描き直すと つかみが 外れる） */
+  function mkLive(sv, i, m) {
+    const vb = sv.viewBox.baseVal, o = sv.querySelector(':scope > [data-i="' + i + '"]'); if (!o) return;
+    const n = mkShape(m, vb.width, vb.height); n.dataset.i = i; o.replaceWith(n);
+    sv.querySelectorAll('.mksel, .mkrotg').forEach(function (x) { x.remove(); });
   }
   /* ★ 2026-11-18（ロードマップ 10）：書いたものの一覧（DocuWorks の アノテーション一覧）。押すと そのページへ飛んで 選ぶ */
   function mkLabel(m) { const q = function (t) { t = String(t || '').replace(/\s+/g, ' '); return t.length > 10 ? t.slice(0, 10) + '…' : t; };
@@ -14936,19 +15015,86 @@
     if (on) { const ln = m.t === 'line' || m.t === 'box'; $('mkSmall').hidden = $('mkBig').hidden = ln; if (ln) mkLwPaint(m.lw || 1); }
     if (on) { $('mkSelL').textContent = { stamp: '選んだハンコ：', check: '選んだ ✔：', note: '選んだ付箋：', line: '選んだ線（つかんで動かす）：', box: '選んだ枠（つかんで動かす）：' }[m.t] || '選んだ文字：'; $('mkFix').hidden = !(m.t === 'text' || m.t === 'note'); $('mkFix').textContent = m.t === 'note' ? '付箋を直す' : '文字を直す'; if (m.t === 'text' || m.t === 'note') $('mkSize').value = String(mkPtOf(m)); }
     if (on) mkD().querySelectorAll('#dvMkBar .mk-c button').forEach(function (x) { x.setAttribute('aria-pressed', String(x.dataset.c === m.c)); });
+    if (on) mkAngPaint(m); mkTxPaint();
     mkPaint();
   }
+  /* ★★ 2026-12-07（林）：文字の 背景・枠線（DocuWorks の［塗りつぶしの色］［ペンの色］［線の太さ］）と 回す。
+       色は 下の16色・なし・🎨 その他の色（自由）。太さは DocuWorks と 同じ 1〜13pt。選んでいる文字に効き、最後に 使ったものを この端末が 覚えて これから書く文字にも 付ける */
+  const MK_TXCOL = [['#222222', '黒'], ['#6B4A35', '茶'], ['#0E7A50', '緑'], ['#8A7F3A', 'オリーブ'], ['#2B4A7A', '紺'], ['#7A45B5', '紫'], ['#2E8B8B', '青緑'], ['#808080', '灰色'], ['#C0C0C0', '銀色'], ['#E02020', '赤'], ['#99E01A', '黄緑'], ['#FFE000', '黄色'], ['#2B8BE6', '青'], ['#E020E0', '赤紫'], ['#40E0E0', '水色'], ['#FFFFFF', '白']];
+  const MK_TXBW = [1, 2, 3, 4, 5, 7, 9, 11, 13];
+  { let o = {}; try { o = JSON.parse(lsGet('collect_mk_txbox') || '{}') || {}; } catch (e) {} const ok = function (c) { return /^#[0-9A-F]{6}$/i.test(String(c || '')) ? String(c).toUpperCase() : ''; };
+    MK.bg = ok(o.bg); MK.bc = ok(o.bc); MK.bw = MK_TXBW.indexOf(Number(o.bw)) >= 0 ? Number(o.bw) : 1; }
+  function mkTxSave() { try { localStorage.setItem('collect_mk_txbox', JSON.stringify({ bg: MK.bg, bc: MK.bc, bw: MK.bw })); } catch (e) {} }
+  function mkTxApply(m) { if (MK.bg) m.bg = MK.bg; if (MK.bc) { m.bc = MK.bc; if (MK.bw !== 1) m.bw = MK.bw; } }
+  function mkTxSel() { const m = MK.sel >= 0 ? MK.list[MK.sel] : null; return m && m.t === 'text' ? m : null; }
+  function mkTxPaint() {
+    const m = mkTxSel(), bg = m ? m.bg || '' : MK.bg, bc = m ? m.bc || '' : MK.bc, bw = m ? m.bw || 1 : MK.bw;
+    const s1 = mkEl('mkBgSw'), s2 = mkEl('mkBdSw'); if (!s1 || !s2) return;
+    s1.style.background = bg || ''; s2.style.background = bc ? '#fff' : ''; s2.style.border = bc ? Math.min(4, 1 + bw / 3) + 'px solid ' + bc : '';
+    const pop = mkEl('mkPop'); if (!pop || pop.hidden) return;   /* 開いている 一覧は 作り直さない（その他の色を 選んでいる 途中で 消えないように）。印だけ 付け直す */
+    const k = pop.dataset.k, cur = k === 'bg' ? bg : bc, hd = pop.querySelector('b');
+    if (hd) hd.textContent = (k === 'bg' ? '背景の色' : '枠線の色') + (m ? '（選んだ文字）：' : '（これから書く文字）：');
+    pop.querySelectorAll('button[data-v]').forEach(function (x) { const v = x.dataset.v; x.setAttribute('aria-pressed', String(v.charAt(0) === 'w' ? Number(v.slice(1)) === bw : v === cur)); });
+  }
+  function mkTxPop(k) {
+    const pop = mkEl('mkPop'), b1 = mkEl('mkBgBtn'), b2 = mkEl('mkBdBtn'); if (!pop) return;
+    if (!pop.hidden && pop.dataset.k === k) { pop.hidden = true; b1.setAttribute('aria-expanded', 'false'); b2.setAttribute('aria-expanded', 'false'); return; }
+    pop.dataset.k = k; pop.hidden = false; b1.setAttribute('aria-expanded', String(k === 'bg')); b2.setAttribute('aria-expanded', String(k === 'bd')); pop.textContent = '';
+    const m = mkTxSel(), cur = k === 'bg' ? (m ? m.bg || '' : MK.bg) : (m ? m.bc || '' : MK.bc), d = mkD();
+    const mkb = function (lab, sw, on, fn, cls, v) { const b = d.createElement('button'); b.type = 'button'; b.dataset.v = v; if (cls) b.className = cls; b.setAttribute('aria-pressed', String(!!on)); if (sw != null) { const i = d.createElement('i'); i.style.cssText = sw; b.appendChild(i); } b.appendChild(d.createTextNode(lab)); b.addEventListener('click', fn); pop.appendChild(b); return b; };
+    const head = d.createElement('b'); head.textContent = (k === 'bg' ? '背景の色' : '枠線の色') + (m ? '（選んだ文字）：' : '（これから書く文字）：'); pop.appendChild(head);
+    const set = function (c) { mkTxSet(k === 'bg' ? { bg: c } : { bc: c }); };
+    mkb('なし', 'background:repeating-linear-gradient(45deg,#fff 0 3px,#e6e9ec 3px 6px)', !cur, function () { set(''); }, '', '');
+    MK_TXCOL.forEach(function (c) { mkb(c[1], 'background:' + c[0], cur === c[0], function () { set(c[0]); }, '', c[0]); });
+    const lb = d.createElement('label'); lb.title = '好きな色を選ぶ'; const ip = d.createElement('input'); ip.type = 'color'; ip.value = cur || (k === 'bg' ? '#FFFF99' : '#E02020'); ip.setAttribute('aria-label', 'その他の色');
+    ip.addEventListener('input', function () { set(this.value); }); lb.appendChild(ip); lb.appendChild(d.createTextNode(cur && !MK_TXCOL.some(function (c) { return c[0] === cur; }) ? 'その他の色 ✓' : 'その他の色…')); pop.appendChild(lb);
+    if (k === 'bd') {
+      const h2 = d.createElement('b'); h2.textContent = '　太さ：'; pop.appendChild(h2); const bw = m ? m.bw || 1 : MK.bw;
+      MK_TXBW.forEach(function (w) { mkb(w + 'pt', 'height:' + Math.max(1, Math.round(w / 1.5)) + 'px', bw === w, function () { mkTxSet({ bw: w }); }, 'mk-pw', 'w' + w); });
+    }
+  }
+  function mkTxSet(o) {
+    const up = function (c) { return c ? String(c).toUpperCase() : ''; };
+    if ('bg' in o) MK.bg = up(o.bg); if ('bc' in o) MK.bc = up(o.bc); if ('bw' in o) { MK.bw = o.bw; if (!MK.bc) MK.bc = '#222222'; }   /* 太さだけ 選んだら 黒の 枠線 */
+    mkTxSave();
+    const m = mkTxSel();
+    if (m) { if ('bg' in o) { if (MK.bg) m.bg = MK.bg; else delete m.bg; } if ('bc' in o || 'bw' in o) { if (MK.bc) m.bc = MK.bc; else delete m.bc; if (MK.bc && MK.bw !== 1) m.bw = MK.bw; else delete m.bw; } mkDirty(); mkPaint(); }
+    else mkEl('mkMsg').textContent = '背景・枠線：' + (MK.bg ? '背景あり' : '背景なし') + '・' + (MK.bc ? '枠線 ' + MK.bw + 'pt' : '枠線なし') + '（これから書く文字に 付きます）';
+    mkTxPaint();
+  }
+  $('mkBgBtn').addEventListener('click', function () { mkTxPop('bg'); });
+  $('mkBdBtn').addEventListener('click', function () { mkTxPop('bd'); });
+  /* 回す：［↺］［↻］は 15°（Shift で 1°）。角度の欄は 数字を打って Enter（下線・矢印は 向きの 角度） */
+  function mkAngPaint(m) { const ip = mkEl('mkAng'); if (ip && m && ip !== mkD().activeElement) ip.value = String(m.t === 'line' ? mkLineAng(m) : m.ang || 0); }
+  function mkRotStep(e, sg) { const m = MK.sel >= 0 ? MK.list[MK.sel] : null; if (!m) return; mkRotBy(m, sg * (e.shiftKey ? 1 : 15)); mkAngPaint(m); mkDirty(); mkPaint(); }
+  $('mkRotL').addEventListener('click', function (e) { mkRotStep(e, -1); });
+  $('mkRotR').addEventListener('click', function (e) { mkRotStep(e, 1); });
+  $('mkAng').addEventListener('keydown', function (e) {
+    e.stopPropagation(); if (e.key !== 'Enter') return; e.preventDefault();
+    const m = MK.sel >= 0 ? MK.list[MK.sel] : null, v = Number(String(this.value).replace(/[－ー−]/g, '-').replace(/[０-９]/g, function (c) { return String.fromCharCode(c.charCodeAt(0) - 0xFEE0); }).replace(/[^\d.\-]/g, ''));
+    if (!m || !isFinite(v)) return; mkRotBy(m, mkAngN(v - (m.t === 'line' ? mkLineAng(m) : m.ang || 0))); this.blur(); mkAngPaint(m); mkDirty(); mkPaint();
+  });
   const MK_SEL_T = { text: 1, stamp: 1, check: 1, note: 1, line: 1, box: 1, pen: 1 };   /* ★ K-0188 続き（2026-11-17 柳田）：下線・枠も 選んで動かせる */
   function mkSelEdit(k) { const m = MK.list[MK.sel]; if (!m) return; k(m); mkDirty(); mkPaint(); }
   function mkBind(sv, p) {
     sv.addEventListener('pointerdown', function (e) {
       e.preventDefault(); e.stopPropagation();
       const a = mkPt(sv, e);
+      /* ★ 2026-12-07（林）：選んだものの上の 丸い つまみ＝つかんで 回す（まん中を 軸に。Shift で 15°ずつ） */
+      const rk = e.target && e.target.closest ? e.target.closest('.mkrotk') : null;
+      if (rk && MK.sel >= 0 && MK.list[MK.sel]) {
+        const sm = MK.list[MK.sel], vb = sv.viewBox.baseVal, W = vb.width, H = vb.height;
+        let c = sm.t === 'line' ? [(sm.x + sm.w / 2) * W, (sm.y + sm.h / 2) * H] : mkCenter(sm, W, H);
+        if (sm.r && MK_UPR[sm.t]) { const pv = mkPivot(sm, W, H), ra = -sm.r * Math.PI / 180, dx = c[0] - pv[0], dy = c[1] - pv[1]; c = [pv[0] + dx * Math.cos(ra) - dy * Math.sin(ra), pv[1] + dx * Math.sin(ra) + dy * Math.cos(ra)]; }   /* 写真を 回して 書いたものは 画面の 向きで */
+        MK.rot = { i: MK.sel, p: p, c: c, a0: Math.atan2(a.y * H - c[1], a.x * W - c[0]) * 180 / Math.PI, g0: sm.ang || 0, o: JSON.parse(JSON.stringify(sm)), moved: false };
+        try { sv.setPointerCapture(e.pointerId); } catch (x) {} return;
+      }
       /* ★ 2026-11-17（柳田）：選んだ下線の 端の つまみ＝その端だけ 動かす（長さ・傾き） */
       const en = e.target && e.target.closest ? e.target.closest('.mkend') : null;
       if (en && MK.sel >= 0 && MK.list[MK.sel] && (MK.list[MK.sel].t === 'line' || MK.list[MK.sel].t === 'box')) {
         const sm = MK.list[MK.sel], k = Number(en.dataset.e), ends = mkEnds(sm);
         MK.end = { i: MK.sel, k: k, p: p, moved: false, fx: ends[(k + 2) % 4] ? ends[(k + 2) % 4][0] : 0, fy: ends[(k + 2) % 4] ? ends[(k + 2) % 4][1] : 0 };   /* 枠は 向かいの角を 止めておく */
+        if (mkAngOn(sm)) { const vb = sv.viewBox.baseVal; MK.end.F = mkEndsPx(sm, vb.width, vb.height)[(k + 2) % 4]; }   /* 回した枠は 向かいの角を 画面の 場所で 止める */
         try { sv.setPointerCapture(e.pointerId); } catch (x) {} return;
       }
       /* 書いた文字を押す＝選ぶ（そのまま つかんで動かせる） */
@@ -14983,8 +15129,24 @@
     });
     sv.addEventListener('pointermove', function (e) {
       MK_HOVER = { p: p, a: mkPt(sv, e) };   /* Ctrl＋V で貼る所 */
+      if (MK.rot && MK.rot.p === p) {
+        const b = mkPt(sv, e), m = MK.list[MK.rot.i], vb = sv.viewBox.baseVal; if (!m) return;
+        let d = Math.atan2(b.y * vb.height - MK.rot.c[1], b.x * vb.width - MK.rot.c[0]) * 180 / Math.PI - MK.rot.a0;
+        if (m.t === 'line') { d = e.shiftKey ? Math.round(d / 15) * 15 : Math.round(d); mkLineRot(m, d, MK.rot.o); }
+        else { let g = MK.rot.g0 + d; g = e.shiftKey ? Math.round(g / 15) * 15 : Math.round(g); const n45 = Math.round(g / 45) * 45; if (!e.shiftKey && Math.abs(g - n45) <= 3) g = n45;   /* 0・45・90°… の 近くは 吸いつく */
+          g = mkAngN(g); if (g) m.ang = g; else delete m.ang; }
+        MK.rot.moved = true; mkLive(sv, MK.rot.i, m); mkAngPaint(m);
+        return;
+      }
       if (MK.end && MK.end.p === p) {
         const b = mkPt(sv, e), m = MK.list[MK.end.i]; if (!m) return;
+        if (MK.end.F) {   /* ★ 2026-12-07：回した枠の 角＝向かいの 角を 止めたまま 回した 向きで 広げる・縮める */
+          const vb = sv.viewBox.baseVal, W = vb.width, H = vb.height, F = MK.end.F, B = [b.x * W, b.y * H], an = -m.ang * Math.PI / 180, dx = B[0] - F[0], dy = B[1] - F[1];
+          const lw = Math.abs(dx * Math.cos(an) - dy * Math.sin(an)), lh = Math.abs(dx * Math.sin(an) + dy * Math.cos(an)), cx = (F[0] + B[0]) / 2, cy = (F[1] + B[1]) / 2;
+          m.x = (cx - lw / 2) / W; m.y = (cy - lh / 2) / H; m.w = lw / W; m.h = lh / H; MK.end.moved = true;
+          mkLive(sv, MK.end.i, m); const es = sv.querySelectorAll('.mkend'); mkEndsPx(m, W, H).forEach(function (q, k) { if (es[k]) { es[k].setAttribute('cx', q[0]); es[k].setAttribute('cy', q[1]); } });
+          return;
+        }
         const bx = Math.max(0, Math.min(1, b.x)), by = Math.max(0, Math.min(1, b.y));
         if (m.t === 'box') { const fx = MK.end.fx, fy = MK.end.fy; m.x = Math.min(fx, bx); m.y = Math.min(fy, by); m.w = Math.abs(bx - fx); m.h = Math.abs(by - fy); }   /* ★ 枠の角：向かいの角は そのまま */
         else if (MK.end.k === 0) { const ex = m.x + m.w, ey = m.y + m.h; m.x = bx; m.y = by; m.w = ex - bx; m.h = ey - by; } else { m.w = bx - m.x; m.h = by - m.y; }
@@ -14995,7 +15157,7 @@
         const re = sv.querySelector('rect[data-i="' + MK.end.i + '"]'); if (re) { re.setAttribute('x', x1); re.setAttribute('y', y1); re.setAttribute('width', x2 - x1); re.setAttribute('height', y2 - y1); }
         const hp = sv.querySelector('.mkhit[data-i="' + MK.end.i + '"]'); if (hp) hp.setAttribute('d', m.t === 'box' ? 'M' + x1 + ' ' + y1 + ' L' + x2 + ' ' + y1 + ' L' + x2 + ' ' + y2 + ' L' + x1 + ' ' + y2 + ' Z' : 'M' + x1 + ' ' + y1 + ' L' + x2 + ' ' + y2);
         const es = sv.querySelectorAll('.mkend'); mkEnds(m).forEach(function (q, k) { if (es[k]) { es[k].setAttribute('cx', q[0] * W); es[k].setAttribute('cy', q[1] * H); } });
-        const sb = sv.querySelector('.mksel'); if (sb) sb.remove();
+        sv.querySelectorAll('.mksel, .mkrotg').forEach(function (x) { x.remove(); });
         return;
       }
       if (MK.mv && MK.mv.p === p) {
@@ -15005,7 +15167,7 @@
         if (m.t === 'line') { m.x = Math.max(Math.max(0, -m.w), Math.min(Math.min(1, 1 - m.w), m.x)); m.y = Math.max(Math.max(0, -m.h), Math.min(Math.min(1, 1 - m.h), m.y)); }   /* ★ K-0188 続き：線は 両端とも 写真の中に（向きは 負もある） */
         else if (m.t !== 'text') { m.x = Math.min(m.x, 1 - m.w); m.y = Math.min(m.y, 1 - m.h); }
         sv.querySelectorAll('[data-i="' + MK.mv.i + '"]').forEach(function (ge) { ge.setAttribute('transform', 'translate(' + ((m.x - MK.mv.x0) * vb.width) + ' ' + ((m.y - MK.mv.y0) * vb.height) + ')'); });   /* 当たり（mkhit）も いっしょに */
-        const sb = sv.querySelector('.mksel'); if (sb) sb.remove(); void te;
+        sv.querySelectorAll('.mksel, .mkrotg').forEach(function (x) { x.remove(); }); void te;
         return;
       }
       if (!MK.drag || MK.drag.p !== p) return;
@@ -15016,6 +15178,7 @@
       const vb = sv.viewBox.baseVal, sh = mkShape(MK.drag.cur, vb.width, vb.height); sh.setAttribute('class', 'mkcur'); sv.appendChild(sh);
     });
     sv.addEventListener('pointerup', function (e) {
+      if (MK.rot) { const ro = MK.rot; MK.rot = null; if (ro.moved) { mkDirty(); mkPaint(); } return; }
       if (MK.end) { const en = MK.end; MK.end = null; if (en.moved) { const m = MK.list[en.i]; if (m && (m.t === 'box' ? (m.w < 0.005 || m.h < 0.005) : Math.abs(m.w) + Math.abs(m.h) < 0.005)) { MK.list.splice(en.i, 1); MK.sel = -1; $('mkSelBar').hidden = true; } mkDirty(); mkPaint(); } return; }   /* 端を重ねるほど 縮めたら 消す */
       if (MK.mv) { const mv = MK.mv; MK.mv = null; if (mv.moved) { mkDirty(); mkPaint(); } else if (MK.list[mv.i] && (MK.list[mv.i].t === 'note' || (MK.list[mv.i].t === 'text' && mv.was))) mkFixText(mv.i); return; }   /* ★ 2026-11-12（細谷）：付箋は 押す（動かさない）だけで 直せる。
            ★ S1207-林-07（2026-12-07）：文字は 選んでいる文字を もう一度 押す（＝ダブルクリック）と 直す欄が出る。前は つかむ（setPointerCapture）ため ダブルクリックが 文字に届かず 直せなかった */
@@ -15062,7 +15225,7 @@
     const ne = em ? mkD().querySelector('#dvBody .mksvg [data-i="' + edit + '"]') : null, nr = ne ? ne.getBoundingClientRect() : null;
     const iw = Math.min(mkWin().innerWidth - 16, Math.max(kind === 'note' ? 300 : 260, nr ? nr.width + 16 : 0, 0), 560);
     inp.style.width = iw + 'px'; inp.style.left = Math.max(8, Math.min(cx, mkWin().innerWidth - iw - 8)) + 'px'; inp.style.top = Math.max(4, Math.min(cy - 16, mkWin().innerHeight - 90)) + 'px';
-    const col = em ? em.c : MK.c; inp.style.color = kind === 'note' ? mkInk(col) : col; if (kind === 'note') inp.style.background = col;
+    const col = em ? em.c : MK.c; inp.style.color = kind === 'note' ? mkInk(col) : col; if (kind === 'note') inp.style.background = col; else { const tb = em ? em.bg : MK.bg; if (tb) inp.style.background = tb; }
     const grow = function () {
       inp.style.height = 'auto'; const h = Math.min(inp.scrollHeight + 4, mkWin().innerHeight - 8); inp.style.height = h + 'px';
       const t = parseFloat(inp.style.top) || 0; if (t + h > mkWin().innerHeight - 4) inp.style.top = Math.max(4, mkWin().innerHeight - 4 - h) + 'px';
@@ -15072,7 +15235,7 @@
     let fin = false; const done = function (keep) { if (fin) return; fin = true; const v = inp.value.replace(/\s+$/, '').replace(/^\n+/, ''); if (inp.isConnected) inp.remove();
       if (em) { if (keep && v.trim() && v !== em.s) { em.s = v; if (em.t === 'note') { const wh = mkPageWH(em.p); noteFit(em, wh[0], wh[1]); } mkDirty(); } mkPaint(); return; }
       if (keep && v.trim()) {
-        const m = { p: p, t: kind, x: a.x, y: a.y, w: 0, h: 0, s: v, c: MK.c }; { const r = mkRotNow(p); if (r) m.r = r; } if (MK.pt) { const z = Math.round(MK.pt / (kind === 'note' ? MK_PT_NOTE : MK_PT_TEXT) * 1000) / 1000; if (z !== 1) m.z = z; }
+        const m = { p: p, t: kind, x: a.x, y: a.y, w: 0, h: 0, s: v, c: MK.c }; { const r = mkRotNow(p); if (r) m.r = r; } if (kind === 'text') mkTxApply(m);   /* ★ 2026-12-07：最後に 使った 背景・枠線を 続けて */ if (MK.pt) { const z = Math.round(MK.pt / (kind === 'note' ? MK_PT_NOTE : MK_PT_TEXT) * 1000) / 1000; if (z !== 1) m.z = z; }
         if (kind === 'note') { const wh = mkPageWH(p); noteFit(m, wh[0], wh[1]); }
         MK.list.push(m); mkDirty(); mkPaint();
       } };
