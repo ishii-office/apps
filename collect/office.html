@@ -18,7 +18,7 @@
 <meta name="apple-mobile-web-app-title" content="資料回収 事務所">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#0F6E5C">
-<script>window.__PAGE_VER=1796610445;</script>
+<script>window.__PAGE_VER=1796612932;</script>
 <!-- ==================================================================
      事務所の画面（パソコン・スマホ）。1枚で2つの開き方をする：
        アプリ … https://ishii-office.github.io/apps/collect/office.html
@@ -13899,7 +13899,9 @@
   window.addEventListener('resize', function () { if (!$('dview').hidden) mkPaint(); });
   /* ---- ★ のぞき見（2026-10-13）---- */
   let PEEK_ON = null, PEEK_HOVER = null, PEEK_I = 0;
-  $('dBody').addEventListener('mouseover', function (e) { const t = e.target.closest && e.target.closest('.dtile[data-id]'); if (t) PEEK_HOVER = t.dataset.id; });
+  $('dBody').addEventListener('mouseover', function (e) { const t = e.target.closest && e.target.closest('.dtile[data-id]'); if (!t) return; PEEK_HOVER = t.dataset.id;
+    /* ★ S1207-林-04：Ctrl＋Shift を 先に 押したまま 写真の 上に マウスを 置いても 開く（キーの くり返しに 頼らない）。ボタンを 押したまま（枠で 選ぶ 途中）は 開かない */
+    if (!PEEK_ON && e.ctrlKey && e.shiftKey && !e.buttons && !$('paneDocs').hidden) peekOpen(PEEK_HOVER); });
   $('dBody').addEventListener('mouseleave', function () { PEEK_HOVER = null; });
   function peekPages(id) { const it = docOf(id); return it && it.set && it.setOf > 1 ? dMembers(it.set) : [id]; }
   function peekDraw() {
