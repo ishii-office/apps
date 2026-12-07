@@ -18,7 +18,7 @@
 <meta name="apple-mobile-web-app-title" content="資料回収 事務所">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#0F6E5C">
-<script>window.__PAGE_VER=1796610393;</script>
+<script>window.__PAGE_VER=1796610445;</script>
 <!-- ==================================================================
      事務所の画面（パソコン・スマホ）。1枚で2つの開き方をする：
        アプリ … https://ishii-office.github.io/apps/collect/office.html
@@ -12365,7 +12365,25 @@
        ・Ctrl（Mac は ⌘）＋押す … 1つずつ 足す・外す　・Shift＋押す … 前に押したものから ここまでを まとめて 足す
        ・囲んで選ぶ（何もない所から マウスで）は 前から。Ctrl・Shift を押しながらだと 今の選びに 足す */
   let dSelA = '';
-  function dSelKey(it, e) {
+  /* ★ 2026-12-07 林：Ctrl・Shift で 選ぶと 描き直しで 画面が 一番上に 戻っていた。描き直しの 前の 位置へ 戻す */
+  function dKeepScroll(k, fn) {
+    const root = $('dBody'), q = function () { return root && root.querySelector('.dtile[data-id="' + k + '"]'); };
+    const t0 = q(), y0 = t0 ? t0.getBoundingClientRect().top : null, wx = window.scrollX, wy = window.scrollY, sc = [];
+    for (let n = root; n && n !== document.documentElement; n = n.parentElement) sc.push([n, n.scrollTop]);
+    const back = function () {
+      sc.forEach(function (p) { if (p[0].scrollTop !== p[1]) p[0].scrollTop = p[1]; }); if (window.scrollY !== wy) window.scrollTo(wx, wy);
+      const t1 = q(); if (y0 === null || !t1) return;
+      const dy = t1.getBoundingClientRect().top - y0; if (Math.abs(dy) < 1) return;   /* 押した 資料が 同じ 高さに 来るように 送る */
+      let n = t1.parentElement; while (n && n !== document.documentElement && !(n.scrollHeight > n.clientHeight + 2 && /auto|scroll/.test(getComputedStyle(n).overflowY))) n = n.parentElement;
+      if (n && n !== document.documentElement) n.scrollTop += dy; else window.scrollBy(0, dy);
+    };
+    const mh = root ? root.style.minHeight : '';   /* 描き直しの 一瞬 写真が まだで 短くなり 押し上げられないように 高さを 保つ */
+    if (root) root.style.minHeight = root.offsetHeight + 'px';
+    fn(); back(); requestAnimationFrame(back);
+    setTimeout(function () { if (root) root.style.minHeight = mh; }, 1500);
+  }
+  function dSelKey(it, e) { dKeepScroll(it.id, function () { dSelKey0(it, e); }); }
+  function dSelKey0(it, e) {
     const was = S.dcpick;
     if (!was) { S.dcpick = true; S.dcsel = {}; }
     if (e.shiftKey && dSelA && dSelA !== it.id) {
