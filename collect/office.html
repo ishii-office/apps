@@ -18,7 +18,7 @@
 <meta name="apple-mobile-web-app-title" content="資料回収 事務所">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#0F6E5C">
-<script>window.__PAGE_VER=1796692985;</script>
+<script>window.__PAGE_VER=1796694505;</script>
 <!-- ==================================================================
      事務所の画面（パソコン・スマホ）。1枚で2つの開き方をする：
        アプリ … https://ishii-office.github.io/apps/collect/office.html
@@ -582,6 +582,7 @@
   /* ★ お願いメール（2026-10-18） */
   .mdlg { position: fixed; inset: 0; z-index: 200; background: rgba(0,0,0,.35); display: flex; align-items: flex-start; justify-content: center; overflow: auto; padding: 24px 12px; }
   .mdlg[hidden] { display: none; }
+  .mdlg.sgdlg { z-index: 9500; } /* ★ 2026-12-08 Claude に 貼る 文の 窓は いちばん 上（ほかの 重ね窓の 下に 隠れない） */
   .mbox { background: #fff; border-radius: 14px; width: min(980px, 100%); padding: 16px 18px; box-shadow: 0 10px 40px rgba(0,0,0,.25); }
   .mbox h3 { margin: 0 0 8px; display: flex; align-items: center; gap: 8px; }
   .mbox h3 .x { margin-left: auto; }
@@ -2263,7 +2264,8 @@
     </div>
     <!-- ★ 📦 棚卸表（2026-12-07 林）：Excel の 品目（分類・品名・単価）を 貼り付けて 入れる。数量は 顧問先が 書く（同じ品名の 数量は 残す） -->
     <div class="obed" id="obTn" hidden>
-      <div class="obedt">品目を 貼り付けて 入れる　<small>Excel で 分類・品名・単価 の 3列（数量も あれば 分類・品名・数量・単価 の 4列）を 選んで コピー → ここに 貼り付け。見出しの 行（分類・品名・数量・単価）ごと コピーすれば その並びで 読みます。分類が 空の 行は 上の 行と 同じ 分類</small></div>
+      <div class="obedt">品目を 入れる　<small>前の 棚卸表の Excel（すべての シート）か CSV を［📗 Excel・CSV から 取り込む］で 選ぶ。見出しの 行（品名・単価。分類は「分類」か「商品コード」、数量も あれば）で 列を 読みます。分類が 空の 行は 上の 行と 同じ 分類。先に「この 表は いつの 棚卸ですか」で 年月を 選ぶ（その 月の 棚卸表に 入ります）。前の 棚卸の 年月に 入れると、顧問先の 次の 棚卸に 品目と 単価が 写ります。下の 欄に 貼り付けても 入れられます</small></div>
+      <div class="obedr"><label class="note">この 表は いつの 棚卸ですか <input type="month" id="obTnYm" aria-label="取り込む 表は いつの 棚卸か（年月）"></label><label class="btn sm">📗 Excel・CSV から 取り込む<input type="file" id="obTnFile" accept=".xlsx,.xls,.csv,.txt,.tsv" hidden></label></div>
       <textarea id="obTnIn" rows="5" style="width:100%;box-sizing:border-box;font:inherit;font-size:13px" placeholder="ウィスキー	デュワーズ・ホワイトラベル	1859"></textarea>
       <div class="obedr"><button type="button" class="btn sm" id="obTnGo">この 品目で 入れ替える</button><span class="note" id="obTnMsg"></span></div>
     </div>
@@ -9415,7 +9417,7 @@
     $('obEd').hidden = !!OB.kind;
     $('obEs').hidden = OB.kind !== 'esp'; OB.esD = '';   /* ★ K-0322 */
     $('obUr').hidden = true; OB.urD = '';   /* ★ S1207-柳田-01 */
-    $('obTn').hidden = OB.kind !== 'tana'; $('obTnMsg').textContent = '';   /* ★ 📦 棚卸表（2026-12-07 林） */
+    $('obTn').hidden = OB.kind !== 'tana'; $('obTnMsg').textContent = ''; $('obTnYm').max = obYmNow(); if (OB.kind === 'tana') $('obTnYm').value = OB.ym;   /* ★ S1207-林-09：取り込む 表の 年月（はじめは 開いている 月） */   /* ★ 📦 棚卸表（2026-12-07 林） */
     $('obv').querySelector('.obbox').classList.toggle('ka', OB.kind === 'kaikake');   /* ★ 2026-12-03（細谷）：仕入の表は 字を 大きく・幅を 詰める */
     $('obv').querySelector('.obbox').classList.toggle('wide', OB.kind === 'kaikake' || OB.kind === 'tana' || OB.kind === 'kyuyo' || OB.kind === 'uriage' || OB.kind === 'esp' || OB.kind === 'kinmu');
     $('obv').hidden = false; obLoad();
@@ -9814,12 +9816,19 @@
   });
   /* ★ 📦 棚卸表（2026-12-07 林）：Excel から 貼り付けた 品目を 読む。返すのは [{ c, n, q, p }]（分類の 言葉は サーバが そろえる） */
   function obTnParse(txt) {
-    const lines = String(txt || '').replace(/\r/g, '').split('\n').map(function (l) { return l.split(l.indexOf('\t') >= 0 ? '\t' : ',').map(function (c) { return c.replace(/^"|"$/g, '').trim(); }); }).filter(function (r) { return r.some(function (c) { return c; }); });
+    return obTnTable(String(txt || '').replace(/\r/g, '').split('\n').map(function (l) { return l.split(l.indexOf('\t') >= 0 ? '\t' : ','); }));
+  }
+  /* ★ S1207-林-09（2026-12-08）：表（行 × 列）から 品目を 読む。貼り付け・Excel／CSV の 取り込みで 同じ 読み方。
+       ・見出しの 行（品名 を 含む）は どこに あっても よい（Excel の 上の「No.1 棚卸表」「合計：酒仕入」の 行は 飛ばす）。2枚め 以降の 見出しも 飛ばす
+       ・分類が 空の 行は 上の 品目と 同じ 分類（シートを またいでも 続く）。品名が 空・合計の 行は 読まない */
+  function obTnTable(tbl) {
+    const cell = function (v) { return String(v == null ? '' : v).replace(/^"|"$/g, '').replace(/^[\s　]+|[\s　]+$/g, ''); };
+    const lines = (tbl || []).map(function (r) { return (r || []).map(cell); }).filter(function (r) { return r.some(function (c) { return c; }); });
     if (!lines.length) return [];
-    let map = null; const h = lines[0];
-    if (h.some(function (c) { return /品名/.test(c); })) {
-      map = {}; h.forEach(function (c, i) { if (/分類|商品コード|区分|種類/.test(c)) map.c = i; else if (/品名/.test(c)) map.n = i; else if (/数量/.test(c)) map.q = i; else if (/単価/.test(c)) map.p = i; });
-      lines.shift();
+    const isHead = function (r) { return r.some(function (c) { return /^品\s*名$/.test(c); }); };
+    let map = null; const h = lines.filter(isHead)[0];
+    if (h) {
+      map = {}; h.forEach(function (c, i) { if (map.c == null && /分類|商品コード|区分|種類/.test(c)) map.c = i; else if (map.n == null && /品\s*名/.test(c)) map.n = i; else if (map.q == null && /数量/.test(c)) map.q = i; else if (map.p == null && /単価/.test(c)) map.p = i; });
     } else {
       const w = Math.max.apply(null, lines.map(function (r) { return r.length; }));
       const used = []; for (let i = 0; i < w; i++) if (lines.some(function (r) { return r[i]; })) used.push(i);
@@ -9828,28 +9837,56 @@
     const num = function (v) { return String(v == null ? '' : v).replace(/[¥￥円,，\s]/g, ''); };
     let lastC = ''; const out = [];
     lines.forEach(function (r) {
+      if (isHead(r)) return;
       const c = map.c == null ? '' : (r[map.c] || ''), n = map.n == null ? '' : (r[map.n] || '');
+      if (!n || /^(合計|小計|計)$/.test(n.replace(/[\s　]/g, ''))) return;
       if (c) lastC = c;
-      if (!n || /^(合計|小計|計)$/.test(n.replace(/\s/g, ''))) return;
       out.push({ c: c || lastC, n: n, q: map.q == null ? '' : num(r[map.q]), p: map.p == null ? '' : num(r[map.p]) });
     });
     return out;
   }
-  $('obTnGo').addEventListener('click', function () {
+  /* Excel（すべての シートを 上から 順に）・CSV（UTF-8 か Shift_JIS）から 表を 読む */
+  function obTnFileTable(f) {
+    return readBuf(f).then(function (buf) {
+      if (/\.xlsx?$/i.test(f.name)) return xlsxLib().then(function (X) {
+        const wb = X.read(new Uint8Array(buf), { type: 'array' }); let all = [];
+        wb.SheetNames.forEach(function (sn) { all = all.concat(X.utils.sheet_to_json(wb.Sheets[sn], { header: 1, raw: true, defval: '' })); });
+        return all;
+      });
+      return csvRows(kkDecode(buf).replace(/^﻿/, ''));
+    });
+  }
+  /* 品目を 入れ替える（貼り付け・取り込み 共通）。今の 数量は 同じ品名なら 残す（取り込みに 数量が 無いとき） */
+  function obTnApply(rows, from) {
     const d = OB.data; if (!d || OB.kind !== 'tana') return;
-    const rows = obTnParse($('obTnIn').value);
-    if (!rows.length) { $('obTnMsg').textContent = '品目が 読めませんでした（品名の 列を 入れて 貼り付けてください）。'; return; }
-    /* 今の 数量は 同じ品名なら 残す（貼り付けに 数量が 無いとき） */
-    const key = function (n) { return String(n || '').replace(/[０-９Ａ-Ｚａ-ｚ]/g, function (c) { return String.fromCharCode(c.charCodeAt(0) - 0xFEE0); }).replace(/[\s\u3000・･]/g, '').toLowerCase(); };
-    const had = {}; (d.rows || []).forEach(function (x) { if (x.q != null) had[key(x.n)] = x.q; });
-    rows.forEach(function (x) { if (x.q === '' && had[key(x.n)] != null) x.q = String(had[key(x.n)]); });
-    if (!confirm('今の 品目（' + (d.rows || []).length + '件）を 貼り付けた ' + rows.length + '件に 入れ替えます（同じ品名の 数量は 残します）。よろしいですか？')) return;
-    const want = OB.box + '|' + OB.ym; $('obTnGo').disabled = true; $('obTnMsg').textContent = '入れています…';
-    gs('officeTanaPut', S.code, OB.box, OB.ym, { rows: rows }).then(function (r) {
-      $('obTnGo').disabled = false; if (OB.box + '|' + OB.ym !== want) return;
-      OB.data = r; obDraw(); obNote(); $('obTnIn').value = ''; $('obTnMsg').textContent = '✓ ' + r.rows.length + '品目を 入れました';
-    }, function (e) { $('obTnGo').disabled = false; $('obTnMsg').textContent = '入れられませんでした。' + e.message; });
+    if (!rows.length) { $('obTnMsg').textContent = '品目が 読めませんでした（品名の 列が ある 表か 確かめてください）。'; return; }
+    /* ★ S1207-林-09（2026-12-08）：入れる 先は「この 表は いつの 棚卸ですか」の 年月（開いている 月と ちがえば その月の 表を 読んでから） */
+    const ym = $('obTnYm').value || OB.ym, box = OB.box;
+    if (!/^\d{4}-\d{2}$/.test(ym) || ym > obYmNow()) { $('obTnMsg').textContent = '「この 表は いつの 棚卸ですか」の 年月を 選んでください（先の 月は 選べません）。'; return; }
+    const ymTxt = Number(ym.slice(0, 4)) + '年' + Number(ym.slice(5, 7)) + '月';
+    const key = function (n) { return String(n || '').replace(/[０-９Ａ-Ｚａ-ｚ]/g, function (c) { return String.fromCharCode(c.charCodeAt(0) - 0xFEE0); }).replace(/[\s　・･]/g, '').toLowerCase(); };
+    $('obTnMsg').textContent = ymTxt + 'の 棚卸表を 確かめています…';
+    (ym === OB.ym ? Promise.resolve(d) : gs('officeTana', S.code, box, ym)).then(function (cur) {
+      if (OB.box !== box || OB.kind !== 'tana') return;
+      const old = cur && cur.saved ? (cur.rows || []) : [];
+      const had = {}; old.forEach(function (x) { if (x.q != null) had[key(x.n)] = x.q; });
+      rows.forEach(function (x) { if (x.q === '' && had[key(x.n)] != null) x.q = String(had[key(x.n)]); });
+      if (!confirm(ymTxt + 'の 棚卸表に ' + from + ' ' + rows.length + '件を 入れます。' + (old.length ? '今 ある ' + old.length + '件と 入れ替えます（同じ品名の 数量は 残します）。' : '') + 'よろしいですか？')) { $('obTnMsg').textContent = ''; return; }
+      $('obTnGo').disabled = true; $('obTnMsg').textContent = '入れています…';
+      return gs('officeTanaPut', S.code, box, ym, { rows: rows }).then(function (r) {
+        $('obTnGo').disabled = false; if (OB.box !== box || OB.kind !== 'tana') return;
+        if (ym === OB.ym) { OB.data = r; obDraw(); obNote(); } else obOpen(box, ym, 'tana');   /* 入れた 月を 開く */
+        $('obTnIn').value = ''; $('obTnYm').value = ym;
+        $('obTnMsg').textContent = '✓ ' + ymTxt + 'の 棚卸表に ' + r.rows.length + '品目を 入れました（顧問先が 次の 棚卸を 開くと 品目と 単価が 写ります）';
+      });
+    }).catch(function (e) { $('obTnGo').disabled = false; $('obTnMsg').textContent = '入れられませんでした。' + e.message; });
+  }
+  $('obTnFile').addEventListener('change', function () {
+    const f = this.files && this.files[0]; this.value = ''; if (!f) return;
+    $('obTnMsg').textContent = f.name + ' を 読んでいます…';
+    obTnFileTable(f).then(function (t) { obTnApply(obTnTable(t), f.name + ' の'); }, function (e) { $('obTnMsg').textContent = '読めませんでした。' + e.message; });
   });
+  $('obTnGo').addEventListener('click', function () { obTnApply(obTnParse($('obTnIn').value), '貼り付けた'); });
   $('obCsv').addEventListener('click', function () {
     const d = OB.data; if (!d) return;
     const q = function (v) { v = String(v == null ? '' : v); return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
@@ -10027,7 +10064,7 @@
       tips: ['頭に ▸ が 付いた 1行の 説明は、押すと 全部 読めます（もう一度 押すと 1行に 戻る）', '［📖 操作ガイド］の 窓は 上の 帯を つかんで 好きな 所へ 動かせます（開いた まま ほかの 作業が できます。右下の 角で 大きさも 変えられる）。［↗ 別ウィンドウ］で 別の 窓に 出すと、画面の 横に 並べて 読めます', '［⏺ とりあえず 録りはじめる］… 急ぐ ときは これ。行き先（顧問先か 所内か）は ［⏹ 終わる］ ときに 選ぶ。画面を 開いた 直後（用意が できる 前）は 右下に［🎙 ハヤト］が 出て、押すと その場で 録りはじめる', '小窓（下から 出る 画面・まん中の 窓）が 出て いる ときは、右上に いつも「✕ 閉じる」が 出ます。押すと 閉じます。操作ガイドを 別ウィンドウで 開いた ときも、上に「✕ 閉じる」が 付いて います', '大きな タブの 中に 小タブが ある ところ（売上・売掛＝売掛帳／NSS システム収納／源泉の 納付書／FX4 の 仕訳、経営助言＝助言の チャンス／予算／企業防衛／FAS コンサル／顧問先ごとの 助言／要望・その他、勤怠）は、上の 小タブで 切り替える。下へ スクロールしても 小タブは 上に 残る。パソコンでは 上の 段と 下の 段の あいだに 線が 入る', 'タブは 3つの 棚：日々の仕事（回収資料・試算表・取込ファイル・進捗）／顧問先へ（経営助言・保証・議事録・送付物・顧問先）／事務所（見える化・売上・売掛・勤怠・小口現金。石井さんには 査定・ハヤトの部屋も）。スマホでは 査定・ハヤトの部屋が「所長」、AIの考え方・Google共有ドライブ・改善要望が「道具」の 段に 並ぶ', '［🧩 事務所の アプリ］… 自分の 目標と 評価の 流れ・工数を 手で 入れる・古い アプリ（見るだけ。合体 済み）。［⏱ 工数を 手で 入れる］… 外での 仕事（巡回・訪問・電話）の 時間を 顧問先・業務ごとに 入れる（Ism agent の 中の 時間は ひとりでに 数える）。社長・人事管理者は［✅ 承認 待ちを 見る］、石井さんは［📊 年の 費用対効果］で 顧問先ごとの 売上・工数・人件費・粗利・時間あたり。事務所の 画面で 手を 動かした 時間は 顧問先ごとに ひとりでに 工数として 数える（開きっぱなしは 数えない）', 'ハヤトに 顧問先の ことを 聞く ときは 名前を まるごとか コードで（名字だけで 似た 顧問先が 2つ 以上 あると、ハヤトは 取り違えない ように「どちらですか」と 聞き返す。お金は かからない）。ハヤトは 契約の 台帳（いまの 顧問料・システム料・次の 変更）も 知って いて 答える', '［🎙 ハヤト］… 事務所の AI（AI ハヤト）で、議事録の 録音も ここ 1つ。押すと はじめに「👤 この 顧問先の 議事録」（開いて いる 顧問先が 選ばれて いる。プルダウンで 選び直せる）か「🏢 所内の 議事録（会議・研修・ふだんの 会話）」を 選び、そのまま 聞きはじめる（途中で 画面を 替えても 行き先は 変わらない）。話が 別の 顧問先に 移ったら、録音中の［🔀 この 議事録に 切り替える］か、はっきり「次は ◯◯さん」と 言うと とめずに 切り替わる（それまでの 分は 前の 行き先の 議事録に 入って まとまる）。［⏹ 終わる］→［✓ はい］の あとは すぐ「どの 議事録？」に 戻る。聞いている あいだ「ハヤト、◯◯さんの 試算表を 出して」「ハヤト、この 判断 合ってる？」と 呼ぶと 声と 画面で 答える（顧問先の 議事録の ときは その 顧問先を 前提に 答える）。［⏹ 終わる］で 止めると「◯◯の 議事録で よかったですか？」── 種類・題を 選んで［✓ はい（議事録に 入れて まとめる）］で 議事録に 入り、すぐ エージェントが まとめる（顧問先＝ご報告・巡回の 下書き・カルテ候補・聞くこと。所内＝決まったこと・やること・事務所の 標準の 候補・確かめる こと）。行き先は［🏢 所内に 変える］で 変えられる。［🗑 残さない］は 2回 押して 捨てる。途中で 閉じても 聞いた 文字は その 端末に 残り、次に 押すと 確かめて 入れられる。顧問先の 議事録の ときは 音声も 原本として 残る。話し手は 自動では 分からない（AI が 呼びかけから 推測して 添える）。答えごとに 絵が しぐさを する。［🎨 マイエージェント］で 名前・絵・声（男性／女性・速さ・高さ。［▶ 声を 試す］で 聞ける。Edge なら 自然な 声）を 自分用に（その 名前で 呼ぶと 答える）。録音中は 画面を 消さない。ほかの タブを 見ても・✕ を 押しても 録音は 続く（✕ は 小さく するだけ）。スマホで ほかの アプリに 切り替えた あいだは ブラウザが 聞くのを 休み、戻ると ひとりでに 聞き直す。［▣ 小さくする］で 右下に 小さく、［🔈 声で 答える］で 声の 入り切り。Chrome か Edge で 開く', 'タブを 右クリック →［新しいタブで開く］［別ウィンドウで開く］で 複数の 画面を 並べて 使えます（いまの 顧問先・月分を 引き継ぐ。Ctrl＋クリック・中ボタンでも 新しいタブ）', '紫の枠「📩」のマスは お願いを送ったのに まだ届いていない月分です', '画面が古いときは 上に「新しくなりました」が出ます。［開き直す］で 新しくなります'] },
     Docs: { t: '回収資料・仕訳化', pic: 'g_odocs', lead: '届いた資料を 箱ごとに 確かめ、そのまま エージェントに渡して 仕訳を作り、元帳で 確かめる タブです（前の 回収資料と 仕訳化を 1つに しました）。',
       steps: ['上の［🤖 エージェントに渡す］の 島：月分の 札で 月分、下の 箱の 札の［選ぶ］で 箱・小箱を 選んで［🤖 新規に渡す］（まだ 仕訳の ない 月）か［🧪 答え合わせ付きで渡す］（研究）。できた zip は 島の 中の［⬇ ダウンロード］。zip を Claude Code に 投げる だけで よい（指示は 要らない。zip の 中に Claude への 指示が 入っている。zip は 共有ドライブの 1回ぶんの フォルダ G:\\共有ドライブ\\…\\_エージェントに渡す に できている。ダウンロード 不要）。ブラウザの Claude Code は［⬇ 全部まとめてダウンロード］で 保存して 添付', 'できあがりは Claude Code が 同じ フォルダの「結果」に 置けば アプリが ひとりでに 拾う（［📂 フォルダの できあがりを 拾う］でも）。ほかに［⬆ できあがりを戻す］か 島へ ドラッグ。半年・1年・気づき・書面添付 などは［⚙ ほかの渡し方（半年・1年・気づき・書面添付 など）］', '右の［📗 元帳チェック］の 島：［📗 元帳で確かめる・直す］［📥 結果と学び］［📊 試算表へ］［📤 取込ファイルへ］。しまってある 辞書の 画面は［📇 辞書の画面を開く］', '上で 顧問先を選ぶと 箱の一覧（📦 毎月の箱／🗓 スポットの箱／📁 事務所の箱）。箱を押すと その中（年分 › 月分）。［‹ 箱の一覧へ］で 戻る。［▤ すべての箱を 並べて見る］で 箱を またいで さがす', '中に 小箱が ある 箱を 押すと 顧問先の 画面と 同じく 小箱の 札が 出る（小箱の 中で 年分 › 月分）', '📁 事務所の箱 … 返済予定表・概算減価償却の一覧表 など 通年の 参照資料を［＋ ファイルを 入れる］（顧問先からは 見えない・エージェントの zip に いつも 入る）。名前は［⚙ 事務所の箱を 決める］', 'まとまった PDF（スキャナで 何十枚も 1つに なったもの）は 大きく見るで［✂ 1ページずつに分ける］。1ページ ＝ 1つの 資料に なり、元の PDF は 破棄したものへ（戻せます）', '赤い枠の［⚠ 二重では？］… 先に届いた写真と 同じ写真・同じ日付と金額と相手・同じ字（日付・合計）。二重なら その写真を 破棄、ちがえば 2回押して「二重ではない」（顧問先には 聞かない）', '写真を押すと 大きく見る（← → で前後、Enter で 確認済にして次へ。スマホは 2本指で つまむと 拡大・縮小、拡大中は 指で 動かして 端まで 見られる。上のボタンは 折り返して 全部 並ぶ。［⬇ 保存］で その書類を パソコン・スマホに保存。［↗ 別ウィンドウ］の 大きく見る にも［⬇ 保存］）', '選んで 下の帯から［✓ 確認済］［⊘ 対象外にする］［📎 まとめる］［↪ 別の箱へ移す］［破棄］', '「顧問先が削除」の写真は［↩ 戻す］で 元に戻る（顧問先の画面にも もう一度 出る。お知らせは 出ない）。選んで まとめて戻すときは 下の帯の［↩ 顧問先の削除を戻す］。送る前に消したもの・ページに分けた／束ねた 元は 戻せない', '［PDF切り出し］［🖨 印刷］［✉ Gmailに添付］で 外へ', '［📂 フォルダへ写す］で Google共有ドライブの 好きなフォルダへ コピー', '［🤖 エージェントに渡す（zip）］で その月分の材料を zip に（自分の Claude Code に渡して 仕訳を作ってもらう）', '試算表の［📈 気づき］は 月次のあと、巡回監査の前に 1回（社長面談の 論点の下書き）。資料が多くて zip に 入りきらないときは「半年分」で 2回に 分ける', '戻した結果は［📥 結果と学び］で 見る。学びは ✓ して カルテへ（次の zip から エージェントに 渡る）。年一の先は「1年分」に ✓、試算表からの 社長面談の論点は［📈 気づき（試算表から）］', '［📚 事務所の標準体系］で 記帳の考え方・科目の標準・企業防衛の考え方を 自分の Claude Code に 入れておく（分からないことは そこで 聞く）', '［✅ 要る資料のチェック表］で その顧問先の 要る資料を そろえてから 投げる（はじめは［過去の仕訳からの案］を ✓ して 足す。毎月の ✗ は［📨 足りない資料を 顧問先に お願い］）', '月別減価償却確認表・返済予定表 などは［🤖 エージェントに渡す（zip）］→［📎 事務所の資料（通年）］に 足す（月に しばられず zip に いつも入る）', '書面添付の下書き・標準保障額・格付けは［🤖 エージェントに渡す（zip）］の［📝 書面添付の下書き］［🛡 標準保障額］［🏦 格付け］。様式・算定書・Fプラスの資料は［📎 事務所の資料（通年）］→［📚 事務所共通の資料］に 入れておく', 'Claude Code の できあがりは zip にして［🤖 エージェントに渡す（zip）］→［⬆ できあがりを戻す］で 戻す（エージェント研究 1回として 集計に 数える）', '戻したら［📗 元帳で確かめる］… TKC と同じ形（月別の残高 → 口座別 → 総勘定元帳 → 伝票）。伝票は 左に 写真（預金は 通帳の行）、右に 10行。Enter で ✓ して 次の伝票・0 で 前・T（F2）で 訂正・1・2 で エージェントの 別の案・Esc で 戻る。全部 ✓ で［📤 取り込みファイルにする］（FX の 一括読み込み。使った箱は 処理済ボックスへ）', '元帳の［損益計算書］は［税込］［税抜］を 選べる（税抜は 消費税を 四捨五入で 引く＝FX の 税抜経理と 同じ。総勘定元帳も 同じ 向き）。預金・現金の 残高は 出納帳の 前月繰越、ほかの 貸借は 取り込んだ 試算表の 月末に 合わせる'],
-      tips: ['📦 棚卸表 … 上の「補助簿」の 帯の 📦 で 顧問先が 書いた 棚卸表（分類ごとの 小計・シロップ以外／シロップ／合計・CSV）。下の 欄に Excel の 分類・品名・単価 を 貼り付けて［この 品目で 入れ替える］で 品目を 入れられます（同じ品名の 数量は 残ります）', '顧問先から「入力しました」と 来たら … 上の「補助簿」の 帯の［🕘 最近 書いたもの］を 押すと、最近 60日に 顧問先が 書いた 補助簿が 新しい順に 並びます（いつ・どの箱・何日の分・ひとこと）。行を 押すと その月の 補助簿が 開きます', '資料を 選ぶ … ［選ぶ］を押さなくても、Ctrl（Mac は ⌘）＋押す で 1つずつ、Shift＋押す で 前に押したものから ここまで まとめて、何もない所から マウスで 囲んでも 選べます（Ctrl・Shift を押しながら 囲むと 足す。DocuWorks と 同じ）', '［🗂 束ねる］… 下の バー（［↗ 別ウィンドウ］では 上の 帯。札を Ctrl＋押す で 束ねたい順に 選ぶ）で 選んだ 書類（PDF・写真・まとめた書類）を 選んだ順に 1つの PDF に（DocuWorks と 同じ。書きこみ・ハンコも 写る。元は 破棄したもの へ・戻せる）。［✂ ばらす］… 何ページもある PDF を 1ページずつに（元の PDF は 破棄したもの へ。別ウィンドウでは 何ページもある PDF の 札にも［✂ ばらす］）。まとめた書類を 選ぶと 1枚ずつに 戻す', '補助簿の 🧾 店舗売上日報は、日の行を 押すと 左に その日の 売上合計レシート・右に 顧問先が 入れた 内訳が 並びます。見比べて 仕訳を 入れたら［✓ 確認済にして次へ］（レシートの 写真が 確認済に なり 次の 日へ。一覧の 日付に ✓）。Enter＝確認済にして次へ／0＝1日 戻って 外す／← →＝見るだけで 前後へ', '補助簿の 🍸 売上日報は、行を 押すと 下の 欄で 直せます（AI が 作った 🤖 の日を 正しい 売上表に 合わせる など）。［この日を 保存］で 保存（現金は 1日の売上 − キャッシュレス）。🤖 の日を 直すと AI が その顧問先の 直しを 覚えて 次から 読むときに 使います（メモに 直した わけを 書くと 伝わります）', '赤い「NEW」… 前に その箱を 開いたあとに 顧問先から 届いた資料（札の 届いた日時の 前）。箱の一覧には 箱ごとに「NEW 3」。自分が その箱を 開くまで 消えません（🔔 お知らせを 押しただけ・［すべて既読にする］では 消えません）。札を 見たら 🔔 お知らせも 見たことになります。［↗ 別ウィンドウ］の 札にも 状態の 前に 赤い「NEW」。見ている あいだは NEW のまま、顧問先を 替えるか 開き直すと 消えます（自分の担当・補助担当の顧問先・直近30日。事務所が 入れたもの・確認済には 付きません）', '日ごとの箱（売上伝票など）は、日を選ばずに 届いたものも AI が 日付を読んで その日に並べます（札の左上に「🤖 10/12」。ちがう月の日付なら その月分へ移します）。別ウィンドウで 開いても 同じように 日ごとの見出しで 並びます。前から届いていて 日の無いものは 月分の見出しの［🤖 日付を読む］で 読めます（1回に 25件まで・1枚 0.03〜0.05円ほど）。手書きの日付を先に読み、夜0時すぎに出した 日計は 前の日に並べます', '日付を 人が付けた（直した）月分は、見出しの［🤖 日付の読み方を確かめる］で AI に もう一度読ませて 何件 合ったかを 数えられます（日は 書きかえません）。ちがったものは「AI → 正しい日」で 知らせ、覚えて 次から AI に 伝えます。🤖 の日を 直したときも 同じように 覚えます', '日ごとの箱の写真を 押して 大きく見ると、上の帯の左に 何月何日の伝票か（📅 10月3日（土）。🤖 は AI が読んだ日・日が無ければ 赤い「📅 日付なし」）。ちがうときは 右の欄で 正しい日を選ぶと すぐ直ります（ちがう月の日なら その月分へ移ります。確定済みでも 直せます）。［↗ 別ウィンドウ］の 大きく見る でも 同じです', 'パソコンのファイルは 箱へ ドラッグ＆ドロップで入れられます（フォルダごと落とすと 中のファイルが全部入ります）', '🍸 売上日報（現金）の 箱は 上の「補助簿」の［🤖 写真から日報］か、売上伝票の 箱を 開いたときの 見出しの［🤖 写真から 売上日報を まとめて作る］（どちらも 同じ）で 月の 小窓を 開き、［‹ 前の月］［次の月 ›］で 作る月を 選んで［🤖 写真から ◯月分の 売上日報を まとめて作る］を 押すと、日報が まだ無い日（数字が 1つも 入っていない日）の 売上伝票・日計の 写真を AI が 読んで 1日ずつ 作ります（届いた 写真だけ。書いてある日は さわりません。日付の 無い 写真は 伝票の 日付を 読んで その日に 入れます）。作った日は 🤖 の 印。顧問先が 確かめて 保存すると 消えます', '書きこむ道具に ➜ 矢印・◯ 丸（顧問先と そろえた）。日付印は［🔴 ハンコ］。ハンコの色は ハンコを選んでから 上の色（赤・黒・青…・🎨）で、大きさは ハンコの帯の 左の「大きさ 小・中・大・特大」で 押す前に選べます（この端末が覚える。押したハンコを選んで 変えても よい）。登録した画像のハンコは［🎨 画像のハンコも この色で］を入れると 選んだ色で塗って押せます（もう一度押すと 元の色）。最後に使った道具と色は 次に［書きこむ］を押したとき そのまま選んであります（置いたら外れるのは これまでどおり）。別ウィンドウの「🔎 名前・中の文字で探す」で 名前・メモ・下書き・写真や PDF の字（Google ドライブの 無料の文字起こし。マイナンバーは 読まない）から 絞れます。札の下の 丸を押すと 色のラベル（要確認・あとで・済み）を付けて 色で絞れます（顧問先の画面にも 同じ色が出ます）。PDF の札には 本当のページ数', '書きこみは［↶ 元に戻す］［↷ やり直す］（Ctrl＋Z／Ctrl＋Y）。［✍ ペン］で なぞったとおりの 手書きの線（顧問先と そろえた）。［📋 書いたもの］で 一覧（押すと そこへ飛んで 選ぶ）。別ウィンドウで 大きく見ると 左に ページの一覧（押すと そのページ・つかんで 順番）。［✂ このページを外す］［🗑 このページだけ］［↻ 回す］も。別ウィンドウで 札を選んで［🔴 選んだ書類に 受付印］を押すと まとめて押せます。別ウィンドウの 名前・まとめる・バラす も Ctrl＋Z で 元に戻せます', '🗒 付箋（FX クラウドの 付箋と 同じ）… 札の 左上の［🗒］を 押すと 小窓が 出るので メモを 書いて［OK］（Ctrl＋Enter でも）。付箋の ある 札は［🗒］が 青くなり、マウスを 乗せると 中身と 付けた人・日時が ふきだしで 出ます（札の 下にも 1行）。直す・消すは もう一度 押して 書き直すか［はがす］。📎 まとめた書類は 見出しの［🗒］で 書類に 1つ。選んで 下の帯の［🗒 付箋］（右クリックの［🗒 付箋を貼る］でも）で まとめて 同じ 付箋。箱の 札に「🗒 付箋 3」、箱の 中の 上の［🗒 付箋のある書類だけ］で 絞れます。大きく見る・［↗ 別ウィンドウ］・仕訳化の 伝票にも 出て、エージェントにも 渡ります。写真には 何も 書かず、事務所の中だけの メモです（顧問先の画面には 出ません）', '名前を付ける … 1枚ずつの 資料は 札の下の 名前を 押して 書き換え Enter。📎 まとめた書類（何枚かで1つ）は 上の札の 横の［🏷 名前を付ける］（右クリックの［🏷 書類に名前を付ける］・大きく見るの 上の帯・［↗ 別ウィンドウ］の 札の「📎 ◯枚」でも）。札が「📎 名前（6枚）」になり、顧問先の画面にも 同じ名前が出て、PDF 切り出しの ファイル名にもなる（40字まで。空にすると消える）', 'キーボード（DocuWorks と同じ）：Shift＋押す＝前に押した札から まとめて選ぶ／Ctrl＋A＝全部選ぶ／F2＝選んだ1つの名前を書き換え／Esc＝選ぶのをやめる。大きく見るでは PageUp・PageDown・Home（最初）・End（最後）。札の大きさは 下の「札の大きさ」か Ctrl＋ホイール', '破棄したものは［破棄したもの］から戻せます。消す前に 写真を 押すか［🔍 大きく見る］で 中身を 確かめられます（ホイール・［🔍＋］［🔍－］で 拡大、つかんで 動かす、← → で 前後、Esc で 閉じる。PDF は そのまま 拡大できる）。そこから［戻す］［ドライブから完全に消す］も できます。選ぶのは 札の 右上の ○（Ctrl・Shift＋押す でも）', '写真を 大きく見ている ときに 上の帯の［⊘ 対象外］で その写真を 対象外に（もう一度 押すと 対象に戻す。次へは 行かない。テンキーの 1 は 対象外にして 次へ）', '先に届いた 写真と 同じに 見えるものは 札の下と 大きく見る の 上の帯に［⚠ 二重では？］（大きく見る では 押すと 先に届いた ほうを 開く）。届いた 写真の 字は ひとりでに 読んでおくので、撮り直した 写真にも 数分で 付きます', '［✏ 書きこむ］で 文字・線・枠・ハンコ（事務所だけ）', '文字の 背景・枠線（DocuWorks と同じ）… 書きこむ帯の［背景 ▾］［枠線 ▾］で 色（16色・なし・その他の色で 自由に）と 枠線の 太さ（1〜13pt）。選んでいる文字に効き、これから書く文字にも 続けて付きます（この端末が覚える。外すときは［なし］）', '回す … 書いたものを 押して選ぶと 上に 丸い つまみ。つかんで ぐるっと 回せます（Shift を押しながら＝15°ずつ。0・45・90° の近くは 吸いつく）。選んだときの 帯の［↺］［↻］で 15°ずつ（Shift＋押す＝1°）、角度の欄に 数字を打って Enter でも。下線・矢印は 両端が回る。印刷・PDF にも その向きで 入ります', '書きこむ途中でも［🔍＋］［🔍－］・ホイール（PDF は Ctrl＋ホイール）で 拡大・縮小。拡大中に 道具を選んでいなければ つかんで動かす。別ウィンドウで書きこむときも［🔍＋］［🔍－］［元の大きさ］'] },
+      tips: ['📦 棚卸表 … 上の「補助簿」の 帯の 📦 で 顧問先が 書いた 棚卸表（分類ごとの 小計・シロップ以外／シロップ／合計・CSV）。下の「この 表は いつの 棚卸ですか」で 年月を 選び、［📗 Excel・CSV から 取り込む］で 前の 棚卸表の Excel（すべての シート）か CSV を 選ぶと 品目（分類・品名・単価。数量も あれば）が 入ります。見出しの 行（品名・単価・分類か 商品コード）で 列を 読み、分類が 空の 行は 上と 同じ 分類。選んだ 月の 棚卸表に 入り、その月を 開きます。前の 棚卸の 年月に 入れると、顧問先の 次の 棚卸に 品目と 単価が 写ります。欄に 貼り付けて［この 品目で 入れ替える］でも 入れられます（同じ品名の 数量は 残ります）', '顧問先から「入力しました」と 来たら … 上の「補助簿」の 帯の［🕘 最近 書いたもの］を 押すと、最近 60日に 顧問先が 書いた 補助簿が 新しい順に 並びます（いつ・どの箱・何日の分・ひとこと）。行を 押すと その月の 補助簿が 開きます', '資料を 選ぶ … ［選ぶ］を押さなくても、Ctrl（Mac は ⌘）＋押す で 1つずつ、Shift＋押す で 前に押したものから ここまで まとめて、何もない所から マウスで 囲んでも 選べます（Ctrl・Shift を押しながら 囲むと 足す。DocuWorks と 同じ）', '［🗂 束ねる］… 下の バー（［↗ 別ウィンドウ］では 上の 帯。札を Ctrl＋押す で 束ねたい順に 選ぶ）で 選んだ 書類（PDF・写真・まとめた書類）を 選んだ順に 1つの PDF に（DocuWorks と 同じ。書きこみ・ハンコも 写る。元は 破棄したもの へ・戻せる）。［✂ ばらす］… 何ページもある PDF を 1ページずつに（元の PDF は 破棄したもの へ。別ウィンドウでは 何ページもある PDF の 札にも［✂ ばらす］）。まとめた書類を 選ぶと 1枚ずつに 戻す', '補助簿の 🧾 店舗売上日報は、日の行を 押すと 左に その日の 売上合計レシート・右に 顧問先が 入れた 内訳が 並びます。見比べて 仕訳を 入れたら［✓ 確認済にして次へ］（レシートの 写真が 確認済に なり 次の 日へ。一覧の 日付に ✓）。Enter＝確認済にして次へ／0＝1日 戻って 外す／← →＝見るだけで 前後へ', '補助簿の 🍸 売上日報は、行を 押すと 下の 欄で 直せます（AI が 作った 🤖 の日を 正しい 売上表に 合わせる など）。［この日を 保存］で 保存（現金は 1日の売上 − キャッシュレス）。🤖 の日を 直すと AI が その顧問先の 直しを 覚えて 次から 読むときに 使います（メモに 直した わけを 書くと 伝わります）', '赤い「NEW」… 前に その箱を 開いたあとに 顧問先から 届いた資料（札の 届いた日時の 前）。箱の一覧には 箱ごとに「NEW 3」。自分が その箱を 開くまで 消えません（🔔 お知らせを 押しただけ・［すべて既読にする］では 消えません）。札を 見たら 🔔 お知らせも 見たことになります。［↗ 別ウィンドウ］の 札にも 状態の 前に 赤い「NEW」。見ている あいだは NEW のまま、顧問先を 替えるか 開き直すと 消えます（自分の担当・補助担当の顧問先・直近30日。事務所が 入れたもの・確認済には 付きません）', '日ごとの箱（売上伝票など）は、日を選ばずに 届いたものも AI が 日付を読んで その日に並べます（札の左上に「🤖 10/12」。ちがう月の日付なら その月分へ移します）。別ウィンドウで 開いても 同じように 日ごとの見出しで 並びます。前から届いていて 日の無いものは 月分の見出しの［🤖 日付を読む］で 読めます（1回に 25件まで・1枚 0.03〜0.05円ほど）。手書きの日付を先に読み、夜0時すぎに出した 日計は 前の日に並べます', '日付を 人が付けた（直した）月分は、見出しの［🤖 日付の読み方を確かめる］で AI に もう一度読ませて 何件 合ったかを 数えられます（日は 書きかえません）。ちがったものは「AI → 正しい日」で 知らせ、覚えて 次から AI に 伝えます。🤖 の日を 直したときも 同じように 覚えます', '日ごとの箱の写真を 押して 大きく見ると、上の帯の左に 何月何日の伝票か（📅 10月3日（土）。🤖 は AI が読んだ日・日が無ければ 赤い「📅 日付なし」）。ちがうときは 右の欄で 正しい日を選ぶと すぐ直ります（ちがう月の日なら その月分へ移ります。確定済みでも 直せます）。［↗ 別ウィンドウ］の 大きく見る でも 同じです', 'パソコンのファイルは 箱へ ドラッグ＆ドロップで入れられます（フォルダごと落とすと 中のファイルが全部入ります）', '🍸 売上日報（現金）の 箱は 上の「補助簿」の［🤖 写真から日報］か、売上伝票の 箱を 開いたときの 見出しの［🤖 写真から 売上日報を まとめて作る］（どちらも 同じ）で 月の 小窓を 開き、［‹ 前の月］［次の月 ›］で 作る月を 選んで［🤖 写真から ◯月分の 売上日報を まとめて作る］を 押すと、日報が まだ無い日（数字が 1つも 入っていない日）の 売上伝票・日計の 写真を AI が 読んで 1日ずつ 作ります（届いた 写真だけ。書いてある日は さわりません。日付の 無い 写真は 伝票の 日付を 読んで その日に 入れます）。作った日は 🤖 の 印。顧問先が 確かめて 保存すると 消えます', '書きこむ道具に ➜ 矢印・◯ 丸（顧問先と そろえた）。日付印は［🔴 ハンコ］。ハンコの色は ハンコを選んでから 上の色（赤・黒・青…・🎨）で、大きさは ハンコの帯の 左の「大きさ 小・中・大・特大」で 押す前に選べます（この端末が覚える。押したハンコを選んで 変えても よい）。登録した画像のハンコは［🎨 画像のハンコも この色で］を入れると 選んだ色で塗って押せます（もう一度押すと 元の色）。最後に使った道具と色は 次に［書きこむ］を押したとき そのまま選んであります（置いたら外れるのは これまでどおり）。別ウィンドウの「🔎 名前・中の文字で探す」で 名前・メモ・下書き・写真や PDF の字（Google ドライブの 無料の文字起こし。マイナンバーは 読まない）から 絞れます。札の下の 丸を押すと 色のラベル（要確認・あとで・済み）を付けて 色で絞れます（顧問先の画面にも 同じ色が出ます）。PDF の札には 本当のページ数', '書きこみは［↶ 元に戻す］［↷ やり直す］（Ctrl＋Z／Ctrl＋Y）。［✍ ペン］で なぞったとおりの 手書きの線（顧問先と そろえた）。［📋 書いたもの］で 一覧（押すと そこへ飛んで 選ぶ）。別ウィンドウで 大きく見ると 左に ページの一覧（押すと そのページ・つかんで 順番）。［✂ このページを外す］［🗑 このページだけ］［↻ 回す］も。別ウィンドウで 札を選んで［🔴 選んだ書類に 受付印］を押すと まとめて押せます。別ウィンドウの 名前・まとめる・バラす も Ctrl＋Z で 元に戻せます', '🗒 付箋（FX クラウドの 付箋と 同じ）… 札の 左上の［🗒］を 押すと 小窓が 出るので メモを 書いて［OK］（Ctrl＋Enter でも）。付箋の ある 札は［🗒］が 青くなり、マウスを 乗せると 中身と 付けた人・日時が ふきだしで 出ます（札の 下にも 1行）。直す・消すは もう一度 押して 書き直すか［はがす］。📎 まとめた書類は 見出しの［🗒］で 書類に 1つ。選んで 下の帯の［🗒 付箋］（右クリックの［🗒 付箋を貼る］でも）で まとめて 同じ 付箋。箱の 札に「🗒 付箋 3」、箱の 中の 上の［🗒 付箋のある書類だけ］で 絞れます。大きく見る・［↗ 別ウィンドウ］・仕訳化の 伝票にも 出て、エージェントにも 渡ります。写真には 何も 書かず、事務所の中だけの メモです（顧問先の画面には 出ません）', '名前を付ける … 1枚ずつの 資料は 札の下の 名前を 押して 書き換え Enter。📎 まとめた書類（何枚かで1つ）は 上の札の 横の［🏷 名前を付ける］（右クリックの［🏷 書類に名前を付ける］・大きく見るの 上の帯・［↗ 別ウィンドウ］の 札の「📎 ◯枚」でも）。札が「📎 名前（6枚）」になり、顧問先の画面にも 同じ名前が出て、PDF 切り出しの ファイル名にもなる（40字まで。空にすると消える）', 'キーボード（DocuWorks と同じ）：Shift＋押す＝前に押した札から まとめて選ぶ／Ctrl＋A＝全部選ぶ／F2＝選んだ1つの名前を書き換え／Esc＝選ぶのをやめる。大きく見るでは PageUp・PageDown・Home（最初）・End（最後）。札の大きさは 下の「札の大きさ」か Ctrl＋ホイール', '破棄したものは［破棄したもの］から戻せます。消す前に 写真を 押すか［🔍 大きく見る］で 中身を 確かめられます（ホイール・［🔍＋］［🔍－］で 拡大、つかんで 動かす、← → で 前後、Esc で 閉じる。PDF は そのまま 拡大できる）。そこから［戻す］［ドライブから完全に消す］も できます。選ぶのは 札の 右上の ○（Ctrl・Shift＋押す でも）', '写真を 大きく見ている ときに 上の帯の［⊘ 対象外］で その写真を 対象外に（もう一度 押すと 対象に戻す。次へは 行かない。テンキーの 1 は 対象外にして 次へ）', '先に届いた 写真と 同じに 見えるものは 札の下と 大きく見る の 上の帯に［⚠ 二重では？］（大きく見る では 押すと 先に届いた ほうを 開く）。届いた 写真の 字は ひとりでに 読んでおくので、撮り直した 写真にも 数分で 付きます', '［✏ 書きこむ］で 文字・線・枠・ハンコ（事務所だけ）', '文字の 背景・枠線（DocuWorks と同じ）… 書きこむ帯の［背景 ▾］［枠線 ▾］で 色（16色・なし・その他の色で 自由に）と 枠線の 太さ（1〜13pt）。選んでいる文字に効き、これから書く文字にも 続けて付きます（この端末が覚える。外すときは［なし］）', '回す … 書いたものを 押して選ぶと 上に 丸い つまみ。つかんで ぐるっと 回せます（Shift を押しながら＝15°ずつ。0・45・90° の近くは 吸いつく）。選んだときの 帯の［↺］［↻］で 15°ずつ（Shift＋押す＝1°）、角度の欄に 数字を打って Enter でも。下線・矢印は 両端が回る。印刷・PDF にも その向きで 入ります', '書きこむ途中でも［🔍＋］［🔍－］・ホイール（PDF は Ctrl＋ホイール）で 拡大・縮小。拡大中に 道具を選んでいなければ つかんで動かす。別ウィンドウで書きこむときも［🔍＋］［🔍－］［元の大きさ］'] },
     In: { t: '仕訳化', pic: 'g_oin', lead: '届いた資料を エージェントに渡して 仕訳を作り、元帳で 確かめて 確定する タブです（AI 下書きは 止めました）。',
       steps: ['上の 札で 月分（「◯月分（一括）」で その月分を まとめて）と 箱・小箱を 選ぶ（いくつでも。［全部の箱］で 戻す）', '帯の［🤖 新規に渡す］（まだ 仕訳の ない 月）か［🧪 答え合わせ付きで渡す］（もう 仕訳の ある 月・研究）。その場で zip が できる（マイナンバーの書類は 入りません）', '直すのは［📗 元帳で確かめる・直す］から 手で（T／F2 で 訂正）。辞書で 仕訳する 画面は しまってあります（［📇 辞書の画面を開く］で 出せる）', '確定したものは［取込ファイル］タブへ', '［🤖 エージェントに渡す（zip）］で できた zip は 帯の 右上の［⬇ ダウンロード］で その場で 保存（30MB を 超えるときは 1／2・2／2 に 分かれるので 両方 落として 同じ フォルダに 展開）', 'エージェントは 上の帯で：［🤖 エージェントに渡す（zip）］→ 自分の Claude Code に 渡す → できあがりの zip を［⬆ できあがりを戻す］か 帯へ ドラッグ → ［📥 結果と学び］［📗 元帳で確かめる］（TKC と 同じ 伝票の形・Enter で ✓ して 次へ。写真は 先に 読んでおくので 速く 押しても 追いつきます）'],
       tips: ['スマホの［📗 元帳で確かめる］は 上から 下（上に 科目・下に 元帳／上に 写真・下に 伝票）。下の［✓ 次へ］［‹ 前］［✎ 訂正］［案1］［案2］［↩ 戻る］で 進みます', 'その顧問先だけの 決まりは［AIの考え方］へ'] },
@@ -19401,8 +19438,18 @@ function mapStaffToEmps(staff){
    *   今週（月曜〜）・今月・今年 の 3つ。立てる ときに「どう なったら 達成か」も 自分で 書く。週・月は 挑戦の 記録の「できた」で、年は アプリの 数字（選んだ もの）で 進みを 見る */
   const SG_SPAN = [['week', '今週の 目標', '週の はじめ（月曜）に 立てる'], ['month', '今月の 目標', '月の はじめに 立てる'], ['year', '今年の 目標', '年の はじめに 立てる']];
   /* ★ 2026-12-06 石井「自分の Claude と 相談して 答えを 貼れば お金は 要らない」：アプリが まとめた 文を 写す */
-  function sgCopy(text, say) { const ok = function () { say('✓ 写しました。自分の Claude に 貼って 相談し、答えを 貼り戻して ください。'); };
-    (navigator.clipboard && window.isSecureContext ? navigator.clipboard.writeText(text) : Promise.reject()).then(ok, function () { window.prompt('写して ください（全部 選んで コピー）', text); ok(); }); }
+  /* ★ 2026-12-08 柳田さん「［Claude に 相談する 文を 写す］を 押しても 何も 出ない。出るのを 早く」：
+     押した その場で 窓を 出す（文は 届いたら 入る）。写せなければ 窓の［コピーする］（押した その場で 写すので 確か）。相談の 文は 開いた ときに 先に 作って おく */
+  function sgDlg(p, say) { const d = el('div', 'mdlg sgdlg'); d.setAttribute('role', 'dialog'); d.setAttribute('aria-modal', 'true'); d.setAttribute('aria-label', 'Claude に 貼る 文');
+    d.innerHTML = '<div class="mbox"><h3>🧠 Claude に 貼る 文<button type="button" class="ghost x">✕ 閉じる</button></h3><p class="formula sgdM" role="status">文を 作って います…</p><textarea class="sgdT" readonly rows="14" placeholder="作って います…"></textarea><div class="toolbar"><button type="button" class="ok sgdC" disabled>コピーする</button><span class="formula">→ 自分の Claude に 貼って 相談 → 答えを アプリに 貼り戻す</span></div></div>';
+    document.body.appendChild(d); const T = d.querySelector('.sgdT'), M = d.querySelector('.sgdM'), C = d.querySelector('.sgdC');
+    const close = function () { d.remove(); document.removeEventListener('keydown', esc1); }, esc1 = function (e) { if (e.key === 'Escape') close(); };
+    d.querySelector('.x').onclick = close; d.onclick = function (e) { if (e.target === d) close(); }; document.addEventListener('keydown', esc1);
+    const copy = function (auto) { const ok = function () { M.textContent = '✓ 写しました。自分の Claude に 貼って 相談し、答えを 貼り戻して ください（この 窓は 閉じて よい）。'; if (say) say('✓ 写しました。自分の Claude に 貼って 相談し、答えを 貼り戻して ください。'); };
+      const ng = function () { let r = false; try { T.focus(); T.select(); r = document.execCommand('copy'); } catch (e) {} if (r) ok(); else M.textContent = auto ? '［コピーする］を 押して ください（または 文を 全部 選んで Ctrl＋C）。' : '写せませんでした。文を 全部 選んで Ctrl＋C で 写して ください。'; };
+      (navigator.clipboard && window.isSecureContext ? navigator.clipboard.writeText(T.value) : Promise.reject()).then(ok, ng); };
+    C.onclick = function () { copy(false); };
+    Promise.resolve(p).then(function (q) { if (!d.isConnected) return; T.value = q.text; C.disabled = false; T.scrollTop = 0; copy(true); }, function (e) { M.textContent = e.message; }); }
   function stGoalBox(w, year) { const box = el('div', 'card stgoal'); box.innerHTML = '<h2>🎯 わたしの 目標（自分で 宣言）</h2><div class="toolbar formula">目標は 最終地点に 置いて 自分で 宣言します（今週・今月・今年）。相談・進み具合・振り返りは 自分の Claude と（アプリが 方針と 記録を まとめた 文を 写します → 答えを 貼り戻す）。途中経過は 挑戦の 記録へ。ハヤトは 議事録からも 動きを 記録します。届かなく ても 挑戦は ○、宣言して 何も しないと ✕。宣言した 数は 下げられません。</div><div class="sgl">読んで います…</div>'; w.prepend(box);
     const L = box.querySelector('.sgl');
     const draw = function (r) { (r.goals || []).forEach(function (g) { const sp = g.span || 'year', k = String(g.pkey || g.year), n = String((r.now || {})[sp] || ''); g.ended = n && k < n; }); const y = function (v) { return Math.round(Number(v || 0)).toLocaleString(); }, N = r.now || {}, md = function (d) { return Number(String(d).slice(5, 7)) + '/' + Number(String(d).slice(8, 10)); };
@@ -19420,11 +19467,18 @@ function mapStaffToEmps(staff){
         const fm = function () { return { year: year, span: sp, title: S.querySelector('.sgT').value, crit: S.querySelector('.sgC').value, target: S.querySelector('.sgN').value, area: S.querySelector('.sgArea').value, plan: S.querySelector('.sgP').value, claude: S.querySelector('.sgPaste').value }; }, dr = (r.drafts || {})[sp];
         if (dr) { S.querySelector('.sgT').value = dr.title || ''; S.querySelector('.sgC').value = dr.crit || ''; if (dr.target > 0) S.querySelector('.sgN').value = dr.target; if (dr.area) S.querySelector('.sgArea').value = dr.area; S.querySelector('.sgP').value = dr.plan || ''; S.querySelector('.sgPaste').value = dr.claude || ''; S.querySelector('.sgnew').open = true; msg('下書きを 開きました（' + String(dr.at || '').slice(5) + ' に 保存）。続きを 書いて［宣言する］'); if (dr.claude) setTimeout(function () { S.querySelector('.sgPaste').dispatchEvent(new Event('input')); }, 0); }
         S.querySelector('.sgDraft').onclick = function () { const b = this, f = fm(); if (!(f.title + f.crit + f.plan + f.claude).trim()) { msg('下書きに 残す ことが まだ 書かれて いません。'); return; } b.disabled = true; msg('保存して います…'); gs('goalDraft', f).then(function (q) { draw(q); toast('✓ 下書きを 保存しました（まだ 宣言は して いません）'); }, function (e) { b.disabled = false; msg(e.message); }); };
-        S.querySelector('.sgAsk').onclick = function () { const b = this; b.disabled = true; gs('goalPrompt', 'make', { span: sp, title: S.querySelector('.sgT').value, crit: S.querySelector('.sgC').value, plan: S.querySelector('.sgP').value, area: S.querySelector('.sgArea').value, target: S.querySelector('.sgN').value }).then(function (q) { b.disabled = false; sgCopy(q.text, msg); }, function (e) { b.disabled = false; msg(e.message); }); };
+        /* 相談の 文の ひな形（入れた 文字の 所だけ しるし）を 開いた ときに 先に 作って おく → 押したら すぐ 埋めて 出す */
+        const MK = '\u2063', mk = function (k) { return MK + k + MK; }; let tpl = null;
+        const getTpl = function () { return tpl || (tpl = gs('goalPrompt', 'make', { span: sp, title: mk('T'), crit: mk('C'), plan: mk('P'), target: mk('N'), area: '' }).catch(function (e) { tpl = null; throw e; })); };
+        const fill = function (q) { const t = String(q && q.text || ''); if (t.indexOf(mk('T')) < 0 || t.indexOf('- 何の 目標か：\n') < 0) return null; const al = (r.areas.find(function (a) { return a.key === S.querySelector('.sgArea').value; }) || {}).lbl || '';
+          const v = function (c) { return (String(S.querySelector(c).value || '') || '（まだ）').replace(/(\d[\s-]?){12}/g, '（12けた）'); };
+          return { text: t.split(mk('T')).join(v('.sgT')).split(mk('C')).join(v('.sgC')).split(mk('P')).join(v('.sgP')).split(mk('N')).join(v('.sgN')).replace('- 何の 目標か：\n', '- 何の 目標か：' + al + '\n') }; };
+        const nw = S.querySelector('.sgnew'); nw.addEventListener('toggle', function () { if (nw.open) getTpl().catch(function () {}); }); if (nw.open) getTpl().catch(function () {});
+        S.querySelector('.sgAsk').onclick = function () { sgDlg(getTpl().then(fill).catch(function () { return null; }).then(function (q) { return q || gs('goalPrompt', 'make', { span: sp, title: S.querySelector('.sgT').value, crit: S.querySelector('.sgC').value, plan: S.querySelector('.sgP').value, area: S.querySelector('.sgArea').value, target: S.querySelector('.sgN').value }); }), msg); };
         S.querySelector('.sgPaste').addEventListener('input', function () { const t = this.value, ad = S.querySelector('.sgAdv'), v = (t.match(/【方針】\s*(合う|弱い|合わない)/) || [])[1], g = (t.match(/【目標】\s*(.+)/) || [])[1]; ad.innerHTML = (v ? '<span class="sgv' + (v === '合う' ? '' : ' ng') + '">' + esc(v === '合う' ? '◎ 方針に 合う 目標' : v === '弱い' ? '△ もっと 最終地点・具体的に' : '✕ 方針と 合いません') + '</span>' : '') + (g ? ' <b>こう 書くと よい：</b>' + esc(g) + ' <button type="button" class="ghost sm sgUse">この 書き方に する</button>' : ''); const ub = ad.querySelector('.sgUse'); if (ub) ub.onclick = function () { S.querySelector('.sgT').value = g.trim(); }; });
         S.querySelector('.sgGo').onclick = function () { const b = this; if (!S.querySelector('.sgT').value.trim()) { msg('目標を 自分の 言葉で 書いて ください。'); return; } b.disabled = true; gs('goalSave', { year: year, span: sp, pkey: N[sp], area: S.querySelector('.sgArea').value, target: S.querySelector('.sgN').value, title: S.querySelector('.sgT').value, crit: S.querySelector('.sgC').value, plan: S.querySelector('.sgP').value, claude: S.querySelector('.sgPaste').value }).then(function (q) { draw(q); }, function (e) { b.disabled = false; msg(e.message); }); }; });
       L.querySelectorAll('[data-glb]').forEach(function (b) { b.onclick = function () { const id = b.dataset.glb, t = L.querySelector('[data-gll="' + id + '"]').value, d = L.querySelector('[data-gld="' + id + '"]').checked, gg = r.goals.find(function (x) { return x.id === id; }) || {}; b.disabled = true; gs('goalLog', id, t, d, !!gg.ended).then(function (q) { draw(q); }, function (e) { b.disabled = false; toast(e.message); }); }; });
-      L.querySelectorAll('[data-glq]').forEach(function (b) { b.onclick = function () { b.disabled = true; gs('goalPrompt', b.dataset.k, { id: b.dataset.glq }).then(function (q) { b.disabled = false; sgCopy(q.text, toast); }, function (e) { b.disabled = false; toast(e.message); }); }; });
+      L.querySelectorAll('[data-glq]').forEach(function (b) { b.onclick = function () { sgDlg(gs('goalPrompt', b.dataset.k, { id: b.dataset.glq }), toast); }; });
       L.querySelectorAll('[data-glpb]').forEach(function (b) { b.onclick = function () { const id = b.dataset.glpb, t = L.querySelector('[data-glp="' + id + '"]').value; if (!t.trim()) { toast('Claude の 答えを 貼って ください。'); return; } b.disabled = true; gs('goalPaste', id, b.dataset.k, t).then(function (q) { draw(q); }, function (e) { b.disabled = false; toast(e.message); }); }; }); };
     swr('goalMine', [year], draw, function (e) { L.textContent = e.message; }, 'paneGoal'); }
 
