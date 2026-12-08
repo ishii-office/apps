@@ -18,7 +18,7 @@
 <meta name="apple-mobile-web-app-title" content="資料回収 事務所">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#0F6E5C">
-<script>window.__PAGE_VER=1796703788;</script>
+<script>window.__PAGE_VER=1796704000;</script>
 <!-- ==================================================================
      事務所の画面（パソコン・スマホ）。1枚で2つの開き方をする：
        アプリ … https://ishii-office.github.io/apps/collect/office.html
@@ -23537,7 +23537,7 @@ function mapStaffToEmps(staff){
       sel.onchange = function () { gs('komonSet', 'oms:' + oms, { fields: { kubun: sel.value } }).then(function (q) { mtMsg('kmLMsg', '✓ ' + x.name + '：' + (sel.value || '区分なし') + ' に しました'); done(q); }, fail); }; sel.addEventListener('blur', function () { setTimeout(function () { if (td.dataset.on === '1' && document.activeElement !== sel) { td.dataset.on = ''; kmListDraw(); } }, 200); }); } }
   function kmListDraw() { const w = $('kmListOut'); if (!w || !KML.list) return; const q = ($('kmQ').value || '').replace(/[\s　]/g, '').toLowerCase(), off = $('kmOff').value, end = $('kmEndShow').checked, y = function (v) { return Number(v || 0).toLocaleString(); };
     const vw = ($('kmView') && $('kmView').value) || '', odd = function (x) { return (x.hidden || x.end) && x.yearAr > 0; };
-    const L = KML.list.filter(function (x) { if (off && x.office !== off) return false; if (vw === 'todo' && x.chk) return false; if (vw === 'done' && !x.chk) return false; if (vw === 'odd' && !odd(x)) return false; if (vw === 'noop' && x.op != null) return false; if (!end && x.end && !q && vw !== 'odd') return false; return !q || (x.oms + x.name + x.hyoki + x.yomi + x.tanto).replace(/[\s　]/g, '').toLowerCase().indexOf(q) >= 0; });
+    const L = KML.list.filter(function (x) { if (off && x.office !== off) return false; if (vw === 'todo' && x.chk) return false; if (vw === 'done' && !x.chk) return false; if (vw === 'odd' && !odd(x)) return false; if (vw === 'noop' && x.op != null) return false; if (!end && x.end && !q && vw !== 'odd') return false; return !q || (x.oms + x.name + x.hyoki + x.yomi + x.tanto + (x.kicho || '')).replace(/[\s　]/g, '').toLowerCase().indexOf(q) >= 0; });
     /* ★★★ 2026-12-08 石井「事務所ポータルでは 期首時点の 担当など 選べていた。全部 きちんと 移行して」：売上アプリの 顧問先ステータスと 同じ 列
      *   システム収納コード・担当者（サブ）＝今年の 月ごとの 帯（押すと 期首時点の 担当を その場で）・割合（押すと その場で）・自計化／記帳代行（プルダウン）・年間（基本）当年 */
     const yrOf = function (x) { const st = warmPeek('komonGet', ['oms:' + x.oms]); return st && st.yearNow != null ? st.yearNow : null; };
