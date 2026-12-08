@@ -18,7 +18,7 @@
 <meta name="apple-mobile-web-app-title" content="資料回収 事務所">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#0F6E5C">
-<script>window.__PAGE_VER=1796694505;</script>
+<script>window.__PAGE_VER=1796696753;</script>
 <!-- ==================================================================
      事務所の画面（パソコン・スマホ）。1枚で2つの開き方をする：
        アプリ … https://ishii-office.github.io/apps/collect/office.html
@@ -1224,6 +1224,10 @@
   .aiask .no { margin-top: 10px; width: 100%; padding: 10px; border-radius: 10px; border: 1px solid var(--line); background: #fff; font: inherit; cursor: pointer; }
   .rwrap { max-width: none; }   /* ★ S1207-細谷-02（2026-12-07 細谷「AIの考え方の 右に 余白。画面いっぱいに」）：幅の 上限（1250px・中の 説明／ボタン／たたみの 1200px）を 外す */
   #paneRule .note, #paneRule .bar, #paneRule details { max-width: none; }
+  /* ★ S1208-細谷-01（2026-12-08 細谷「AIの考え方の 項目の 文字が 小さすぎて 見にくい」）：灰色の 説明・項目・入れる口の 字を 一回り 大きく・濃く */
+  #paneRule .note { font-size: 14.5px; color: #4a5752; } #paneRule .fxdrop { font-size: 15px; } #paneRule .fxhow summary { font-size: 15px; }
+  #paneRule .mtrow .t b { font-size: 16.5px; } #paneRule .mtrow .t .n { font-size: 14.5px; } #paneRule .mtrow .t .w { font-size: 14.5px; color: #4a5752; margin-top: 3px; }
+  #paneRule .rbox summary { font-size: 16.5px; } #paneRule .fxst { font-size: 14.5px; } #paneRule .tsb-s { font-size: 14px; }
   .rh { margin: 4px 0 6px; } .rh span { font-size: 15px; color: var(--sub); font-weight: 400; }
   .rstat { display: flex; flex-wrap: wrap; gap: 8px; margin: 6px 0; }
   .rstat div { background: var(--a-faint); border: 1px solid var(--line); border-radius: 10px; padding: 6px 12px; font-size: 13.5px; }
@@ -3252,7 +3256,7 @@
     <div class="mtlist" id="mtList" role="list"></div>
     <div class="mthist" id="mtHist">
       <b>過去の仕訳を入れる口（いちばん効く材料）</b>
-      <div class="fxdrop" id="hDrop">会計システムから書き出した 仕訳（CSV・Excel）を ここへドラッグ＆ドロップ。FX の仕訳データ（借方・貸方の科目コードと 金額・摘要の列があるもの）・FX の一括読込 Excel・会計王の仕訳データ（SIWAKE）が読めます。<b>12か月以上</b>（決算をまたぐと なおよい）
+      <div class="fxdrop" id="hDrop">会計システムから書き出した 仕訳（CSV・Excel）を ここへドラッグ＆ドロップ。FX の仕訳データ（借方・貸方の科目コードと 金額・摘要の列があるもの）・FX の仕訳明細（年月日・借方CD の 形）・FX の一括読込 Excel・会計王の仕訳データ（SIWAKE）が読めます。<b>12か月以上</b>（決算をまたぐと なおよい）
         <label class="btn sm">ファイルを選ぶ<input type="file" id="hIn" multiple accept=".csv,.txt,.xls,.xlsx" hidden></label></div>
       <details class="fxhow"><summary>📷 FX の どこから 切り出す？</summary><div class="fxmock" aria-hidden="true"><div class="fxbar"><span>☰ ホーム ＞ 仕訳帳</span><span class="fxic"><i>⚙</i><b title="CSV 切り出し">⇱</b><i>🖨</i><i>?</i></span></div><div class="fxsub">2024年06月01日 〜 2026年10月31日　🔍</div><div class="fxarrow">↑ 右上の この［切り出し］マーク</div></div><p class="note">FX の［仕訳帳］で 期間（月日）を 合わせて 🔍 → 右上の［切り出し］マーク → CSV を ここへ そのまま ドラッグ。何年ぶんでも 1回で よい</p></details>
       <div class="note hstat" id="hStat" role="status"></div>
@@ -22080,6 +22084,8 @@ function mapStaffToEmps(staff){
     const z = function (y, mo, d) { return y + '/' + ('0' + mo).slice(-2) + '/' + ('0' + d).slice(-2); };
     if ((m = s.match(/^(\d{4})[\/.\-年](\d{1,2})[\/.\-月](\d{1,2})/))) return z(m[1], m[2], m[3]);
     if ((m = s.match(/^(\d{4})(\d{2})(\d{2})$/))) return z(m[1], m[2], m[3]);
+    /* ★★ S1208-細谷-03（2026-12-08 細谷「小笠原鈑金の CSV が 入らない」）：FX の 仕訳明細の 年月日は 和暦の 6けた（071202 ＝ 令和7年12月2日） */
+    if ((m = s.match(/^(\d{2})(\d{2})(\d{2})$/)) && Number(m[2]) >= 1 && Number(m[2]) <= 12 && Number(m[3]) >= 1 && Number(m[3]) <= 31) return z(2018 + Number(m[1]), m[2], m[3]);
     if ((m = s.match(/^(?:R|令和)\.?\s*(\d{1,2})[\/.\-年](\d{1,2})[\/.\-月](\d{1,2})/))) return z(2018 + Number(m[1]), m[2], m[3]);
     if ((m = s.match(/^(?:H|平成)\.?\s*(\d{1,2})[\/.\-年](\d{1,2})[\/.\-月](\d{1,2})/))) return z(1988 + Number(m[1]), m[2], m[3]);
     return '';
@@ -22090,12 +22096,12 @@ function mapStaffToEmps(staff){
     h = h.map(function (x) { let v = String(x == null ? '' : x); try { v = v.normalize('NFKC'); } catch (e) {} return v.replace(/[\s　]/g, ''); });
     const f = function (re, not) { return h.findIndex(function (x) { return re.test(x) && !(not && not.test(x)); }); };
     const side = function (p) {
-      return { c: f(new RegExp('^' + p + '(勘定)?科目(コード|CD)$|^' + p + 'コード$')), n: f(new RegExp('^' + p + '(勘定)?科目(名)?$')),
-        s: f(new RegExp('^' + p + '(補助|口座)(科目)?(コード|CD)$')), t: f(new RegExp('^' + p + '(課税区分|税区分)$')), a: f(new RegExp('^' + p + '(取引)?金額$')), r: f(new RegExp('^' + p + '税率$')),
+      return { c: f(new RegExp('^' + p + '(勘定)?科目(コード|CD)$|^' + p + '(コード|CD)$')), n: f(new RegExp('^' + p + '(勘定)?科目(名)?$')),
+        s: f(new RegExp('^' + p + '(補助|口座)(科目)?(コード|CD)?$')),   /* S1208-細谷-03：仕訳明細の「借方CD」「借方補助」 */ t: f(new RegExp('^' + p + '(課税区分|税区分)$')), a: f(new RegExp('^' + p + '(取引)?金額$')), r: f(new RegExp('^' + p + '税率$')),
         x: f(new RegExp('^' + p + '(消費税等|消費税額|消費税|税額)$')) };   /* ★ S1202-林-05：FX の 消費税額（経過措置 80%・50% も FX の まま 使う） */
     };
     return { date: f(/^(月日|日付|年月日|取引年月日|伝票日付|取引日|計上日)$/), dr: side('借方'), cr: side('貸方'), amt: f(/^(取引金額|金額|税込金額)$/),
-      rate: f(/^税率$/), tax: f(/^(課税区分|税区分)$/), party: f(/^取引先(コード|CD)$/), partyName: f(/^取引先(名)?$/), memo: f(/^(元帳摘要|摘要|摘要文)$/) };
+      rate: f(/^税率$/), tax: f(/^(課税区分|税区分|課)$/), party: f(/^取引先(コード|CD)$/), partyName: f(/^取引先(名)?(\(.*\))?$/), memo: f(/^(元帳摘要|摘要|摘要文)(\(.*\))?$/) };   /* S1208-細谷-03：「課」・「取引先名(仕入先の…)」・「元帳摘要(仕入れ資産等の総称)」 */
   }
   function hFromRows(rows) {
     if (kkIs(rows)) {
@@ -22115,11 +22121,12 @@ function mapStaffToEmps(staff){
       const num = function (v) { const n = Number(half(String(v)).replace(/[,円¥\s]/g, '')); return isFinite(n) ? n : 0; };
       const amt = num(g(r, C.dr.a)) || num(g(r, C.amt)) || num(g(r, C.cr.a));
       const tx = function (i) { if (i < 0) return ''; const v = String(g(r, i)).trim(); return v === '' ? '' : Math.abs(num(v)); };
+      const rt = function (v) { const k = half(String(v == null ? '' : v)).match(/(\d+(?:\.\d+)?)/); return k ? Number(k[1]) : 0; };   /* S1208-細谷-03：「10.0%」「軽 8.0%」 */
       const dt = half(String(g(r, C.dr.t))).trim(), ct = half(String(g(r, C.cr.t))).trim();
       const tax = dt && dt !== '0' ? dt : ct && ct !== '0' ? ct : (dt || ct || half(String(g(r, C.tax))).trim());
       const code = function (v) { return kkCell(half(String(v))).replace(/^0+(?=\d{4}$)/, ''); };
       const o = { date: date, drCode: code(g(r, C.dr.c)), dr: kkName(g(r, C.dr.n)), drSub: kkCell(half(String(g(r, C.dr.s)))), crCode: code(g(r, C.cr.c)), cr: kkName(g(r, C.cr.n)), crSub: kkCell(half(String(g(r, C.cr.s)))),
-        amount: Math.abs(amt), tax: tax, rate: num(g(r, C.dr.r)) || num(g(r, C.cr.r)) || num(g(r, C.rate)), party: kkCell(g(r, C.party)), partyName: String(g(r, C.partyName)).trim(), memo: String(g(r, C.memo)).trim(),
+        amount: Math.abs(amt), tax: tax, rate: rt(g(r, C.dr.r)) || rt(g(r, C.cr.r)) || rt(g(r, C.rate)), party: kkCell(g(r, C.party)), partyName: String(g(r, C.partyName)).trim(), memo: String(g(r, C.memo)).trim(),
         drTax: tx(C.dr.x), crTax: tx(C.cr.x) };
       /* ★★ S1202-林-05：マイナスの 金額（赤伝）は 借方と 貸方を 入れかえる（前は 符号だけ 消して 逆の 向きに 2倍 ずれた） */
       /* ★★★ S1202-柳田-05（2026-12-02 柳田「伝票260 は 複合仕訳。貸方は 普通預金 407,076 で 仕訳は 抜けて いない」）：
@@ -22174,7 +22181,8 @@ function mapStaffToEmps(staff){
       if (!list || !list.length) { bad = f.name + ' は 仕訳帳の データでは ありません' + (/\.json$/i.test(f.name) || /辞書/.test(head) ? '（仕訳辞書の ようです。下の「仕訳辞書を入れる口」へ）' : '（FX の 仕訳帳の CSV ＝ 月日・借方科目コード・貸方科目コード・金額 の 列が ある もの を 入れてください）'); return; }
       /* ★★★ 2026-11-29（石井）FX の 仕訳帳（口座名の 列が ある）は 月ごとに 入れ替え・口座名も 拾う（試算表の 口座別へ） */
       const subNames = {}, h = ((rows || [])[0] || []).map(function (x) { return String(x || '').replace(/[\s　]/g, ''); });
-      [['借方科目コード', '借方補助コード', '借方口座名'], ['貸方科目コード', '貸方補助コード', '貸方口座名']].forEach(function (k) { const a = h.indexOf(k[0]), b = h.indexOf(k[1]), cc = h.indexOf(k[2]); if (a < 0 || b < 0 || cc < 0) return; rows.slice(1).forEach(function (r) { const ac = String(r[a] || '').trim(), sb = String(r[b] || '').trim(), nm = String(r[cc] || '').trim(); if (/^\d{4}$/.test(ac) && sb && nm) subNames[ac + '|' + (sb.length === 1 ? '0' + sb : sb)] = nm; }); });
+      const hx = function (a) { for (let i = 0; i < a.length; i++) { const j = h.indexOf(a[i]); if (j >= 0) return j; } return -1; };   /* S1208-細谷-03：仕訳明細は「借方CD」「借方補助」 */
+      [[['借方科目コード', '借方CD'], ['借方補助コード', '借方補助'], ['借方口座名']], [['貸方科目コード', '貸方CD'], ['貸方補助コード', '貸方補助'], ['貸方口座名']]].forEach(function (k) { const a = hx(k[0]), b = hx(k[1]), cc = hx(k[2]); if (a < 0 || b < 0 || cc < 0) return; rows.slice(1).forEach(function (r) { const ac = String(r[a] || '').trim(), sb = String(r[b] || '').trim(), nm = String(r[cc] || '').trim(); if (/^\d{4}$/.test(ac) && sb && nm) subNames[ac + '|' + (/^\d$/.test(sb) ? '0' + sb : sb)] = nm; }); });
       /* ★★★ 2026-11-29（石井「上書きで 入れたら 直るように」）：ファイルに ある 月は いつも 入れ替え。
        *   同じ 回に 続けて 入れた ファイル どうしで 同じ 月が あっても、その 回の 1つ目だけが 消して 入れ替える（足し合う） */
       const rep = HJ.rep[code] = HJ.rep[code] || {}, months = [];
