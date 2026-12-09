@@ -11446,7 +11446,7 @@ function discFyAgg(fy){
 }
 /** ★ 画面の左上にこの文字が出ます。貼り替えが入ったかどうかは、ここを見れば一目で分かります。
     コードを直したら、この日付・見出しも必ず変えてください。 */
-var APP_BUILD='2026-12-01a 小口現金の入金に「ストッカー代」を足す';
+var APP_BUILD='2026-12-09a 売掛帳の検索を全店から探すように直す';
 
 /* ---- 値引き と 貸倒れ（もう請求しないと決めた分）------------------
    お金は入っていないが、その分だけ売掛の残高が減ります。
@@ -11882,11 +11882,15 @@ function arNoKake_(c){
   if(cashOnly(c)) return true;
   return /^00/.test(String((c && c.code) || '').replace(/[^0-9]/g,''));
 }
+/* ★★★ 検索も【並べる前に】かける（2026-12-09・丸京「祇園で探しても 該当なし」）。
+     前は、出ている15店（`AR_PAGE`）の中だけを画面の上で隠していたので、
+     16店めより後ろの店（25締・末締はほぼ全部）は、検索しても出てこなかった */
 function arListRows_(fy){
   return arSummary(fy).filter(function(x){
     if(arNoKake_(x.c)) return false;
     if(S.arShime && x.c.shime!==S.arShime) return false;
     if(S.arOnly && x.bal<=0) return false;
+    if(S.arQ && S.arQ.trim() && !matchClient(x.c, S.arQ)) return false;
     return true;
   }).sort(function(a,b){ return codeNum(a.c)-codeNum(b.c); });
 }
@@ -11953,9 +11957,19 @@ function arList(el,fy){
   el.querySelector('#aonly').onchange=function(e){ S.arOnly=e.target.checked; S.arShow=AR_PAGE; render(); };
   var am=el.querySelector('#aMore');
   if(am) am.onclick=function(){ S.arShow=show+AR_PAGE; render(); };
-  var q=el.querySelector('#aq'), body=el.querySelector('#abody');
-  q.oninput=function(){ S.arQ=q.value; filterRows(body,S.arQ); };
-  if(S.arQ.trim()) filterRows(body,S.arQ);
+  /* 打つたびに【全店から】探し直す。かな漢字の変換中は描き直さない（変換が切れる） */
+  var q=el.querySelector('#aq');
+  var aqGo=function(){
+    S.arQ=q.value; S.arShow=AR_PAGE;
+    clearTimeout(arList._t);
+    arList._t=setTimeout(function(){
+      render();
+      var n=document.getElementById('aq');
+      if(n){ n.focus(); var e=n.value.length; try{ n.setSelectionRange(e,e); }catch(_){ } }
+    },250);
+  };
+  q.oninput=function(e){ if(e && e.isComposing) return; aqGo(); };
+  q.addEventListener('compositionend', aqGo);
   el.querySelectorAll('.arblk').forEach(function(b){ arBindBlock_(b,fy); });
 }
 
