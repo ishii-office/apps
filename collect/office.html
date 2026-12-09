@@ -18,7 +18,7 @@
 <meta name="apple-mobile-web-app-title" content="資料回収 事務所">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#0F6E5C">
-<script>window.__PAGE_VER=1796790196;</script>
+<script>window.__PAGE_VER=1796795151;</script>
 <!-- ==================================================================
      事務所の画面（パソコン・スマホ）。1枚で2つの開き方をする：
        アプリ … https://ishii-office.github.io/apps/collect/office.html
@@ -19343,12 +19343,13 @@
   if ($('bossPasteDone')) $('bossPasteDone').addEventListener('click', function () { const b = this; b.disabled = true; gs('hayatoPasted').then(function (P) { b.disabled = false; bossPasteDraw(P); mtMsg('bossPasteMsg', '✓ 記録しました。'); }, function (e) { b.disabled = false; mtMsg('bossPasteMsg', e.message, 'err'); }); });
   /* ★★★★ 2026-12-08 分冊（事務所の 台帳の 大きさ・すぐ 移す。石井さん だけ） */
   function bossShardDraw(r) { const w = $('bossShardOut'); w.textContent = ''; if (!r) return; const man = function (n) { return (Math.round(n / 1000) / 10).toLocaleString('ja-JP') + '万'; };
+    if (r.frozen) w.appendChild(el('p', 'pagemsg err', '本冊は いま 書き換えられない 状態です（Google の 上限）。シートを 小さい 順に 分冊へ 移して、分冊の ほうを 使って います。' + (r.rest ? 'まだ 移して いない シート：' + r.rest + '枚（見回りが 4分おきに 続けます。急ぐ ときは 下の ボタン）' : '✓ ぜんぶ 分冊へ 移しました（読み書きは 分冊で できます）')));
     const p = el('p', null, '本冊（いまの 台帳）：' + man(r.main) + 'セル ／ 上限 1,000万 の ' + r.mainPct + '%' + (r.main >= r.max * r.at ? '（半分を 超えて います。見回りで 分冊へ 移します）' : '（まだ 余裕が あります）')); w.appendChild(p);
-    if (r.last) w.appendChild(el('p', null, r.last.moved.length ? '✓ 移しました：' + r.last.moved.map(function (x) { return x.name + '（' + man(x.cells) + '）'; }).join('・') + ' → 本冊は ' + r.last.pct + '%' : '移す ものは ありませんでした（本冊は ' + r.last.pct + '%）'));
+    if (r.last) w.appendChild(el('p', null, r.last.moved.length ? '✓ 移しました：' + r.last.moved.map(function (x) { return x.name + '（' + man(x.cells) + '）'; }).join('・') + (r.last.frozen ? '' : ' → 本冊は ' + r.last.pct + '%') : '移す ものは ありませんでした（本冊は ' + r.last.pct + '%）'));
     if (r.last && r.last.skip.length) w.appendChild(el('p', 'pagemsg err', '移さなかった もの：' + r.last.skip.map(function (x) { return x.name + '（' + x.why + '）'; }).join('・')));
     const t = el('table', 'artbl'); t.innerHTML = '<thead><tr><th>冊</th><th class="num">大きさ</th><th>入って いる シート</th></tr></thead><tbody>' + r.books.map(function (b) { return '<tr><td>' + (b.url ? '<a href="' + esc(b.url) + '" target="_blank" rel="noopener">分冊 ' + b.no + '</a>' : '分冊 ' + b.no) + '</td><td class="num">' + man(b.cells) + '（' + b.pct + '%）</td><td>' + esc(b.sheets.join('・') || '—') + '</td></tr>'; }).join('') + (r.books.length ? '' : '<tr><td colspan="3">分冊は まだ ありません</td></tr>') + '</tbody>'; w.appendChild(t);
     if ((r.others || []).length) { w.appendChild(el('b', null, 'ほかの 台帳（Ism agent が 読み書き する ほかの アプリの スプレッドシート）')); const ul0 = el('ul'); r.others.forEach(function (x) { const li = el('li', null, x.name + '：' + man(x.cells) + 'セル（' + x.pct + '%）' + (x.pct >= 90 ? ' ⚠ 上限に 近い（ここが 原因なら Claude Code に 伝えて ください）' : '')); if (x.pct >= 90) li.className = 'pagemsg err'; ul0.appendChild(li); }); w.appendChild(ul0); }
-    if ((r.big || []).length) { w.appendChild(el('b', null, '本冊の 大きい シート')); const ul = el('ul'); r.big.forEach(function (x) { ul.appendChild(el('li', null, x.name + '：' + man(x.cells) + 'セル' + (x.keep ? '（移さない）' : ''))); }); w.appendChild(ul); } }
+    if ((r.big || []).length) { w.appendChild(el('b', null, '本冊の 大きい シート')); const ul = el('ul'); r.big.forEach(function (x) { ul.appendChild(el('li', null, x.name + '：' + man(x.cells) + 'セル' + (x.moved ? '（分冊へ 移して あります。本冊の 残りは 使いません）' : x.keep ? '（移さない）' : ''))); }); w.appendChild(ul); } }
   $('bossShardBox').addEventListener('toggle', function () { if (!this.open) return; const c = warmPeek('bossShard', []); if (c) bossShardDraw(c); gs('bossShard').then(function (r) { warmSet('bossShard', [], r); bossShardDraw(r); }, function (e) { $('bossShardOut').textContent = e.message; }); });
   $('bossShardGo').addEventListener('click', function () { mtMsg('bossShardMsg', '移して います（数分 かかる ことが あります）…'); gs('bossShardMove').then(function (r) { warmSet('bossShard', [], r); bossShardDraw(r); mtMsg('bossShardMsg', '✓ 終わりました'); }, function (e) { mtMsg('bossShardMsg', e.message, 'err'); }); });
   function bossRoomDraw(r) { BR.list = r.list; try { bossPasteDraw(r.paste); bossGoalDraw(r.goal); bossStaffDraw(r.staffValue, r.deals); bossGoalsDraw(r.goals); } catch (e) {} $('bossCost').textContent = '今月 ' + r.used + '円／' + r.cap + '円' + (r.on ? '' : '（AI の キーが まだ ありません）'); const w = $('bossRoomOut'); w.textContent = ''; if (r.sizeWarn) { const sw = el('p', 'pagemsg err', '⚠ ' + r.sizeWarn); sw.setAttribute('role', 'status'); w.appendChild(sw); }
