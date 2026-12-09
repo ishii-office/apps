@@ -18,7 +18,7 @@
 <meta name="apple-mobile-web-app-title" content="資料回収 事務所">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#0F6E5C">
-<script>window.__PAGE_VER=1796816885;</script>
+<script>window.__PAGE_VER=1796828646;</script>
 <!-- ==================================================================
      事務所の画面（パソコン・スマホ）。1枚で2つの開き方をする：
        アプリ … https://ishii-office.github.io/apps/collect/office.html
@@ -2069,6 +2069,19 @@
   .clamp1:not(.open) { display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden; cursor: pointer; }
   .clamp1 { cursor: pointer; } .clamp1::before { content: "▸ "; color: #0F6E56; font-weight: 700; } .clamp1.open::before { content: "▾ "; }
   /* ★ 2026-12-06（石井）文字は 3段：見出し（太く 大きく）・本文（ふつう）・注意（小さく）。数字は 桁が そろう 形 */
+  /* S1209-07 卒業台帳・手紙の まとめ板 */
+  .sosum { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; }
+  .sosum > div { background: var(--a2, #E6F0EE); border-radius: 10px; padding: 8px 14px; font-size: 13px; line-height: 1.4; }
+  .sosum > div b { display: block; font-size: 22px; font-weight: 800; }
+  .sosum > div.ng { background: #FBE9E7; color: #B3261E; } .sosum > div.ok { background: #E3F4E8; color: #17603A; }
+  .pgscroll { overflow-x: auto; }
+  .linkb { background: none; border: 0; padding: 0; font: inherit; color: #0F5E47; font-weight: 700; text-align: left; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+  .sotbl { width: 100%; border-collapse: collapse; font-size: 14px; } .sotbl th, .sotbl td { border-bottom: 1px solid #D9E2DF; padding: 7px 8px; text-align: left; vertical-align: middle; white-space: nowrap; } .sotbl th { background: #1E6B4F; color: #fff; position: sticky; top: 0; font-weight: 700; } .sotbl td.num, .sotbl th.num { text-align: right; }
+  .sotbl td.nm { white-space: normal; min-width: 11em; } .sotbl tr.late td { background: #FDF1EF; } .sotbl tr.grad td { color: #6B7A75; }
+  .sodot { display: inline-block; min-width: 2.6em; text-align: center; border-radius: 999px; padding: 1px 6px; margin-right: 3px; font-size: 12px; background: #E4E9E7; color: #5B6B68; } .sodot.on { background: #1E8E5A; color: #fff; }
+  .sotag { display: inline-block; border-radius: 999px; padding: 2px 10px; font-size: 12.5px; font-weight: 700; } .sotag.grad { background: #1E8E5A; color: #fff; } .sotag.near { background: #FFF1CC; color: #7A5200; } .sotag.yet { background: #E4E9E7; color: #44524E; } .sotag.late { background: #B3261E; color: #fff; } .sotag.pub { background: #1E8E5A; color: #fff; } .sotag.draft, .sotag.saved { background: #FFF1CC; color: #7A5200; } .sotag.none { background: #E4E9E7; color: #44524E; }
+  .sotbl tr.lbed td { background: #F7FBFA; white-space: normal; padding: 10px; } .lbed input, .lbed textarea { display: block; width: 100%; box-sizing: border-box; font: inherit; padding: 8px 10px; border: 1px solid #B5C7C1; border-radius: 8px; } .lbed textarea { min-height: 15em; line-height: 1.7; margin: 6px 0; }
+  #pgView { flex-wrap: wrap; max-width: 100%; } @media (max-width: 560px) { #pgView button { font-size: 13px; padding: 6px 8px; } .sosum > div { padding: 6px 10px; } .sosum > div b { font-size: 18px; } }
   .pane > h2 { font-size: 22px; font-weight: 900; letter-spacing: .01em; line-height: 1.35; }
   .pane h3 { font-size: 17px; font-weight: 700; } .pane h4 { font-size: 15px; font-weight: 700; }
   .note, .hint { font-weight: 400; }
@@ -2479,7 +2492,21 @@
 <!-- ===== 取込ファイル（確定した伝票と写真を並べて見る → 変換） ===== -->
 <!-- ★★ 進捗（2026-11-21 石井）：顧問先 × 月分 で いま どの 工程か。資料回収 → 資料チェック → エージェント → 元帳チェック → 取込ファイル化 → 会計システムへ計上 -->
 <div class="pane page" id="paneProg" hidden>
-  <div class="pgh"><h2>進捗</h2>
+  <div class="pgh"><h2>進捗</h2><span class="seg" id="pgView" role="group" aria-label="見るもの"><button type="button" data-v="mon" aria-pressed="true">月の 進み</button><button type="button" data-v="sotsu" aria-pressed="false">🎓 記帳代行の 卒業</button><button type="button" data-v="letter" aria-pressed="false">✉ 社長への 手紙</button></span></div>
+  <!-- ★ S1209-07（2026-12-09 石井）：記帳代行の 卒業台帳・社長への 手紙の まとめ板。月の 進み（いままでの 進捗）と 切り替える -->
+  <div id="pgSotsuBox" hidden>
+    <div class="sosum" id="soSum"></div>
+    <p class="note">記帳代行の 先を 1社ずつ「仕組みで 回って いる」状態に します。<b>卒業</b>＝直近 3か月 つづけて エージェントで 仕訳して 元帳チェックまで 済み、記帳の 時間が 月60分 以下。上から 期限を 過ぎた 先 → 顧問料に 対して 手間の 大きい 先。<b>期限は 担当者が 自分で 決めます</b>。<button type="button" class="btn ghost sm" id="soRe">↻ 読み直す</button> <span class="note" id="soMsg" role="status"></span></p>
+    <div class="pgscroll"><div id="soOut"><div class="note">読んでいます…</div></div></div>
+  </div>
+  <div id="pgLetBox" hidden>
+    <div class="bar"><label class="pgf">月 <select id="lbYm" aria-label="何月の 手紙か"></select></label><button type="button" class="btn" id="lbDraftAll">✍ まだの 先を ハヤトに 下書き させる</button><button type="button" class="btn ghost sm" id="lbStop" hidden>止める</button><button type="button" class="btn ghost sm" id="lbRe">↻ 読み直す</button><span class="note" id="lbMsg" role="status"></span></div>
+    <div class="sosum" id="lbSum"></div>
+    <p class="note">毎月 1通、社長へ「今月の 数字・この先の お金・今月 考えて ほしい こと」を 届けます。ハヤトが 下書き → 担当者が 読んで 直す →［顧問先に 出す］。試算表が ある 先だけ 下書き できます。担当者の 欄（上の 👥）で 自分の 担当先だけに なります。</p>
+    <div class="pgscroll"><div id="lbOut"><div class="note">読んでいます…</div></div></div>
+  </div>
+  <div id="pgMonBox">
+  <div class="pgh">
     <label class="pgf">期間 <select id="pgMon"><option value="3">3か月</option><option value="6" selected>6か月</option><option value="12">12か月</option></select></label>
     <label class="pgf"><input type="checkbox" id="pgAll"> 終わった 月分も 出す</label>
     <label class="pgf"><input type="checkbox" id="pgHid"> 非表示に した 顧問先も 出す <span id="pgHidN"></span></label>
@@ -2487,6 +2514,7 @@
     <span class="note" id="pgSum"></span></div>
   <p class="note">緑＝済み・黄＝途中・灰＝まだ。<b>太い枠</b>が いま 止まっている 工程です。ブロックを 押すと その工程の 画面へ。最後（会計システムへ計上）まで 済んだ 月分は たたみます。担当者の 欄（上の 👥）で 自分の 担当先だけに なります。</p>
   <div id="pgBoard" class="pgboard"><div class="note">読んでいます…</div></div>
+  </div>
 </div>
 <!-- ===== 試算表（2026-11-22 石井）：仕訳化 と 取込ファイル の あいだ。TKC FX の 勘定科目残高・残高推移表・科目別グラフ と 同じ 形 ===== -->
 <div class="pane page" id="paneTb" hidden>
@@ -4139,7 +4167,7 @@
 
   /* ★ 速さ（2026-10-11）：開いた瞬間は 前に読んだもので描く（BOOT_WAIT のあいだ）。
        そのあいだ 書き込みは送らずに待たせ、本物が届いてから送る（古い姿の上に書かない）。読むだけのものは そのまま */
-  const READ_FN = { kmOldStaff: 1, bossShard: 1, bepCfGet: 1, kmLogList: 1, kmBackups: 1, fx4NoticeLog: 1, fx4ConfGet: 1, uriKogStatus: 1, uriTantoBoard: 1, uriCodeSummary: 1, uriItemList: 1, uriTodo: 1, uriPayList: 1, uriBatchList: 1, uriDiag: 1, staffNames: 1, kogBoot: 1, kinYukyuLog: 1, kinHolidayList: 1, clientPeopleGet: 1, kohiBoot: 1, kohiMine: 1, kohiPending: 1, kohiYear: 1, goalMine: 1, goalPrompt: 1, hayatoClaudeText: 1, hayatoOrgText: 1, hayatoManagedJson: 1, policyGet: 1, kmList: 1, kmAll: 1, bossRoomHeavy: 1, komonGet: 1, uriDupScan: 1, noticeMine: 1, sateiMine: 1, agList: 1, dealList: 1, letterGet: 1, bossFlow: 1, kogList: 1, kogBalance: 1, nofuCalc: 1, nofuYear: 1, arLedger: 1, nssFlow: 1, nssYear: 1, arStaffStats: 1, kosuReport: 1, ismApps: 1, agMatch: 1, agMatchAll: 1, xtbGet: 1, agLedgerPdf: 1, preList: 1, oshieGuide: 1, chanceList: 1, boueiPlans: 1, karteInsightGet: 1, caseList: 1, kzDrafts: 1, oshieList: 1, todayTalk: 1, todoList: 1, demoGet: 1, ckzList: 1, cjyList: 1, hayatoStat: 1, minSumStat: 1, fasGet: 1, aiqAll: 1, acdList: 1, ksGet: 1, budgetGet: 1, refWaitN: 1, refList: 1, aiqList: 1, tbGet: 1, tbDrill: 1, progressBoard: 1, grtGet: 1, rulexGet: 1, needList: 1, kyoGet: 1, agentBossLearn: 1, karteGet: 1, agentDocs: 1, agentResults: 1, minutesList: 1, minutesVerify: 1, consentLog: 1, consentVerify: 1, invList: 1, invPreview: 1, mailTargets: 1, mailPreview: 1, mailLog: 1, officeBoot: 1, adminLogoGet: 1, clientBundle: 1, staffMe: 1, workInit: 1, workList: 1, viewerThumbs: 1, viewerImages: 1, stampList: 1, viewerImage: 1, pushKey: 1, pushState: 1, officeBook: 1, officeRecent: 1, officeKake: 1, officeKaikake: 1, officeTana: 1, officeKyuyo: 1, officeBookOpts: 1, boxDoneList: 1, rbList: 1, officePartyGet: 1,
+  const READ_FN = { sotsuBoard: 1, letterBoard: 1, kmOldStaff: 1, bossShard: 1, bepCfGet: 1, kmLogList: 1, kmBackups: 1, fx4NoticeLog: 1, fx4ConfGet: 1, uriKogStatus: 1, uriTantoBoard: 1, uriCodeSummary: 1, uriItemList: 1, uriTodo: 1, uriPayList: 1, uriBatchList: 1, uriDiag: 1, staffNames: 1, kogBoot: 1, kinYukyuLog: 1, kinHolidayList: 1, clientPeopleGet: 1, kohiBoot: 1, kohiMine: 1, kohiPending: 1, kohiYear: 1, goalMine: 1, goalPrompt: 1, hayatoClaudeText: 1, hayatoOrgText: 1, hayatoManagedJson: 1, policyGet: 1, kmList: 1, kmAll: 1, bossRoomHeavy: 1, komonGet: 1, uriDupScan: 1, noticeMine: 1, sateiMine: 1, agList: 1, dealList: 1, letterGet: 1, bossFlow: 1, kogList: 1, kogBalance: 1, nofuCalc: 1, nofuYear: 1, arLedger: 1, nssFlow: 1, nssYear: 1, arStaffStats: 1, kosuReport: 1, ismApps: 1, agMatch: 1, agMatchAll: 1, xtbGet: 1, agLedgerPdf: 1, preList: 1, oshieGuide: 1, chanceList: 1, boueiPlans: 1, karteInsightGet: 1, caseList: 1, kzDrafts: 1, oshieList: 1, todayTalk: 1, todoList: 1, demoGet: 1, ckzList: 1, cjyList: 1, hayatoStat: 1, minSumStat: 1, fasGet: 1, aiqAll: 1, acdList: 1, ksGet: 1, budgetGet: 1, refWaitN: 1, refList: 1, aiqList: 1, tbGet: 1, tbDrill: 1, progressBoard: 1, grtGet: 1, rulexGet: 1, needList: 1, kyoGet: 1, agentBossLearn: 1, karteGet: 1, agentDocs: 1, agentResults: 1, minutesList: 1, minutesVerify: 1, consentLog: 1, consentVerify: 1, invList: 1, invPreview: 1, mailTargets: 1, mailPreview: 1, mailLog: 1, officeBoot: 1, adminLogoGet: 1, clientBundle: 1, staffMe: 1, workInit: 1, workList: 1, viewerThumbs: 1, viewerImages: 1, stampList: 1, viewerImage: 1, pushKey: 1, pushState: 1, officeBook: 1, officeRecent: 1, officeKake: 1, officeKaikake: 1, officeTana: 1, officeKyuyo: 1, officeBookOpts: 1, boxDoneList: 1, rbList: 1, officePartyGet: 1,
     acctGet: 1, partyGet: 1, dictGet: 1, fxConfGet: 1, dictHeldGet: 1, staffList: 1, getAppStatus: 1, aiStatus: 1, aiGet: 1, ruleList: 1, tehonList: 1, workPulse: 1, arriveNews: 1, arriveGrid: 1, askList: 1, lineNews: 1, foldInfo: 1, foldList: 1, foldFile: 1, foldThumbs: 1, foldSearch: 1, speedList: 1 };
   let BOOT_WAIT = null;
   /* お手本の解析は ひと月ぶんを読むので 長く待つ（GAS は 6分で止まる） */
@@ -4188,7 +4216,10 @@
        読むだけは 90秒。書き込みは 5分半。それでも 来ないときは「まだ 入っている かも」と 言う（二度押させない） */
   function gsWait(fn) { return LONG_FN[fn] || (READ_FN[fn] ? 90000 : 330000); }
   function gsLateMsg(fn) { return READ_FN[fn] ? 'サーバの返事がありませんでした。もう一度どうぞ。' : 'サーバの返事が まだ ありません。入って いる かも しれないので、二度は 押さずに 少し 待って 画面を 開き直して 確かめて ください。'; }
-  function gs1(fn, args) {
+  /* ★ S1209-08：シートが いっぱいで 書けなかった ときは、サーバが 空きを 作る。画面が ひとりでに 同じ 内容を 入れ直す（人に もう一度 押させない・打ち直させない）。4秒 → 8秒 → 15秒 */
+  const AGAIN_WAIT = [4000, 8000, 15000];
+  function againNote_(on, n) { let e = document.getElementById('againNote'); if (!on) { if (e) e.remove(); return; } if (!e) { e = document.createElement('div'); e.id = 'againNote'; e.setAttribute('role', 'status'); e.style.cssText = 'position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:99999;background:#0F6E56;color:#fff;padding:10px 16px;border-radius:10px;font-size:14px;max-width:92vw;box-shadow:0 2px 10px rgba(0,0,0,.25)'; document.body.appendChild(e); } e.textContent = '空きを 作って います。ひとりでに 入れ直します（' + n + '回め）。そのまま お待ち ください…'; }
+  function gs1(fn, args, again) {
     return new Promise(function (ok, ng) {
       if (LIVE) {
         let done = false;
@@ -4207,6 +4238,7 @@
           clearTimeout(tid);
           if (o && o.__auth) { signOut(o.msg); ng(new Error(o.msg || 'もう一度ログインしてください。')); return; }
           if (o && o.__must) { showChange(true); ng(new Error(o.msg)); return; }
+          if (o && o.__again && (again || 0) < AGAIN_WAIT.length) { const k = again || 0; againNote_(true, k + 1); setTimeout(function () { gs1(fn, args, k + 1).then(function (v) { againNote_(false); ok(v); }, function (e) { againNote_(false); ng(e); }); }, AGAIN_WAIT[k]); return; }
           if (!o || o.__err || !o.ok) throw new Error((o && o.msg) || 'うまくいきませんでした');
           ok(o.r);
         })
@@ -4401,7 +4433,7 @@
     sl.value = cur; sl.classList.toggle('on', !!cur);
     sl.hidden = !S.started;
   }
-  $('mineSel').addEventListener('change', function () { try { if (S.tab === 'Prog') setTimeout(pgDraw, 0); } catch (e) {}
+  $('mineSel').addEventListener('change', function () { try { if (S.tab === 'Prog') setTimeout(function () { if (PGV.v === 'sotsu') soDraw(); else if (PGV.v === 'letter') lbDraw(); else pgDraw(); }, 0); } catch (e) {}
     lsSet(LS_MINE, this.value); this.classList.toggle('on', !!this.value);
     S.clientsSig = ''; fillClients(S.code, true);
     try { aDraw(); } catch (e) {}
@@ -5739,7 +5771,7 @@
     if (k === 'In' && S.act && !NARROW.matches) { const r = rowOf(S.act); const f = firstField(r); if (f) f.focus({ preventScroll: true }); }
     if (k === 'Out') oLoad();
     if (k === 'Tb') tbLoad();
-    if (k === 'Prog') pgLoad(false);
+    if (k === 'Prog') pgView(PGV.v);
     if (k === 'Clients') {
       /* ★ 上の「顧問先」で いま開いている顧問先を そのまま開く（2026-10-25）。タブごとに選び直さない */
       const go = function () { if (S.tab === 'Clients' && S.code && A.cur !== S.code && !A.isNew && A.list.some(function (c) { return c.code === S.code; })) aOpen(S.code); };
@@ -10293,7 +10325,7 @@
     Dict: { t: '仕訳辞書', pic: 'g_odict', lead: '取引先・摘要ごとの 決まった仕訳を 登録しておく タブです。AI の下書きにも 効きます。',
       steps: ['［＋ 辞書を登録］で 取引先・科目・税区分を 入れる', 'まちがえたものは 直す・［この辞書を消す］'], tips: ['同じ辞書を いくつかの回収ボックスで使うときは、「回収ボックス」の下の「ほかの箱でも使う」で その箱に ✓（どの箱にも出すなら「共通」）', 'いくつもの辞書に まとめて箱を足すときは［☑ まとめて箱を付ける・移す］→ 辞書に ✓ → 箱を選んで［＋ この箱でも使う］（外すときは［－ この箱から外す］）', 'ほかの回収ボックスへ まとめて移すときは［☑ まとめて箱を付ける・移す］→ 辞書に ✓（Shift＋クリックで あいだを ぜんぶ・［全部選ぶ］）→ 箱を選んで［→ この箱へ移す］。移した辞書は 移す先の いちばん下に並びます'] },
     Prog: { t: '進捗', lead: '顧問先 × 月分で いま どの 工程まで 来ているかを 見る タブです（担当先だけ・上の 👥 で 選ぶ）。',
-      steps: ['数えるのは 毎月の箱だけ（年末調整 などの スポットの箱は 数えない）。顧問先の 名前の［🙈 非表示］で 進捗から 外し、［非表示に した 顧問先も 出す］で また 出せる', '資料回収 → 資料チェック → エージェント → 元帳チェック → 取込ファイル化 → 会計システムへ計上 の 順に 並ぶ（緑＝済み・黄＝途中・灰＝まだ。太い枠が いま 止まっている 工程）', '自計化先（［マスター］の 自計化／記帳代行が「自計化」）は 資料回収 → 資料チェック → 経営助言 → 議事録の 追加 だけ（エージェント・元帳チェック・取込ファイル化・会計システムへ計上 は 出ない）。資料チェックまで 済んだ 月分は たたむ', 'ブロックを 押すと その工程の 画面へ（資料は 回収資料・エージェント／元帳は 仕訳化・取込ファイル化は 取込ファイル）', '会計システム（FX）へ 取り込んだら「会計システムへ計上」を 押す（もう一度 押すと 取り消し）。最後まで 済んだ 月分は たたむ（［終わった 月分も 出す］で 出す）'], tips: ['会計システムへ計上 の 右は 経営助言（丸の 1〜4＝予算・企業防衛・格付け・助言。緑が 済み。押すと その島へ）と 議事録の 追加（入れた 議事録は 次の 月の エージェントの zip に 入る）', '期間は 3・6・12か月'] },
+      steps: ['上の 切り替え：［月の 進み］（いつもの 画面）／［🎓 記帳代行の 卒業］／［✉ 社長への 手紙］', '［🎓 記帳代行の 卒業］：記帳代行の 先を 1社ずつ「仕組みで 回って いる」状態に する 台帳。卒業＝直近 3か月 つづけて エージェントで 仕訳して 元帳チェックまで 済み、記帳の 時間が 月60分 以下（どちらも ひとりでに 数える）。上から 期限を 過ぎた 先 → 顧問料に 対して 手間の 大きい 先。「卒業の 期限」を 担当者が 自分で 選ぶ（選ぶと すぐ 入る）。期限を 過ぎて 卒業して いない 先は 赤（顧問料・関与の あり方を 見直す 候補）', '［✉ 社長への 手紙］：その 月の 手紙を 全顧問先で 一覧に。［✍ まだの 先を ハヤトに 下書き させる］で 試算表が ある 先を まとめて 下書き（1社ずつ なら 行の［✍ 下書き］）→［読む・直す］で 読んで 直し →［残す］か［📣 顧問先に 出す］。出した 手紙は 顧問先の 画面に 出て、そこから お知り合いの 社長へ ご招待も 送れる', '数えるのは 毎月の箱だけ（年末調整 などの スポットの箱は 数えない）。顧問先の 名前の［🙈 非表示］で 進捗から 外し、［非表示に した 顧問先も 出す］で また 出せる', '資料回収 → 資料チェック → エージェント → 元帳チェック → 取込ファイル化 → 会計システムへ計上 の 順に 並ぶ（緑＝済み・黄＝途中・灰＝まだ。太い枠が いま 止まっている 工程）', '自計化先（［マスター］の 自計化／記帳代行が「自計化」）は 資料回収 → 資料チェック → 経営助言 → 議事録の 追加 だけ（エージェント・元帳チェック・取込ファイル化・会計システムへ計上 は 出ない）。資料チェックまで 済んだ 月分は たたむ', 'ブロックを 押すと その工程の 画面へ（資料は 回収資料・エージェント／元帳は 仕訳化・取込ファイル化は 取込ファイル）', '会計システム（FX）へ 取り込んだら「会計システムへ計上」を 押す（もう一度 押すと 取り消し）。最後まで 済んだ 月分は たたむ（［終わった 月分も 出す］で 出す）'], tips: ['会計システムへ計上 の 右は 経営助言（丸の 1〜4＝予算・企業防衛・格付け・助言。緑が 済み。押すと その島へ）と 議事録の 追加（入れた 議事録は 次の 月の エージェントの zip に 入る）', '期間は 3・6・12か月'] },
     Advice: { t: '経営助言', lead: '経営助言は 4つの 島：① 予算（向こう 1年）② 企業防衛（標準保障額）③ FASコンサルティング（格付け・資金調達力）④ 顧問先ごとの 助言。作って 顧問先の 画面の 経営助言に 出す タブです。',
       steps: ['上の 小タブ：💬 助言（いつもの 画面）／⚖ 損益分岐点／💧 キャッシュフロー。損益分岐点と キャッシュフローは 試算表から ひとりでに 出る（変動費・固定費の 区分は 科目ごとに 直せる）。「顧問先の 画面（経営助言）に 出す」に 印を 付けると 顧問先に わかりやすい 形で 出る（はじめは 出ない）。それぞれ いちばん 下に 📘 所内の 教材（従業員の 読み物）', '「📈 助言の 案件」：メニュー（企業防衛・資産防衛・FAS・MAS・CFO・保証・事業承継）と 中身・金額で［案件を 足す］。段階の ボタンで チャンス → 提案 → 合意 → 売上 へ 進める（売上に すると 売掛＝スポット報酬も 立ち、入金で 査定に 数える）。見送りも 残す', '企業防衛は 段階が 提案（設計書）→ 成約 → 代理店報酬の 入金。［🛡 保険の 記録］で 保険会社（大同生命 など）・商品・年の 保険料・保険金額・成約日・入金日を 入れて［保険の 記録を 残す］、設計書・申込書・証券の 写しは［📎 書類を 入れる］。代理店報酬は 入金の 時に 売上（売掛には 入れない）で、査定の 実績・加算に 数える', '「✉ 社長への 手紙」：月を 選んで［ハヤトに 下書きして もらう］（試算表・資金繰り・納税の 予定・進めて いる 助言から）→ 直して［直した 手紙を 残す］→「顧問先の 画面に 出す」に ☑ で 試算表の 上に 出る。下に 納税の 予定（顧問先には 日付だけ）と 資金繰りの 見通し（13週）', '📚 助言の チャンスの 下の「やり方の 参考」：その 分野の 所長の 教え・成功事例。押すと その カードへ（やり方は やりながら 覚える）。まとめる ときは 試算表（直近 3か月）も AI が 見て、話と 数字が 合わない ときも チャンスに 出る', '🔁 選んだ 助言の その後：経営助言の 下書きで 選んだ 案は 30日 たつと「その後 社長は どう 受け止めて、動きましたか？」が 助言の チャンスに 出る。社長に 確かめて ひとこと 書いて［✓ やった］（ハヤトと 次の まとめが その後を 踏まえる）', '🔥 いちばん 上の「助言の チャンス」：AI が 担当者に「企業防衛の チャンスです」「資産防衛は しましたか？」などを 出す（議事録の 話から＋毎朝の 見回りで 1年 話して いない 分野）。ひとこと 書いて［✓ やった］か［今回は 見送る］（見送るは 理由が 要る。応えるのは 担当者で、補助担当は 見るだけ）。🔔 にも 担当者だけに 出て、14日 応えない ものは 赤＝放置として 巡回の 見える化タブに 出る', '🧩 ② 企業防衛の 上に「推進会議の 案（議事録から）」：企業防衛推進会議の まとめ（標準保障額の 見立て・設計・次の 一手）が 並ぶ。［前提に 入れる（下の 欄に 写す）］で「手で 入れる」の 欄に 写るので、確かめて［リスクを入れる］', '🧭 顧問先からの 助言要望（④ の 下）：顧問先が 書いた（話した）「どんな 助言が ほしいか」＝ 顧問先の 需要。🔔 にも 届く。［✓ 受けた（返事は あとで）］か、返事を 書いて［✎ 返事を 送る］（顧問先の 画面に 出る）。エージェントの zip にも 入る', '🙋 社長に 聞くこと（④ の いちばん上）：エージェントが 出した 問い（数字に 出ない 事情・本当の 目的）。会ったときに 聞いて 答えを 入れ［✓ 答えを 議事録に 入れる］。議事録（社長面談）に 入り、次の 助言に 生きる。聞かない 問いは［聞かない］', '① 予算：期を 選び、［📥 前年の 実績から 入れる］（伸び率も）か 年計を 入れて 月に 割り、直して［📣 顧問先に 表示する］（当初の 予算。表示中に もう一度 押すと 外す）。当初の 予算は 直せない。途中は 表を 直して［📈 上方修正・下方修正として 出す］（当初と 修正後の 両方が 残る）。「🛬 着地点」で 実績 ＋ 残りの 予算の 着地・税金（概算）・このままの ペース・毎月の キャッシュフロー（先の 月は 見込）。エージェントの 予算案が あれば［案を 表に 入れる］。決めた 予算は 試算表の［予実対比］に 出る', '② 企業防衛：まず 大前提（事業承継か 清算・廃業か・2番手が いるか）を 選ぶ。負債・運転資金・固定費（販管費＋支払利息）・現預金は 試算表（期首 ＋ 過去の仕訳）から ひとりでに 入る。「数字の もと」で 直前の 決算か いちばん 新しい 月（期中に 借りた とき）を 選べる', '企業防衛の 中：① 負債は 借入金・社債。リース債務は 原則 入れない（全額 払う ときだけ ✓）。② 必要運転資金は 過去 1年で いちばん 大きい 月で 見る。③ 納税資金（実効税率・繰越欠損金）④ 役員退職金・弔慰金（役員ごと）', '大同生命と 同じ 2列（死亡のとき／就業不能のとき）の 算定書が 出る。［🖨 算定書を 印刷・PDF］・入れた ところは ひとりでに 残る・［📣 顧問先に 表示する］（もう一度 押すと 外す）', '③ FASコンサルティング：開くと ひとりでに 出る（簿価〔形式〕＝ 直前の 決算で 1年 決まる・実態 ＝ 選んだ 月までの 試算表を 補正した もの）→ FAS格付（自己資本比率 × 債務償還年数の 表で S〜G）・債務者区分・資金調達の 方向性・5FOCUS と 重要指標（判定・理想金額・あといくら）。簿価・前期・計画到達も 並ぶ', 'FAS の 中：⚙ 設定（業種・役員報酬 600万円 基準・役員借入金・債務償還年数の 上限〔既定 15年〕。結果の「🏦 資金調達力」に あと いくら 借りられるか）→ ✏ 実態補正（回収できない 売掛金・不良在庫・含み損を 千円で 減らし、根拠を 書く）→ 🏦 借入金一覧（［試算表の 借入金を 並べる］・資金繰り改善シミュレーション）', 'FAS の 計画：🎯 計画到達（方式A 粗利率／方式B 原価 項目別。賃上げは 金額で）→ 📅 月次の 着地見込（今期の 月を 選んで［📅 この 月までの 実績で 着地を 出す］）→ 📈 5ヶ年（成長率・賃上げ率・年間返済）', 'FAS の 仕上げ：［📣 顧問先に 表示する］（入れた ところは この 端末に ひとりでに 残る。表示中に もう一度 押すと 外す）（いまの 格付・前期・計画どおりなら・取り組むこと）・［🖨 企業財務診断報告書］・［🖨 決算報告書 兼 経営計画書］・［🖨 面談メモ（職員用）］（顧問先には 出さない）・［↓ 下の 格付けの マスへ 写す］で 手で 直して［格付けを入れる］。顧問先に 見せる 文が 空でも、試算表から 出した 実態と 簿価（形式的な 格付け）を そのまま 出す。顧問先の 画面には「実態（いま）」と「簿価（決算書の まま）」の 2つが 並ぶ', '④ 顧問先ごとの 助言：項目ごとに 書いて［助言を出す］（税務判断を 含むものは「担当 石井」と 出る）。下に これから 出す 助言の 一覧', '📐 その他の 試算表（④ の 下）：標準に 無い この 顧問先 特有の 表（一覧表・オリジナルの キャッシュフロー 等）は ここに 置く。Excel で 別に 作らない。作りたい 表の 名前を 入れて［📋 自分の Claude に 頼む 文を コピー］→ 自分の Claude に 貼る → 返ってきた 式を 欄に 貼って［▶ 試しに 出す］→［💾 この 表を 残す］→［📣 顧問先に 表示する］（顧問先の［📈 経営助言］の「📐 その他の 試算表」に 毎月 ひとりでに 出る）。式の 書き方：名前 = 式（月(コード) 発生額・残(コード) 残高・累(コード) 期首から・[名前] 上の 行・前月(式)・前年(式)・# 題・> 一言・* 太字・% 率・@合計・@直近12）', '「💬 顧問先が AI に聞いたこと」… ［✓ この答えで よい］か、直して［✎ 直して 送る］。税額が 大きく 変わりそうな 質問は 先に 確かめる。今月の 費用と 上限（月1万円）も ここ', '同じ ところで 顧問先ごとの 設定：「広げて 答える」に ✓（まず 1〜2社で 試す。担当者に 回すのは 税額・申告の 中身を 決める 判断だけ）と、よく使う 質問（1行に 1つ）を 入れて［💾 この 顧問先の 設定を 保存］', '［📊 全部の 顧問先の やりとり・使われ方・AI の 精度（月ごと）］… 月ごとの 質問の 数・使った 顧問先・担当者が 確かめて そのまま よかった 割合（精度）。はじめの 1か月は ここで 使われているかを 見る'],
       tips: ['計算式と 考え方は エージェントの zip にも 入る（企業防衛_標準保障額の考え方.md・FAS格付の 出し方）。エージェントの 格付け.json の 実態補正・借入金は［経営助言に入れる］で ③ の 入力に 入る', 'FAS格付は F+prus（5FOCUS）と 同じ 式。格付は 3つ（直近決算／計画到達／月次の 着地見込）。「画面に よって 格付が ちがう」と 言われたら まず どの 格付か、次に 実態補正の 有無', '銀行の 点数式（12指標・1〜10）は ③ の 下の「参考：銀行の 点数式（12指標）で 見た 点数」に 残っている（FAS格付とは 別の 物差し。金融機関で 配点が ちがう 目安）。業界中央値は いまは「その他の製造業」だけ'] },
@@ -10640,6 +10672,53 @@
     });
     $('pgSum').textContent = '途中 ' + open + ' ／ 済み ' + done + '（月分）';
   }
+  /* ===== ★★★★ S1209-07（2026-12-09 石井「記帳代行が なくなり 集客に 結びつく まで。直截に・シンプルに」）：🎓 記帳代行の 卒業／✉ 社長への 手紙 =====
+       速さ：前に 読んだ ものを すぐ 出し、裏で 読み直す（端末に 覚える）。直した 行だけ その場で 変える。待たせない */
+  const PGV = { v: 'mon' }, SO = { r: null, at: 0 }, LB = { r: null, at: 0, open: '', stop: false, busy: false };
+  try { const c = JSON.parse(lsGet('collect_sotsu_v1') || 'null'); if (c && c.rows) SO.r = c; } catch (e) {}
+  function pgView(v) { PGV.v = v; $('pgView').querySelectorAll('button').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.v === v ? 'true' : 'false'); }); $('pgMonBox').hidden = v !== 'mon'; $('pgSotsuBox').hidden = v !== 'sotsu'; $('pgLetBox').hidden = v !== 'letter'; if (v === 'mon') pgLoad(false); else if (v === 'sotsu') soLoad(false); else lbLoad(false); }
+  $('pgView').addEventListener('click', function (e) { const b = e.target.closest('button[data-v]'); if (b) pgView(b.dataset.v); });
+  const pgClients = function () { const cl = {}; (S.clients || []).forEach(function (c) { cl[c.code] = c; }); return cl; }, soYen = function (n) { return Math.round(Number(n) || 0).toLocaleString('ja-JP'); }, mLab = function (m) { return Number(String(m).slice(5)) + '月'; };
+  function soLoad(force) { if (SO.r) soDraw(); if (SO.r && !force && Date.now() - SO.at < 120000) return; gs('sotsuBoard', !!force).then(function (r) { SO.r = r; SO.at = Date.now(); try { lsSet('collect_sotsu_v1', JSON.stringify(r)); } catch (e) {} if (PGV.v === 'sotsu') soDraw(); }, function (e) { mtMsg('soMsg', e.message, 'err'); if (!SO.r) $('soOut').textContent = '読めませんでした。'; }); }
+  function soDraw() { const r = SO.r, w = $('soOut'), cl = pgClients(); if (!r) return; const rows = r.rows.filter(function (x) { return !cl[x.code] || mineOk(cl[x.code]); }), c = { grad: 0, near: 0, yet: 0, late: 0, noDue: 0, min: 0 };
+    rows.forEach(function (x) { c[x.st]++; if (x.late) c.late++; if (x.st !== 'grad' && !x.due) c.noDue++; c.min += (x.ms[0] || {}).min || 0; });
+    const box = function (cls, n, t) { return '<div' + (cls ? ' class="' + cls + '"' : '') + '><b>' + n + '</b>' + t + '</div>'; };
+    $('soSum').innerHTML = box('', rows.length + '社', '記帳代行の 先') + box('ok', c.grad + '社', '🎓 卒業') + box('', c.near + '社', 'あと少し') + box('', c.yet + '社', 'これから') + (c.late ? box('ng', c.late + '社', '期限を 過ぎた') : '') + (c.noDue ? box('ng', c.noDue + '社', '期限が まだ') : '') + box('', (Math.round(c.min / 6) / 10).toLocaleString('ja-JP') + '時間', mLab(r.sum.months[0]) + 'の 記帳の 時間');
+    if (!rows.length) { w.innerHTML = '<div class="note">記帳代行の 先は ありません（マスターの 顧問先区分が「記帳代行」の 先が 並びます' + (r.sum.unset ? '。区分が 空の 先が ' + r.sum.unset + '社 あります' : '') + '）。</div>'; return; }
+    const opts = function (cur) { const o = ['<option value="">（決める）</option>'], d = new Date(); let hit = !cur; for (let k = 0; k < 13; k++) { const t = new Date(d.getFullYear(), d.getMonth() + k, 1), v = t.getFullYear() + '-' + ('0' + (t.getMonth() + 1)).slice(-2); if (v === cur) hit = true; o.push('<option value="' + v + '"' + (v === cur ? ' selected' : '') + '>' + t.getFullYear() + '年' + (t.getMonth() + 1) + '月まで</option>'); } if (!hit) o.push('<option value="' + esc(cur) + '" selected>' + esc(cur.replace('-', '年')) + '月まで</option>'); return o.join(''); };
+    w.innerHTML = '<table class="sotbl"><thead><tr><th>顧問先</th><th>担当</th><th>仕組みで 回った 月</th><th class="num">記帳の 時間（月）</th><th class="num">月の 顧問料</th><th class="num">1時間あたり</th><th>卒業の 期限</th><th>いま</th></tr></thead><tbody>' + rows.map(function (x) {
+      return '<tr class="' + (x.st === 'grad' ? 'grad' : x.late ? 'late' : '') + '" data-so="' + esc(x.code) + '"><td class="nm"><button type="button" class="linkb" data-sogo="' + esc(x.code) + '" title="押すと この 先の 仕訳化へ">' + esc(x.code + ' ' + x.name) + '</button></td><td>' + esc(x.tanto || '—') + '</td><td>' + x.ms.slice().reverse().map(function (m) { return '<span class="sodot' + (m.ran ? ' on' : '') + '" title="' + (m.ran ? '元帳チェックまで 済み' : 'まだ') + '・記帳 ' + m.min + '分">' + mLab(m.ym) + '</span>'; }).join('') + '</td><td class="num">' + x.min + '分</td><td class="num">' + (x.fee ? soYen(x.fee) + '円' : '—') + '</td><td class="num">' + (x.perHour != null ? soYen(x.perHour) + '円' : '—') + '</td><td>' + (x.st === 'grad' ? '—' : '<select data-sodue="' + esc(x.code) + '" aria-label="卒業の 期限">' + opts(x.due) + '</select>') + '</td><td><span class="sotag ' + (x.late ? 'late' : x.st) + '">' + (x.st === 'grad' ? '🎓 卒業' : x.late ? '期限を 過ぎた（見直しの 候補）' : x.st === 'near' ? 'あと少し' : 'これから') + '</span></td></tr>'; }).join('') + '</tbody></table>';
+    w.querySelectorAll('[data-sodue]').forEach(function (sel) { sel.onchange = function () { if (!sel.value) return; const code = sel.dataset.sodue; mtMsg('soMsg', '保存して います…'); gs('sotsuDue', code, sel.value).then(function (q) { SO.r = q; SO.at = Date.now(); try { lsSet('collect_sotsu_v1', JSON.stringify(q)); } catch (e) {} soDraw(); mtMsg('soMsg', '✓ 期限を 決めました'); }, function (e) { mtMsg('soMsg', e.message, 'err'); }); }; });
+    w.querySelectorAll('[data-sogo]').forEach(function (b) { b.onclick = function () { if (setCode(b.dataset.sogo)) selectTab('In'); }; }); }
+  $('soRe').addEventListener('click', function () { mtMsg('soMsg', '読み直して います…'); gs('sotsuBoard', true).then(function (r) { SO.r = r; SO.at = Date.now(); soDraw(); mtMsg('soMsg', '✓ ' + r.at + ' 時点'); }, function (e) { mtMsg('soMsg', e.message, 'err'); }); });
+  /* ✉ 社長への 手紙の まとめ板 */
+  (function () { const sel = $('lbYm'), d = new Date(); for (let k = 0; k < 4; k++) { const t = new Date(d.getFullYear(), d.getMonth() - k, 1), v = t.getFullYear() + '-' + ('0' + (t.getMonth() + 1)).slice(-2), o = el('option', null, t.getFullYear() + '年' + (t.getMonth() + 1) + '月'); o.value = v; sel.appendChild(o); } })();
+  const LBT = { none: 'まだ', draft: 'ハヤトの 下書き（読んで 直す）', saved: '直した（出して いない）', pub: '✓ 出した' };
+  function lbLoad(force) { const ym = $('lbYm').value; if (LB.r && LB.r.ym === ym) { lbDraw(); if (!force && Date.now() - LB.at < 60000) return; } else $('lbOut').innerHTML = '<div class="note">読んでいます…</div>';
+    gs('letterBoard', ym, !!force).then(function (r) { if (r.ym !== $('lbYm').value) return; LB.r = r; LB.at = Date.now(); if (PGV.v === 'letter' && !LB.open) lbDraw(); }, function (e) { mtMsg('lbMsg', e.message, 'err'); }); }
+  function lbRows() { const cl = pgClients(); return (LB.r ? LB.r.rows : []).filter(function (x) { return !cl[x.code] || mineOk(cl[x.code]); }); }
+  function lbDraw() { const r = LB.r, w = $('lbOut'); if (!r) return; const rows = lbRows(), c = { pub: 0, ready: 0, none: 0, noTb: 0 }; rows.forEach(function (x) { if (x.st === 'pub') c.pub++; else if (x.st === 'none') { if (x.tb) c.none++; else c.noTb++; } else c.ready++; });
+    const box = function (cls, n, t) { return '<div' + (cls ? ' class="' + cls + '"' : '') + '><b>' + n + '</b>' + t + '</div>'; };
+    $('lbSum').innerHTML = box('ok', c.pub + '社', '✓ 出した') + box(c.ready ? 'ng' : '', c.ready + '社', '読んで 出す だけ') + box('', c.none + '社', 'まだ（下書き できる）') + box('', c.noTb + '社', '試算表が まだ');
+    $('lbDraftAll').disabled = !r.on || !c.none || LB.busy; $('lbDraftAll').title = r.on ? '' : 'AI の キーが まだ ありません';
+    w.innerHTML = '<table class="sotbl"><thead><tr><th>顧問先</th><th>担当</th><th>いま</th><th>題</th><th></th></tr></thead><tbody>' + rows.map(function (x) { return '<tr data-lb="' + esc(x.code) + '"><td class="nm">' + esc(x.code + ' ' + x.name) + '</td><td>' + esc(x.tanto || '—') + '</td><td><span class="sotag ' + x.st + '">' + (x.st === 'none' && !x.tb ? '試算表が まだ' : LBT[x.st]) + '</span></td><td class="nm">' + esc(x.title || '') + '</td><td>' + (x.st === 'none' ? (x.tb && r.on ? '<button type="button" class="btn sm" data-lbd="' + esc(x.code) + '">✍ 下書き</button>' : '') : '<button type="button" class="btn sm" data-lbo="' + esc(x.code) + '">読む・直す</button>') + '</td></tr>'; }).join('') + '</tbody></table>';
+    w.querySelectorAll('[data-lbo]').forEach(function (b) { b.onclick = function () { lbOpen(b.dataset.lbo); }; }); w.querySelectorAll('[data-lbd]').forEach(function (b) { b.onclick = function () { b.disabled = true; lbDraft1(b.dataset.lbd).then(function () { lbOpen(b.dataset.lbd); }, function (e) { b.disabled = false; mtMsg('lbMsg', e.message, 'err'); }); }; }); if (LB.open) lbOpen(LB.open, true); }
+  function lbSet(code, p) { const x = (LB.r ? LB.r.rows : []).find(function (v) { return v.code === code; }); if (x) Object.keys(p).forEach(function (k) { x[k] = p[k]; }); }
+  function lbDraft1(code) { const ym = $('lbYm').value, x = (LB.r.rows || []).find(function (v) { return v.code === code; }); mtMsg('lbMsg', 'ハヤトが 書いて います…（' + (x ? x.name : code) + '）'); return gs('letterDraft', code, ym).then(function (q) { lbSet(code, { st: 'draft', title: (q.letter || {}).title || '' }); mtMsg('lbMsg', '✓ 下書きが できました（' + (x ? x.name : code) + '）'); return q; }); }
+  function lbOpen(code, keep) { const tr = document.querySelector('#lbOut tr[data-lb="' + code.replace(/[^0-9A-Za-z_-]/g, '') + '"]'); if (!tr) { LB.open = ''; return; } const old = document.querySelector('#lbOut tr.lbed'); if (old) { const was = old.dataset.for; old.remove(); if (was === code && !keep) { LB.open = ''; return; } } LB.open = code;
+    const ed = el('tr', 'lbed'); ed.dataset.for = code; const td = el('td'); td.colSpan = 5; td.appendChild(el('div', 'note', '読んでいます…')); ed.appendChild(td); tr.after(ed); const ym = $('lbYm').value;
+    gs('letterGet', code, ym).then(function (q) { if (LB.open !== code || !ed.isConnected) return; td.textContent = ''; const ti = el('input'); ti.value = (q.letter || {}).title || ''; ti.placeholder = '題'; ti.setAttribute('aria-label', '手紙の 題'); const ta = el('textarea'); ta.value = (q.letter || {}).body || ''; ta.setAttribute('aria-label', '手紙の 本文'); td.appendChild(ti); td.appendChild(ta);
+      const bar = el('div', 'bar'), sv = el('button', 'btn', '残す'), pb = el('button', 'btn', q.pub ? '出すのを やめる' : '📣 顧問先に 出す'), cl = el('button', 'btn ghost sm', '閉じる'), ms = el('span', 'note'); sv.type = pb.type = cl.type = 'button'; bar.appendChild(sv); bar.appendChild(pb); bar.appendChild(cl); bar.appendChild(ms); td.appendChild(bar);
+      const dirty = function () { return ti.value !== ((q.letter || {}).title || '') || ta.value !== ((q.letter || {}).body || ''); }, save = function () { return gs('letterSave', code, ym, ti.value, ta.value).then(function (n) { q.letter = n.letter; lbSet(code, { st: q.pub ? 'pub' : 'saved', title: ti.value }); return n; }); }, fail = function (e) { ms.textContent = e.message; ms.className = 'pagemsg err'; };
+      sv.onclick = function () { ms.className = 'note'; ms.textContent = '残して います…'; save().then(function () { ms.textContent = '✓ 残しました'; lbRow(code); }, fail); };
+      pb.onclick = function () { const on = !q.pub; ms.className = 'note'; ms.textContent = on ? '出して います…' : '止めて います…'; (on && dirty() ? save() : Promise.resolve()).then(function () { if (on && !String(ta.value).trim()) throw new Error('手紙が 空です。'); return gs('pubSet', code, 'letter:' + ym, on); }).then(function () { q.pub = on; lbSet(code, { st: on ? 'pub' : 'saved' }); LB.open = ''; lbDraw(); mtMsg('lbMsg', on ? '✓ 顧問先の 画面に 出しました' : '✓ 出すのを やめました'); }, fail); };
+      cl.onclick = function () { LB.open = ''; ed.remove(); }; }, function (e) { td.textContent = e.message; }); }
+  function lbRow(code) { const x = (LB.r.rows || []).find(function (v) { return v.code === code; }), tr = document.querySelector('#lbOut tr[data-lb="' + code.replace(/[^0-9A-Za-z_-]/g, '') + '"]'); if (!x || !tr) return; tr.children[2].innerHTML = '<span class="sotag ' + x.st + '">' + LBT[x.st] + '</span>'; tr.children[3].textContent = x.title || ''; }
+  $('lbYm').addEventListener('change', function () { LB.open = ''; LB.r = null; lbLoad(true); });
+  $('lbRe').addEventListener('click', function () { LB.open = ''; lbLoad(true); });
+  $('lbStop').addEventListener('click', function () { LB.stop = true; });
+  $('lbDraftAll').addEventListener('click', function () { const todo = lbRows().filter(function (x) { return x.st === 'none' && x.tb; }).map(function (x) { return x.code; }); if (!todo.length || LB.busy) return; LB.busy = true; LB.stop = false; LB.open = ''; $('lbStop').hidden = false; this.disabled = true; let i = 0, ok = 0, ng = 0;
+    const next = function () { if (LB.stop || i >= todo.length) { LB.busy = false; $('lbStop').hidden = true; lbDraw(); mtMsg('lbMsg', '✓ 下書き ' + ok + '通' + (ng ? '・書けなかった 先 ' + ng + '社' : '') + (LB.stop ? '（止めました）' : '') + '。読んで 直して［顧問先に 出す］'); return; } const code = todo[i++]; lbDraft1(code).then(function () { ok++; lbRow(code); mtMsg('lbMsg', 'ハヤトが 書いて います…（' + i + '／' + todo.length + '）'); next(); }, function () { ng++; next(); }); }; next(); });
   $('pgRe').addEventListener('click', function () { pgLoad(true); });
   $('pgMon').addEventListener('change', function () { pgLoad(true); });
   $('pgHid').addEventListener('change', function () { pgDraw(); });
@@ -19344,6 +19423,10 @@
   /* ★★★★ 2026-12-08 分冊（事務所の 台帳の 大きさ・すぐ 移す。石井さん だけ） */
   function bossShardDraw(r) { const w = $('bossShardOut'); w.textContent = ''; if (!r) return; const man = function (n) { return (Math.round(n / 1000) / 10).toLocaleString('ja-JP') + '万'; };
     if (r.frozen) w.appendChild(el('p', 'pagemsg err', '本冊は いま 書き換えられない 状態です（Google の 上限）。シートを 小さい 順に 分冊へ 移して、分冊の ほうを 使って います。' + (r.rest ? 'まだ 移して いない シート：' + r.rest + '枚（見回りが 4分おきに 続けます。急ぐ ときは 下の ボタン）' : '✓ ぜんぶ 分冊へ 移しました（読み書きは 分冊で できます）')));
+    if (r.health) { const H = r.health, ng = (H.probe || []).filter(function (x) { return !x.ok; });   /* ★ S1209-08 毎日の 試し書き・中身の 量 */
+      w.appendChild(el('p', ng.length ? 'pagemsg err' : null, (ng.length ? '⚠ 書けない 冊が あります：' + ng.map(function (x) { return x.name; }).join('・') + '（中の シートを ほかの 冊へ 逃がして います。新しい 記録は 書ける 冊へ 入ります）' : '✓ 試し書き：本冊と 分冊 ' + Math.max(0, (H.probe || []).length - 1) + '冊 ぜんぶ 書けます') + '（' + (H.at || '') + ' に 確かめました。毎日 ひとりでに 確かめます）'));
+      if ((H.heavy || []).length) w.appendChild(el('p', 'sub', '中身の 多い シート（文字数の 見積もり）：' + H.heavy.slice(0, 5).map(function (x) { return x.name + ' ' + man(x.chars) + '字'; }).join('・'))); }
+    if (r.bak) w.appendChild(el('p', r.bak.ng ? 'pagemsg err' : 'sub', (r.bak.done >= r.bak.all ? '✓ 控え：本冊と 分冊 ぜんぶ（' + r.bak.all + '冊）を ドライブ「事務所の台帳の控え」に 写しました' : '控え：' + r.bak.all + '冊の うち ' + r.bak.done + '冊を 写しました（残りは 次の 見回りで）') + '（' + (r.bak.at || '') + '。毎日・7日ぶん 残します）' + (r.bak.ng ? ' ⚠ 写せなかった 冊 ' + r.bak.ng : '')));
     const p = el('p', null, '本冊（いまの 台帳）：' + man(r.main) + 'セル ／ 上限 1,000万 の ' + r.mainPct + '%' + (r.main >= r.max * r.at ? '（半分を 超えて います。見回りで 分冊へ 移します）' : '（まだ 余裕が あります）')); w.appendChild(p);
     if (r.last) w.appendChild(el('p', null, r.last.moved.length ? '✓ 移しました：' + r.last.moved.map(function (x) { return x.name + '（' + man(x.cells) + '）'; }).join('・') + (r.last.frozen ? '' : ' → 本冊は ' + r.last.pct + '%') : '移す ものは ありませんでした（本冊は ' + r.last.pct + '%）'));
     if (r.last && r.last.skip.length) w.appendChild(el('p', 'pagemsg err', '移さなかった もの：' + r.last.skip.map(function (x) { return x.name + '（' + x.why + '）'; }).join('・')));
