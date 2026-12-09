@@ -18,7 +18,7 @@
 <meta name="apple-mobile-web-app-title" content="資料回収 事務所">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#0F6E5C">
-<script>window.__PAGE_VER=1796813358;</script>
+<script>window.__PAGE_VER=1796815101;</script>
 <!-- ==================================================================
      事務所の画面（パソコン・スマホ）。1枚で2つの開き方をする：
        アプリ … https://ishii-office.github.io/apps/collect/office.html
@@ -23979,7 +23979,7 @@ function mapStaffToEmps(staff){
     const typeSync = function (tsel, msel) { const on = tsel.value === '指定月'; msel.hidden = !on; msel.parentNode.querySelector('.kmdash').hidden = on; };
     kmItems().then(function (q) { const its = q.list, sh0 = (q.shuno && q.shuno.length ? q.shuno.map(function (x) { return { code: String(x.code), name: x.name }; }) : its.map(function (x) { return { code: String(x.code || ''), name: x.name }; })).filter(function (x) { return x.code; });
       /* ★ S1209-04（2026-12-09 石井「はしょらんと。01〜09 も 20〜29 も 1つずつ 別で」）：内訳コード表の「01〜09」などの まとめは、プルダウンでは 1つずつに ひらく（売上アプリと 同じ） */
-      const sh = [], seenSh = {}; sh0.forEach(function (x) { let c = x.code; try { c = c.normalize('NFKC'); } catch (e) {} const m = /^\s*(\d{1,2})\s*[〜~\-－ー―]\s*(\d{1,2})\s*$/.exec(c), put = function (code) { if (seenSh[code]) return; seenSh[code] = 1; sh.push({ code: code, name: x.name }); };
+      const sh = [], seenSh = {}; sh0.forEach(function (x) { let c = x.code; try { c = c.normalize('NFKC'); } catch (e) {} const m = /^\s*(\d{1,2})\s*[^\d\s]{1,2}\s*(\d{1,2})\s*$/.exec(c), put = function (code) { if (seenSh[code]) return; seenSh[code] = 1; sh.push({ code: code, name: x.name }); };
         if (m && Number(m[1]) <= Number(m[2]) && Number(m[2]) - Number(m[1]) < 60) { for (let n = Number(m[1]); n <= Number(m[2]); n++) put(('0' + n).slice(-2)); } else put(/^\d$/.test(c.trim()) ? '0' + c.trim() : x.code); });
       t.querySelectorAll('select.kmIt').forEach(function (sel) { const cur = sel.dataset.pi != null ? (r.plans[Number(sel.dataset.pi)] || {}).item : ''; its.forEach(function (it) { const o = el('option', null, (it.code ? it.code + ' ' : '') + it.name); o.value = it.name; sel.appendChild(o); }); if (cur && !its.some(function (it) { return it.name === cur; })) { const o = el('option', null, cur); o.value = cur; sel.appendChild(o); } sel.value = cur || ''; });
       t.querySelectorAll('select.kmSh').forEach(function (sel) { const cur = String(sel.dataset.v || ''); sh.forEach(function (x) { const o = el('option', null, x.code + '：' + x.name); o.value = x.code; sel.appendChild(o); }); if (cur && !sh.some(function (x) { return x.code === cur; })) { const o = el('option', null, cur); o.value = cur; sel.appendChild(o); } sel.value = cur; });
