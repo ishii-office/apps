@@ -18,7 +18,7 @@
 <meta name="apple-mobile-web-app-title" content="資料回収 事務所">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#0F6E5C">
-<script>window.__PAGE_VER=1796868976;</script>
+<script>window.__PAGE_VER=1796890413;</script>
 <!-- ==================================================================
      事務所の画面（パソコン・スマホ）。1枚で2つの開き方をする：
        アプリ … https://ishii-office.github.io/apps/collect/office.html
@@ -2348,7 +2348,7 @@
 
 <!-- ===== 回収資料（送ってもらった資料を ただ並べる。仕訳化しないで 会計ソフトの仕訳辞書で入れるときにも使う） ===== -->
 <div class="pane page dpz" id="paneDocs" hidden>
-  <div class="dhead"><span class="jlsum" id="dsum"></span><button type="button" class="btn ghost sm" id="dFsOnly" hidden aria-pressed="false" title="付箋の ある 書類だけを 出す（もう一度 押すと 全部）">🗒 付箋のある書類だけ</button>
+  <div class="dhead"><span class="jlsum" id="dsum"></span><button type="button" class="btn ghost sm" id="dFsOnly" hidden aria-pressed="false" title="付箋の ある 書類だけを 出す（もう一度 押すと 全部）">🗒 付箋のある書類だけ</button><button type="button" class="btn ghost sm" id="dNewOnly" hidden title="新しく 届いた ものだけの 表示を やめて 全部 出す">🆕 新しく届いたものだけ ✕</button>
     <div class="dmsg" id="dcMsg" role="status"></div>
   </div>
   <details class="dsearch" id="dSrch"><summary>電子帳簿保存法の検索（取引年月日・金額・取引先）</summary>
@@ -4543,6 +4543,10 @@
     bellDraw(); newBoxPaint();
     gs('arriveRead', ks).catch(function () {});
   }
+  /* ★ S1210-細谷-01：新しく 届いた ものだけ（試す 人だけ。みんなに 出すときは 空に する か 名前を 足す） */
+  const NEW_ONLY_TRY = ['細谷'];
+  function newOnlyTry() { const n = String(lsGet(LS_NAME) || '').replace(/\s/g, ''); return NEW_ONLY_TRY.some(function (p) { return n.indexOf(p) === 0; }); }
+  function newOnlyHit(it) { newHoldReset(); return !!NEWS.hold[it.id] || newIs(it); }
   function newBadge() { const n = el('b', 'dnew', 'NEW'); n.title = '前に この箱を 開いたあとに 届いた資料'; return n; }
   /* 箱の 一覧の「NEW n」 */
   function newBoxPaint() {
@@ -6657,13 +6661,13 @@
     $('jLedGo').hidden = !!lp;
   }
   /* ★ 写真を 窓の中に まるごと収める（下へ転がさずに済むように）。回したときは 縦横を入れ替えて収める（2026-10-12） */
-  function fitImg(im, rot, W, H) {
+  function fitImg(im, rot, W, H, up) {
     if (!im || !(W > 0) || !(H > 0)) return;
     const nw = im.naturalWidth || 0, nh = im.naturalHeight || 0;
     const side = (rot || 0) % 180 !== 0;
     im.style.transform = rot ? 'rotate(' + rot + 'deg)' : '';
     if (!nw || !nh) { im.style.maxWidth = (side ? H : W) + 'px'; im.style.maxHeight = (side ? W : H) + 'px'; im.style.margin = ''; return; }
-    const k = Math.min(1, side ? Math.min(W / nh, H / nw) : Math.min(W / nw, H / nh));
+    const k = Math.min(up ? 99 : 1, side ? Math.min(W / nh, H / nw) : Math.min(W / nw, H / nh));   /* ★ S1210-細谷-02：up＝小さい 絵も 枠いっぱいに 広げる */
     const w = Math.floor(nw * k), h = Math.floor(nh * k);
     im.style.maxWidth = 'none'; im.style.maxHeight = 'none'; im.style.width = w + 'px'; im.style.height = h + 'px';
     /* 回すと 見た目の箱は h×w になる。置き場所の箱も それに合わせる */
@@ -8134,13 +8138,17 @@
     next();
   });
   $('tbImpPick').addEventListener('click', function () { $('tbImpF').click(); });
+  /* ★ S1209-細谷-01（2026-12-09 細谷：ドラッグしたら「受け取りました（入れています…）」の まま 止まる）：読めない ファイル（エクセルで 開いた まま など）が あると
+       いつまでも 待って いた。読めなければ 名前を 出して 止め、結果を 箱の 中にも 出す */
   const tbImpFiles = function (fs) {
-    let txt = '', n = fs.length; if (!n) return;
-    Array.prototype.forEach.call(fs, function (f) { const rd = new FileReader(); rd.onload = function () {
+    let txt = '', n = fs.length, bad = []; if (!n) return;
+    const done = function () { if (bad.length) { const m = '⚠ ' + bad.join('・') + ' を 読めませんでした。エクセルで 開いて いたら 閉じてから、［ファイルを 選ぶ］で 入れ直して ください。'; $('tbMsg').textContent = m; fxSt($('tbImp'), m, 'err'); return; }
+      $('tbImpT').value = txt.trim(); fxSt($('tbImp'), ''); $('tbImpGo').click(); };
+    Array.prototype.forEach.call(fs, function (f) { const rd = new FileReader(); rd.onerror = function () { bad.push(f.name); if (--n === 0) done(); }; rd.onload = function () {
       /* FX の 切り出しは UTF-8（BOM つき）のことも Shift_JIS のことも ある。まず UTF-8 で 読み、読めなければ Shift_JIS */
       let t = ''; const buf = rd.result;
       try { t = new TextDecoder('utf-8', { fatal: true }).decode(buf); } catch (e) { try { t = new TextDecoder('shift_jis').decode(buf); } catch (e2) { t = ''; } }
-      txt += '\n' + t.replace(/^\uFEFF/, ''); if (--n === 0) { $('tbImpT').value = txt.trim(); $('tbImpGo').click(); } }; rd.readAsArrayBuffer(f); });
+      if (!t.trim()) bad.push(f.name); txt += '\n' + t.replace(/^\uFEFF/, ''); if (--n === 0) done(); }; try { rd.readAsArrayBuffer(f); } catch (e) { bad.push(f.name); if (--n === 0) done(); } });
   };
   $('tbImpF').addEventListener('change', function () { tbImpFiles(this.files); this.value = ''; });
   fxZone($('tbImp'), function (fs) { tbImpFiles(fs); });
@@ -8151,7 +8159,7 @@
     /* ★★ S1127-林-07：月が 書いていない 勘定科目残高の CSV は、何月分として 入れるかを 確かめる（月分が 10月の まま 9月の CSV を 入れて 1か月 ずれた） */
     const isBal = /前月末/.test(t) && /当月/.test(t), hasYm = /\d{4}\s*[年\/.-]\s*\d{1,2}\s*[月\/.-]\s*\d{1,2}\s*日?\s*現在|令和\s*(\d{1,2}|元)\s*年\s*\d{1,2}\s*月/.test(t);
     if (isBal && !hasYm && !confirm('この CSV には 月が 書いていません。\n' + perLabel($('tbYm').value) + ' の 勘定科目残高 として 入れます。\n\nFX で 出した 月と 同じですか？（ちがうときは［キャンセル］→ 上の［月分］を 選び直す）')) { $('tbMsg').textContent = '入れませんでした。上の［月分］を FX で 出した 月に してから［入れる］を 押してください。'; return; }
-    gs('tbImport', S.code, t, $('tbYm').value).then(function (r) { if (r.bal && r.bal !== $('tbYm').value && Array.prototype.some.call($('tbYm').options, function (o) { return o.value === r.bal; })) $('tbYm').value = r.bal; $('tbMsg').textContent = (r.bal ? '📥 勘定科目残高を ' + perLabel(r.bal) + 'として 入れました（当月の 借方・貸方・前月末・前年同月）。' + (r.fromCsv && r.asked && r.asked !== r.bal ? 'CSV に 書いてある 月（' + perLabel(r.bal) + '）で 入れました（選んでいた ' + perLabel(r.asked) + ' では なく）。' : '') : '📥 ' + r.months.length + 'か月ぶん（' + perLabel(r.months[0]) + '〜' + perLabel(r.months[r.months.length - 1]) + '）を 入れました。') + (r.monthly ? '損益が「当月（その月の 発生）」で 入っていたので、期首からの 累計に 直して 入れました。' + (r.partial && r.partial.length ? '（' + r.partial.map(perLabel).join('・') + ' からは 期首の 月が 無いので、その 月からの 累計です。期首の 月から 入れ直すと 正しく なります）' : '') : '') + (r.neg ? '　⚠ 売上高が マイナスの 月が あります。CSV を 確かめてください。' : ''); $('tbImp').hidden = true; $('tbImpT').value = ''; tbLoad(true); }, function (e) { $('tbMsg').textContent = e.message; });
+    gs('tbImport', S.code, t, $('tbYm').value).then(function (r) { if (r.bal && r.bal !== $('tbYm').value && Array.prototype.some.call($('tbYm').options, function (o) { return o.value === r.bal; })) $('tbYm').value = r.bal; $('tbMsg').textContent = (r.bal ? '📥 勘定科目残高を ' + perLabel(r.bal) + 'として 入れました（当月の 借方・貸方・前月末・前年同月）。' + (r.fromCsv && r.asked && r.asked !== r.bal ? 'CSV に 書いてある 月（' + perLabel(r.bal) + '）で 入れました（選んでいた ' + perLabel(r.asked) + ' では なく）。' : '') : '📥 ' + r.months.length + 'か月ぶん（' + perLabel(r.months[0]) + '〜' + perLabel(r.months[r.months.length - 1]) + '）を 入れました。') + (r.monthly ? '損益が「当月（その月の 発生）」で 入っていたので、期首からの 累計に 直して 入れました。' + (r.partial && r.partial.length ? '（' + r.partial.map(perLabel).join('・') + ' からは 期首の 月が 無いので、その 月からの 累計です。期首の 月から 入れ直すと 正しく なります）' : '') : '') + (r.neg ? '　⚠ 売上高が マイナスの 月が あります。CSV を 確かめてください。' : ''); $('tbImp').hidden = true; $('tbImpT').value = ''; fxSt($('tbImp'), ''); tbLoad(true); }, function (e) { $('tbMsg').textContent = e.message; fxSt($('tbImp'), '⚠ ' + e.message, 'err'); });
   });
   $('tbPrint').addEventListener('click', function () {
     if (!TB.d) return; const d = TB.d;
@@ -8192,6 +8200,11 @@
       t.addEventListener('click', function () { S.dvBox = k; S.dvOff = true; docsDraw(); window.scrollTo(0, 0); });
       co.appendChild(t);
     });
+    S.newOnly = false;
+    /* ★ S1210-細谷-01（2026-12-10 細谷「NEW の 箱を いちいち 開けるのが めんどう」）：箱を またいで 新しく 届いた ものだけを 並べる。まずは 試す 人（NEW_ONLY_TRY）だけ */
+    if (newOnlyTry()) { const nn = all.filter(newIs).length, nb = el('button', 'dmon-b dgall dgnewall', nn ? '🆕 新しく届いたものだけ見る（' + nn + '件）' : '🆕 新しく届いたものは ありません'); nb.type = 'button'; nb.disabled = !nn;
+      nb.title = '箱を 開かずに、前に その箱を 開いた あとに 届いた 資料だけを 箱を またいで 並べる（見たら NEW は 消える）';
+      nb.addEventListener('click', function () { S.dvBox = '*'; S.dvOff = false; S.newOnly = true; docsDraw(); window.scrollTo(0, 0); }); body.appendChild(nb); }
     { const al = el('button', 'dmon-b dgall', '▤ すべての箱を 並べて見る（箱をまたいで さがす・まとめて 選ぶ）'); al.type = 'button'; al.addEventListener('click', function () { S.dvBox = '*'; S.dvOff = false; docsDraw(); }); body.appendChild(al); }
     const st = el('button', 'dmon-b dgset', '⚙ 事務所の箱を 決める'); st.type = 'button'; st.addEventListener('click', function () { offBoxSet(c); }); co.appendChild(st);
     body.appendChild(g);
@@ -8256,7 +8269,8 @@
     try { pkBar(); } catch (e) {}
     const dvAll = S.dvBox === '*';
     if ($('ctl')) $('ctl').dataset.dv = dvAll ? 'all' : '';   /* すべての箱を 並べたときだけ 年・月分の プルダウンを 出して 絞る（前と 同じ 並び） */
-    const inView = function (it) { return dvIn(it.box) && (!dvAll || perHit(it)) && (!S.fsOnly || !!(it.fusen && it.fusen.t)); };   /* ★ S1207-林-05：付箋の ある 書類だけ */
+    const inView = function (it) { return dvIn(it.box) && (!dvAll || S.newOnly || perHit(it)) && (!S.fsOnly || !!(it.fusen && it.fusen.t)) && (!(S.newOnly && dvAll) || newOnlyHit(it)); };   /* ★ S1210-細谷-01：新しく 届いた ものだけ */
+    { const nb = $('dNewOnly'); if (nb) nb.hidden = !(S.newOnly && dvAll); }   /* ★ S1207-林-05：付箋の ある 書類だけ */
     { const fb = $('dFsOnly'), nf = fsDocN((S.docs || []).filter(function (x) { return dvIn(x.box) && (!dvAll || perHit(x)) && x.fusen && x.fusen.t; }));
       fb.hidden = !(S.dvBox || S.dvOff) || (!nf && !S.fsOnly); fb.setAttribute('aria-pressed', String(!!S.fsOnly)); fb.classList.toggle('on', !!S.fsOnly);
       fb.textContent = S.fsOnly ? '🗒 付箋のある書類だけ（' + nf + '）✕' : '🗒 付箋のある書類だけ（' + nf + '）'; }
@@ -13959,7 +13973,8 @@
   });
   $('dcChk').addEventListener('click', function () { const si = selItems(); if (!si.length) return; docsCheck(si, !si.every(function (x) { return x.chk; })); });
   $('dcUngone').addEventListener('click', function () { docsUngone(selItems().filter(function (x) { return x.gone && x.status !== 'done'; })); });
-  $('dFsOnly').addEventListener('click', function () { S.fsOnly = !S.fsOnly; docsDraw(); });   /* ★ S1207-林-05 */
+  $('dFsOnly').addEventListener('click', function () { S.fsOnly = !S.fsOnly; docsDraw(); });
+  $('dNewOnly').addEventListener('click', function () { S.newOnly = false; docsDraw(); });   /* ★ S1210-細谷-01 */   /* ★ S1207-林-05 */
   $('dcFusen').addEventListener('click', function () { const si = selItems(); if (si.length) fsOpen(si); });   /* ★ S1207-林-05：選んだものに まとめて 付箋 */
   $('dcSkip').addEventListener('click', function () { const si = selItems(); if (!si.length) return; docsSkip(si, !si.every(function (x) { return x.skip; })); });
   $('dPick').addEventListener('click', function () { S.dcpick = !S.dcpick; if (!S.dcpick) S.dcsel = {}; docsDraw(); });
@@ -15295,7 +15310,7 @@
     if (IMG[it.id]) { oBig(it, box); return; }
     box.textContent = '';
     /* ★ K-0147（2026-11-13）：小さい絵も 回した向きで出す（前は 回していない向きで出し、くっきりした絵が届くと くるっと回っていた） */
-    if (THUMB[it.id]) { const im = el('img'); im.src = THUMB[it.id]; im.alt = it.name; im.style.transition = 'none'; box.appendChild(im); dvFit(); dvNoSpin(im); }
+    if (THUMB[it.id]) { const im = el('img'); im.src = THUMB[it.id]; im.alt = it.name; im.dataset.thumb = '1'; im.style.transition = 'none'; box.appendChild(im); dvFit(); dvNoSpin(im); }   /* ★ S1210-細谷-02：小さい 絵も 枠いっぱいに（くっきりした 絵が 届くまで） */
     else box.classList.add('loading');
     S.dvId = it.id;
     dWant(it.id, true, function () { if (S.dvId === it.id && !$('dview').hidden) oBig(it, box); });
@@ -15436,7 +15451,7 @@
     if ($('dview').hidden) return;
     dvPdfFit();
     const box = $('dvBody'), im = box.querySelector(':scope > img'); if (!im) return;
-    fitImg(im, S.rot[S.dvId] || 0, box.clientWidth - 16, box.clientHeight - 16);
+    fitImg(im, S.rot[S.dvId] || 0, box.clientWidth - 16, box.clientHeight - 16, im.dataset.thumb === '1');
     if (DVZ.s > 1) dvZApply();
     mkPaint();
   }
@@ -15446,6 +15461,8 @@
   /* ---- ★ のぞき見（2026-10-13）---- */
   let PEEK_ON = null, PEEK_HOVER = null, PEEK_I = 0;
   $('dBody').addEventListener('mouseover', function (e) { const t = e.target.closest && e.target.closest('.dtile[data-id]'); if (!t) return; PEEK_HOVER = t.dataset.id;
+    /* ★ S1210-細谷-02：マウスを 0.3秒 のせたら くっきりした 絵を 先に 取りに 行く（押した ときには もう 届いて いる） */
+    { const hid = t.dataset.id; setTimeout(function () { try { const d = PEEK_HOVER === hid && docOf(hid); if (d && !IMG[hid] && !fileKind(d.name)) dWant(hid, true); } catch (x) {} }, 300); }
     /* ★ S1207-林-04：Ctrl＋Shift を 先に 押したまま 写真の 上に マウスを 置いても 開く（キーの くり返しに 頼らない）。ボタンを 押したまま（枠で 選ぶ 途中）は 開かない */
     if (!PEEK_ON && e.ctrlKey && e.shiftKey && !e.buttons && !$('paneDocs').hidden) peekOpen(PEEK_HOVER); });
   $('dBody').addEventListener('mouseleave', function () { PEEK_HOVER = null; });
