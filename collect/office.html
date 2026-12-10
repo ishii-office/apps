@@ -18,7 +18,7 @@
 <meta name="apple-mobile-web-app-title" content="資料回収 事務所">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#0F6E5C">
-<script>window.__PAGE_VER=1796893847;</script>
+<script>window.__PAGE_VER=1796918515;</script>
 <!-- ==================================================================
      事務所の画面（パソコン・スマホ）。1枚で2つの開き方をする：
        アプリ … https://ishii-office.github.io/apps/collect/office.html
@@ -1981,6 +1981,10 @@
   .tabmenu { position: fixed; z-index: 9999; background: #fff; border: 1px solid var(--line); border-radius: 10px; box-shadow: 0 6px 24px rgba(0,0,0,.18); padding: 4px; display: flex; flex-direction: column; min-width: 13em; }
   .tabmenu button { font: inherit; font-size: 14px; text-align: left; padding: 8px 10px; border: 0; background: none; border-radius: 6px; cursor: pointer; } .tabmenu button:hover, .tabmenu button:focus { background: #EEF4F1; outline: none; }
   .tabmenu .note { font-size: 11.5px; padding: 2px 10px 4px; color: #667; }
+  .sbsec { margin: 8px 0 2px; } .sbsec > b { font-size: 13.5px; } .sbf span { margin-right: 2px; }
+  .sbcards { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 8px; margin: 8px 0; }
+  .sbcard { border: 1px solid #cfd8d3; border-radius: 10px; padding: 8px 10px; background: #fff; display: flex; flex-direction: column; gap: 2px; } .sbcard small { color: #456; font-weight: 700; } .sbcard b { font-size: 20px; } .sbcard span { font-size: 12.5px; color: #456; line-height: 1.5; }
+  .sbscroll { overflow-x: auto; -webkit-overflow-scrolling: touch; } .sbtbl { min-width: 760px; } .sbtbl td.neg { color: #A3271F; } .sbtbl th, .sbtbl td { white-space: nowrap; }
   .hobar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 6px 0; }   /* ★ 標準保障額（2026-11-21） */
   @media (max-width: 700px) {   /* ★ スマホ：3列（17em・10em・説明）が 入らず 説明が 1文字幅で 縦に 伸びていた → 名前と 欄の 2列、説明は 下の 行 */
     #hoCalc .hof { grid-template-columns: minmax(0, 1fr) 9.5em; gap: 2px 8px; margin: 6px 0; }
@@ -2817,6 +2821,9 @@
     </fieldset>
     <span class="pagemsg" id="kyMsg" role="status"></span>
     <div id="kyList"></div>
+  </details>
+  <details open class="rbox" id="sbBox"><summary>🏠 資産防衛（賃貸住宅の シミュレーター）</summary>
+    <div id="sbCalc"></div>
   </details>
   <details open class="rbox" id="dealBox"><summary>📈 助言の 案件（チャンス → 提案 → 合意 → 売上）</summary>
     <div class="bar"><select id="dealMenu" aria-label="メニュー"></select><input id="dealTitle" placeholder="中身（例 役員の 保障の 見直し）" aria-label="中身" style="min-width:14em"><input id="dealAmt" type="number" placeholder="金額（税込）" aria-label="金額" style="width:8em"><button type="button" class="btn sm" id="dealAdd">案件を 足す</button><span class="pagemsg" id="dealMsg" role="status"></span></div>
@@ -4171,7 +4178,7 @@
 
   /* ★ 速さ（2026-10-11）：開いた瞬間は 前に読んだもので描く（BOOT_WAIT のあいだ）。
        そのあいだ 書き込みは送らずに待たせ、本物が届いてから送る（古い姿の上に書かない）。読むだけのものは そのまま */
-  const READ_FN = { officeChingin: 1, sotsuBoard: 1, letterBoard: 1, kmOldStaff: 1, bossShard: 1, bepCfGet: 1, kmLogList: 1, kmBackups: 1, fx4NoticeLog: 1, fx4ConfGet: 1, uriKogStatus: 1, uriTantoBoard: 1, uriCodeSummary: 1, uriItemList: 1, uriTodo: 1, uriPayList: 1, uriBatchList: 1, uriDiag: 1, staffNames: 1, kogBoot: 1, kinYukyuLog: 1, kinHolidayList: 1, clientPeopleGet: 1, kohiBoot: 1, kohiMine: 1, kohiPending: 1, kohiYear: 1, goalMine: 1, goalPrompt: 1, hayatoClaudeText: 1, hayatoOrgText: 1, hayatoManagedJson: 1, policyGet: 1, kmList: 1, kmAll: 1, bossRoomHeavy: 1, komonGet: 1, uriDupScan: 1, noticeMine: 1, sateiMine: 1, agList: 1, dealList: 1, letterGet: 1, bossFlow: 1, kogList: 1, kogBalance: 1, nofuCalc: 1, nofuYear: 1, arLedger: 1, nssFlow: 1, nssYear: 1, arStaffStats: 1, kosuReport: 1, ismApps: 1, agMatch: 1, agMatchAll: 1, xtbGet: 1, agLedgerPdf: 1, preList: 1, oshieGuide: 1, chanceList: 1, boueiPlans: 1, karteInsightGet: 1, caseList: 1, kzDrafts: 1, oshieList: 1, todayTalk: 1, todoList: 1, demoGet: 1, ckzList: 1, cjyList: 1, hayatoStat: 1, minSumStat: 1, fasGet: 1, aiqAll: 1, acdList: 1, ksGet: 1, budgetGet: 1, refWaitN: 1, refList: 1, aiqList: 1, tbGet: 1, tbDrill: 1, progressBoard: 1, grtGet: 1, rulexGet: 1, needList: 1, kyoGet: 1, agentBossLearn: 1, karteGet: 1, agentDocs: 1, agentResults: 1, minutesList: 1, minutesVerify: 1, consentLog: 1, consentVerify: 1, invList: 1, invPreview: 1, mailTargets: 1, mailPreview: 1, mailLog: 1, officeBoot: 1, adminLogoGet: 1, clientBundle: 1, staffMe: 1, workInit: 1, workList: 1, viewerThumbs: 1, viewerImages: 1, stampList: 1, viewerImage: 1, pushKey: 1, pushState: 1, officeBook: 1, officeRecent: 1, officeKake: 1, officeKaikake: 1, officeTana: 1, officeKyuyo: 1, officeBookOpts: 1, boxDoneList: 1, rbList: 1, officePartyGet: 1,
+  const READ_FN = { officeChingin: 1, shisanGet: 1, sotsuBoard: 1, letterBoard: 1, kmOldStaff: 1, bossShard: 1, bepCfGet: 1, kmLogList: 1, kmBackups: 1, fx4NoticeLog: 1, fx4ConfGet: 1, uriKogStatus: 1, uriTantoBoard: 1, uriCodeSummary: 1, uriItemList: 1, uriTodo: 1, uriPayList: 1, uriBatchList: 1, uriDiag: 1, staffNames: 1, kogBoot: 1, kinYukyuLog: 1, kinHolidayList: 1, clientPeopleGet: 1, kohiBoot: 1, kohiMine: 1, kohiPending: 1, kohiYear: 1, goalMine: 1, goalPrompt: 1, hayatoClaudeText: 1, hayatoOrgText: 1, hayatoManagedJson: 1, policyGet: 1, kmList: 1, kmAll: 1, bossRoomHeavy: 1, komonGet: 1, uriDupScan: 1, noticeMine: 1, sateiMine: 1, agList: 1, dealList: 1, letterGet: 1, bossFlow: 1, kogList: 1, kogBalance: 1, nofuCalc: 1, nofuYear: 1, arLedger: 1, nssFlow: 1, nssYear: 1, arStaffStats: 1, kosuReport: 1, ismApps: 1, agMatch: 1, agMatchAll: 1, xtbGet: 1, agLedgerPdf: 1, preList: 1, oshieGuide: 1, chanceList: 1, boueiPlans: 1, karteInsightGet: 1, caseList: 1, kzDrafts: 1, oshieList: 1, todayTalk: 1, todoList: 1, demoGet: 1, ckzList: 1, cjyList: 1, hayatoStat: 1, minSumStat: 1, fasGet: 1, aiqAll: 1, acdList: 1, ksGet: 1, budgetGet: 1, refWaitN: 1, refList: 1, aiqList: 1, tbGet: 1, tbDrill: 1, progressBoard: 1, grtGet: 1, rulexGet: 1, needList: 1, kyoGet: 1, agentBossLearn: 1, karteGet: 1, agentDocs: 1, agentResults: 1, minutesList: 1, minutesVerify: 1, consentLog: 1, consentVerify: 1, invList: 1, invPreview: 1, mailTargets: 1, mailPreview: 1, mailLog: 1, officeBoot: 1, adminLogoGet: 1, clientBundle: 1, staffMe: 1, workInit: 1, workList: 1, viewerThumbs: 1, viewerImages: 1, stampList: 1, viewerImage: 1, pushKey: 1, pushState: 1, officeBook: 1, officeRecent: 1, officeKake: 1, officeKaikake: 1, officeTana: 1, officeKyuyo: 1, officeBookOpts: 1, boxDoneList: 1, rbList: 1, officePartyGet: 1,
     acctGet: 1, partyGet: 1, dictGet: 1, fxConfGet: 1, dictHeldGet: 1, staffList: 1, getAppStatus: 1, aiStatus: 1, aiGet: 1, ruleList: 1, tehonList: 1, workPulse: 1, arriveNews: 1, arriveGrid: 1, askList: 1, lineNews: 1, foldInfo: 1, foldList: 1, foldFile: 1, foldThumbs: 1, foldSearch: 1, speedList: 1 };
   let BOOT_WAIT = null;
   /* お手本の解析は ひと月ぶんを読むので 長く待つ（GAS は 6分で止まる） */
@@ -5731,7 +5738,7 @@
   /* ★★ 2026-12-06 石井「大タブの 中に 小タブ（査定と 同じ）。下に スクロールしても 小タブは 残る」：pane の 中の 箱（id）を 小タブで 出し分け。どの 小タブにも 入れて いない ものは いつも 出る */
   const SUBT = {
     paneUri: [['📒 売掛帳', ['arBox', 'uriKogBox', 'uriItemBox']], ['👥 担当別・コード別', ['uriTantoBox']], ['🗓 NSS システム収納', ['nssBox', 'uriBatchBox', 'kmChkBox']], ['🧾 源泉の 納付書', ['nofuBox', 'nofuYearBox']], ['📥 FX4 の 仕訳', ['fx4Box']]],
-    paneAdvice: [['🔥 助言の チャンス', ['chBox']], ['🎯 予算', ['bgBox']], ['🛡 企業防衛', ['hoBox']], ['🏦 FAS コンサル', ['rtBox']], ['💬 顧問先ごとの 助言', ['kyBox', 'dealBox', 'letBox']], ['🧭 要望・その他', ['jyBox', 'aqBox', 'xtBox']]],
+    paneAdvice: [['🔥 助言の チャンス', ['chBox']], ['🎯 予算', ['bgBox']], ['🛡 企業防衛', ['hoBox']], ['🏠 資産防衛', ['sbBox']], ['🏦 FAS コンサル', ['rtBox']], ['💬 顧問先ごとの 助言', ['kyBox', 'dealBox', 'letBox']], ['🧭 要望・その他', ['jyBox', 'aqBox', 'xtBox']]],
     paneKin: [['⏰ 打刻', ['kinPunchBox']], ['✍ 押し忘れ', ['kinManBox']], ['📅 今月の 記録', ['kinMyBox']], ['🌴 有給・代休', ['kinKyBox']], ['👔 管理者', ['kinAdmBox']]]
   };
   const SUBC = {};
@@ -11097,7 +11104,7 @@
       steps: ['上の 切り替え：［月の 進み］（いつもの 画面）／［🎓 記帳代行の 卒業］／［✉ 社長への 手紙］', '［🎓 記帳代行の 卒業］：記帳代行の 先を 1社ずつ「仕組みで 回って いる」状態に する 台帳。卒業＝直近 3か月 つづけて エージェントで 仕訳して 元帳チェックまで 済み、記帳の 時間が 月60分 以下（どちらも ひとりでに 数える）。上から 期限を 過ぎた 先 → 顧問料に 対して 手間の 大きい 先。「卒業の 期限」を 担当者が 自分で 選ぶ（選ぶと すぐ 入る）。期限を 過ぎて 卒業して いない 先は 赤（顧問料・関与の あり方を 見直す 候補）', '［✉ 社長への 手紙］：その 月の 手紙を 全顧問先で 一覧に。［✍ まだの 先を ハヤトに 下書き させる］で 試算表が ある 先を まとめて 下書き（1社ずつ なら 行の［✍ 下書き］）→［読む・直す］で 読んで 直し →［残す］か［📣 顧問先に 出す］。出した 手紙は 顧問先の 画面に 出て、そこから お知り合いの 社長へ ご招待も 送れる', '数えるのは 毎月の箱だけ（年末調整 などの スポットの箱は 数えない）。顧問先の 名前の［🙈 非表示］で 進捗から 外し、［非表示に した 顧問先も 出す］で また 出せる', '資料回収 → 資料チェック → エージェント → 元帳チェック → 取込ファイル化 → 会計システムへ計上 の 順に 並ぶ（緑＝済み・黄＝途中・灰＝まだ。太い枠が いま 止まっている 工程）', '自計化先（［マスター］の 自計化／記帳代行が「自計化」）は 資料回収 → 資料チェック → 経営助言 → 議事録の 追加 だけ（エージェント・元帳チェック・取込ファイル化・会計システムへ計上 は 出ない）。資料チェックまで 済んだ 月分は たたむ', 'ブロックを 押すと その工程の 画面へ（資料は 回収資料・エージェント／元帳は 仕訳化・取込ファイル化は 取込ファイル）', '会計システム（FX）へ 取り込んだら「会計システムへ計上」を 押す（もう一度 押すと 取り消し）。最後まで 済んだ 月分は たたむ（［終わった 月分も 出す］で 出す）'], tips: ['会計システムへ計上 の 右は 経営助言（丸の 1〜4＝予算・企業防衛・格付け・助言。緑が 済み。押すと その島へ）と 議事録の 追加（入れた 議事録は 次の 月の エージェントの zip に 入る）', '期間は 3・6・12か月'] },
     Advice: { t: '経営助言', lead: '経営助言は 4つの 島：① 予算（向こう 1年）② 企業防衛（標準保障額）③ FASコンサルティング（格付け・資金調達力）④ 顧問先ごとの 助言。作って 顧問先の 画面の 経営助言に 出す タブです。',
       steps: ['上の 小タブ：💬 助言（いつもの 画面）／⚖ 損益分岐点／💧 キャッシュフロー。損益分岐点と キャッシュフローは 試算表から ひとりでに 出る（変動費・固定費の 区分は 科目ごとに 直せる）。「顧問先の 画面（経営助言）に 出す」に 印を 付けると 顧問先に わかりやすい 形で 出る（はじめは 出ない）。それぞれ いちばん 下に 📘 所内の 教材（従業員の 読み物）', '「📈 助言の 案件」：メニュー（企業防衛・資産防衛・FAS・MAS・CFO・保証・事業承継）と 中身・金額で［案件を 足す］。段階の ボタンで チャンス → 提案 → 合意 → 売上 へ 進める（売上に すると 売掛＝スポット報酬も 立ち、入金で 査定に 数える）。見送りも 残す', '企業防衛は 段階が 提案（設計書）→ 成約 → 代理店報酬の 入金。［🛡 保険の 記録］で 保険会社（大同生命 など）・商品・年の 保険料・保険金額・成約日・入金日を 入れて［保険の 記録を 残す］、設計書・申込書・証券の 写しは［📎 書類を 入れる］。代理店報酬は 入金の 時に 売上（売掛には 入れない）で、査定の 実績・加算に 数える', '「✉ 社長への 手紙」：月を 選んで［ハヤトに 下書きして もらう］（試算表・資金繰り・納税の 予定・進めて いる 助言から）→ 直して［直した 手紙を 残す］→「顧問先の 画面に 出す」に ☑ で 試算表の 上に 出る。下に 納税の 予定（顧問先には 日付だけ）と 資金繰りの 見通し（13週）', '📚 助言の チャンスの 下の「やり方の 参考」：その 分野の 所長の 教え・成功事例。押すと その カードへ（やり方は やりながら 覚える）。まとめる ときは 試算表（直近 3か月）も AI が 見て、話と 数字が 合わない ときも チャンスに 出る', '🔁 選んだ 助言の その後：経営助言の 下書きで 選んだ 案は 30日 たつと「その後 社長は どう 受け止めて、動きましたか？」が 助言の チャンスに 出る。社長に 確かめて ひとこと 書いて［✓ やった］（ハヤトと 次の まとめが その後を 踏まえる）', '🔥 いちばん 上の「助言の チャンス」：AI が 担当者に「企業防衛の チャンスです」「資産防衛は しましたか？」などを 出す（議事録の 話から＋毎朝の 見回りで 1年 話して いない 分野）。ひとこと 書いて［✓ やった］か［今回は 見送る］（見送るは 理由が 要る。応えるのは 担当者で、補助担当は 見るだけ）。🔔 にも 担当者だけに 出て、14日 応えない ものは 赤＝放置として 巡回の 見える化タブに 出る', '🧩 ② 企業防衛の 上に「推進会議の 案（議事録から）」：企業防衛推進会議の まとめ（標準保障額の 見立て・設計・次の 一手）が 並ぶ。［前提に 入れる（下の 欄に 写す）］で「手で 入れる」の 欄に 写るので、確かめて［リスクを入れる］', '🧭 顧問先からの 助言要望（④ の 下）：顧問先が 書いた（話した）「どんな 助言が ほしいか」＝ 顧問先の 需要。🔔 にも 届く。［✓ 受けた（返事は あとで）］か、返事を 書いて［✎ 返事を 送る］（顧問先の 画面に 出る）。エージェントの zip にも 入る', '🙋 社長に 聞くこと（④ の いちばん上）：エージェントが 出した 問い（数字に 出ない 事情・本当の 目的）。会ったときに 聞いて 答えを 入れ［✓ 答えを 議事録に 入れる］。議事録（社長面談）に 入り、次の 助言に 生きる。聞かない 問いは［聞かない］', '① 予算：期を 選び、［📥 前年の 実績から 入れる］（伸び率も）か 年計を 入れて 月に 割り、直して［📣 顧問先に 表示する］（当初の 予算。表示中に もう一度 押すと 外す）。当初の 予算は 直せない。途中は 表を 直して［📈 上方修正・下方修正として 出す］（当初と 修正後の 両方が 残る）。「🛬 着地点」で 実績 ＋ 残りの 予算の 着地・税金（概算）・このままの ペース・毎月の キャッシュフロー（先の 月は 見込）。エージェントの 予算案が あれば［案を 表に 入れる］。決めた 予算は 試算表の［予実対比］に 出る', '② 企業防衛：まず 大前提（事業承継か 清算・廃業か・2番手が いるか）を 選ぶ。負債・運転資金・固定費（販管費＋支払利息）・現預金は 試算表（期首 ＋ 過去の仕訳）から ひとりでに 入る。「数字の もと」で 直前の 決算か いちばん 新しい 月（期中に 借りた とき）を 選べる', '企業防衛の 中：① 負債は 借入金・社債。リース債務は 原則 入れない（全額 払う ときだけ ✓）。② 必要運転資金は 過去 1年で いちばん 大きい 月で 見る。③ 納税資金（実効税率・繰越欠損金）④ 役員退職金・弔慰金（役員ごと）', '大同生命と 同じ 2列（死亡のとき／就業不能のとき）の 算定書が 出る。［🖨 算定書を 印刷・PDF］・入れた ところは ひとりでに 残る・［📣 顧問先に 表示する］（もう一度 押すと 外す）', '③ FASコンサルティング：開くと ひとりでに 出る（簿価〔形式〕＝ 直前の 決算で 1年 決まる・実態 ＝ 選んだ 月までの 試算表を 補正した もの）→ FAS格付（自己資本比率 × 債務償還年数の 表で S〜G）・債務者区分・資金調達の 方向性・5FOCUS と 重要指標（判定・理想金額・あといくら）。簿価・前期・計画到達も 並ぶ', 'FAS の 中：⚙ 設定（業種・役員報酬 600万円 基準・役員借入金・債務償還年数の 上限〔既定 15年〕。結果の「🏦 資金調達力」に あと いくら 借りられるか）→ ✏ 実態補正（回収できない 売掛金・不良在庫・含み損を 千円で 減らし、根拠を 書く）→ 🏦 借入金一覧（［試算表の 借入金を 並べる］・資金繰り改善シミュレーション）', 'FAS の 計画：🎯 計画到達（方式A 粗利率／方式B 原価 項目別。賃上げは 金額で）→ 📅 月次の 着地見込（今期の 月を 選んで［📅 この 月までの 実績で 着地を 出す］）→ 📈 5ヶ年（成長率・賃上げ率・年間返済）', 'FAS の 仕上げ：［📣 顧問先に 表示する］（入れた ところは この 端末に ひとりでに 残る。表示中に もう一度 押すと 外す）（いまの 格付・前期・計画どおりなら・取り組むこと）・［🖨 企業財務診断報告書］・［🖨 決算報告書 兼 経営計画書］・［🖨 面談メモ（職員用）］（顧問先には 出さない）・［↓ 下の 格付けの マスへ 写す］で 手で 直して［格付けを入れる］。顧問先に 見せる 文が 空でも、試算表から 出した 実態と 簿価（形式的な 格付け）を そのまま 出す。顧問先の 画面には「実態（いま）」と「簿価（決算書の まま）」の 2つが 並ぶ', '④ 顧問先ごとの 助言：項目ごとに 書いて［助言を出す］（税務判断を 含むものは「担当 石井」と 出る）。下に これから 出す 助言の 一覧', '📐 その他の 試算表（④ の 下）：標準に 無い この 顧問先 特有の 表（一覧表・オリジナルの キャッシュフロー 等）は ここに 置く。Excel で 別に 作らない。作りたい 表の 名前を 入れて［📋 自分の Claude に 頼む 文を コピー］→ 自分の Claude に 貼る → 返ってきた 式を 欄に 貼って［▶ 試しに 出す］→［💾 この 表を 残す］→［📣 顧問先に 表示する］（顧問先の［📈 経営助言］の「📐 その他の 試算表」に 毎月 ひとりでに 出る）。式の 書き方：名前 = 式（月(コード) 発生額・残(コード) 残高・累(コード) 期首から・[名前] 上の 行・前月(式)・前年(式)・# 題・> 一言・* 太字・% 率・@合計・@直近12）', '「💬 顧問先が AI に聞いたこと」… ［✓ この答えで よい］か、直して［✎ 直して 送る］。税額が 大きく 変わりそうな 質問は 先に 確かめる。今月の 費用と 上限（月1万円）も ここ', '同じ ところで 顧問先ごとの 設定：「広げて 答える」に ✓（まず 1〜2社で 試す。担当者に 回すのは 税額・申告の 中身を 決める 判断だけ）と、よく使う 質問（1行に 1つ）を 入れて［💾 この 顧問先の 設定を 保存］', '［📊 全部の 顧問先の やりとり・使われ方・AI の 精度（月ごと）］… 月ごとの 質問の 数・使った 顧問先・担当者が 確かめて そのまま よかった 割合（精度）。はじめの 1か月は ここで 使われているかを 見る'],
-      tips: ['計算式と 考え方は エージェントの zip にも 入る（企業防衛_標準保障額の考え方.md・FAS格付の 出し方）。エージェントの 格付け.json の 実態補正・借入金は［経営助言に入れる］で ③ の 入力に 入る', 'FAS格付は F+prus（5FOCUS）と 同じ 式。格付は 3つ（直近決算／計画到達／月次の 着地見込）。「画面に よって 格付が ちがう」と 言われたら まず どの 格付か、次に 実態補正の 有無', '銀行の 点数式（12指標・1〜10）は ③ の 下の「参考：銀行の 点数式（12指標）で 見た 点数」に 残っている（FAS格付とは 別の 物差し。金融機関で 配点が ちがう 目安）。業界中央値は いまは「その他の製造業」だけ'] },
+      tips: ['★ 2026-12-10 小タブ［🏠 資産防衛］：余剰資金の ある 会社が 賃貸住宅（大和ハウス・積水ハウス）を 持った ときの 節税・株価の 圧縮・資産として 残る 額・退職金の 原資を 試算（数字を 入れると その場で 出る。「💾 この 試算を 残す」で 顧問先ごとに 残る。事務所の 中だけ・概算）', '★ 2026-12-10 FAS：顧問先には「① 簿価（形式・直近の 決算）」「② 実質（参考値・試算表）」と 5FOCUS の 表が いっしょに 出る。個人事業は 個人の 見方（事業主貸を 外し、生活費を 利益から 引く）で ひとりでに 出る', '計算式と 考え方は エージェントの zip にも 入る（企業防衛_標準保障額の考え方.md・FAS格付の 出し方）。エージェントの 格付け.json の 実態補正・借入金は［経営助言に入れる］で ③ の 入力に 入る', 'FAS格付は F+prus（5FOCUS）と 同じ 式。格付は 3つ（直近決算／計画到達／月次の 着地見込）。「画面に よって 格付が ちがう」と 言われたら まず どの 格付か、次に 実態補正の 有無', '銀行の 点数式（12指標・1〜10）は ③ の 下の「参考：銀行の 点数式（12指標）で 見た 点数」に 残っている（FAS格付とは 別の 物差し。金融機関で 配点が ちがう 目安）。業界中央値は いまは「その他の製造業」だけ'] },
     Grt: { t: '保証', lead: '巡回監査報告書・書面添付（税理士法33条の2）・決算書類の 確認を まとめる タブです（TKC の 4大業務の 保証）。議事録は［議事録］タブへ 移りました。',
       steps: ['「確定申告の 書類集め」… 締切を 入れて［顧問先に 聞きはじめる］。顧問先の 画面に「確定申告の 書類」が 出て、質問に「はい・いいえ・わからない」で 答え、「はい」の 書類だけ 出す（手元に 無ければ「あとで 出す」）。ここには「あと ◯ 件」と 要フォロー（未提出／あとで 提出／答えの 確認が 要る＝わからない）が 出る。次の 年は 去年の 答えを 引き継ぐ。止めるときは［止める］（答えは 残る）', '「巡回監査報告書」… 所長への 報告（事務所の 中だけ。顧問先には 出さない）。議事録（文字起こし）が 入ると エージェントが 会計・税務・経営助言・保証の 分野ごとに 話した ことだけを 正直に まとめて 作る。だれも 直せない（議事録と 同じ 記録の 鎖に 入る）。巡回の月を 選ぶと その月の 訪問ぶんが 並ぶ。［議事録と 並べて 見る］で 文字起こしと 見くらべる', '「書面添付」… 議事録（巡回監査・社長面談 など）が 入るたびに エージェントが 案を 3つ（確認整理した事項＝どこを 確認したか／顕著な増減事項＝その うち 増減の 理由／相談に応じた事項）に 分けて「🗂 貯めた案」に 貯める。担当者も その都度［＋ 案を 足す］・要らない 案は［外す］。案ごとの［📚 文例］で TKC の 文例データベース（法人税・所得税・消費税・相続税）から 近い 言い回しが 出る（中身は 事実だけに 直す）。決算時に 決算期を 選んで［📝 貯めた案を 書面添付の形に まとめる］（総合所見には 文例の 案が 添わる）→ 直して［保存（新しい版）］→［✔ 担当者が 判定した］→ 所長（マスター）が［✔ 所長が 確かめた］→ 書面添付を 付ける（新しい 版に すると 判定は やり直し）。Claude Code で 下書きする ときは［🤖 下書きの zip を作る（1年分）］（基礎知識と 貯めた案も 入る）', '「決算書類の 確認」… 決算期と 書類の名前を 入れて［PDF を 選んで 出す］→ 顧問先が［内容を確認しました］を 押すと ✅ が 付く。［出すのを やめる］で 引っ込める'],
       tips: ['書き方の 決まりは［📚 書面添付の基礎知識］（エージェントと 職員の 基礎資料。全員 これで 学ぶ）', '雛形・書き方（巡回監査報告書・書面添付）は［📚 雛形・書き方を 入れる］から 事務所共通の資料へ。どの顧問先の zip にも 入る'] },
@@ -22003,6 +22010,7 @@ function mapStaffToEmps(staff){
     try { bgLoad(); } catch (e) {}
     try { if (BC.tab !== 'main') bcLoad(); else BC.r = null; } catch (e) {}
     try { dealLoad(); letLoad(); } catch (e) {}
+    try { sbLoad(); } catch (e) {}
     try { if ($('jyBox').open) jyLoad(); } catch (e) {}
     const kc = warmPeek('kyoGet', [code]); if (kc) kyDraw(kc);
     kyLoad();
@@ -22229,10 +22237,18 @@ function mapStaffToEmps(staff){
     const dep = sumN(pl, /減価償却/) + sumN(mfg, /減価償却/), execPay = sumN(pl, /役員報酬/), persSga = sumN(pl, /給料|給与|賃金|賞与|法定福利|福利厚生|雑給|退職/, /役員/);
     const intE = sumN(pl, /支払利息|割引料/);
     const mat = g(mfg, '5410'), labor = g(mfg, '5420'), outs = sumN(mfg, /外注/);
+    /* ★★★ S1210-01（2026-12-10 石井「個人事業でも 格付けは 出る。個人の 場合の FAS格付が 出る ように」）：個人の 見方。
+         事業主貸は 資産では ない（生活費などで 出た お金）→ 資産と 自己資本から 外す。生活費（事業主貸 − 事業主借・年に 直す）は 役員報酬に あたる → 利益から 引く。
+         個人かどうかは 試算表に「事業主貸・事業主借・元入金」の 行が あるかで 見る（法人には 無い） */
+    const kDraw = sumN(bs, /事業主貸/), kBorrow = sumN(bs, /事業主借/), kojin = bs.some(function (x) { return !x.t && /事業主貸|事業主借|元入金/.test(x.name || ''); }), kLife = kojin ? Math.max(0, kDraw - kBorrow) : 0;
+    if (kojin) return (function (R) { R.kojin = true; R.kDraw = kDraw; R.kLife = f(kLife); R.asset -= kDraw; R.eq -= kDraw; R.ord -= R.kLife; R.pre -= R.kLife; R.net -= R.kLife; R.capital = 0; return R; })(fasPickCore());
+    return fasPickCore();
+    function fasPickCore() {
     return { mon: Math.max(1, Math.min(12, Number(mon) || 12)), asset: asset, eq: eq, cash: cash, liqCash: cash - sumN(bs, /定期預金|定期積金/), recv: recv, inv: inv, pay: pay, st: st, lt: lt, officerLoan: sumN(bs, /役員借入|代表者借入|社長借入/),
       curA: curA, curL: curL, fixA: fixA, fixL: fixL, tang: tang, othCur: othCur, land: land, capital: capital,
       sales: f(sales), cogs: f(cogs), gp: f(gp), sga: f(sga), op: f(op), noi: f(noi), noe: f(noe), ord: f(ord), sp: f(spI - spE), tax: f(tax), pre: f(pre), net: f(net), dep: f(dep), execPay: f(execPay), persSga: f(persSga), intE: f(intE),
       mat: f(mat), labor: f(labor), outs: f(outs) };
+    }
   }
   /** 実態補正を 当てる（adj は 千円。bs … 資産を 増減（マイナスで 減らす）・自己資本も 同じだけ／pl … 経常利益（一過性の 損益を 戻す など）） */
   function fasAdjust(p, inp) {
@@ -22538,6 +22554,7 @@ function mapStaffToEmps(staff){
     big.appendChild(el('div', null, 'FAS格付（実態）' + m.grade + '　' + rk.n + '（' + rk.k + '）'));
     big.appendChild(el('div', 'fassub', '簿価 ' + A.book.grade + (A.mp ? '　／　前期 ' + A.mp.grade + ' → 直近 ' + m.grade : '') + '　／　計画どおりなら ' + A.mPlan.grade + (A.land ? '　／　着地見込 ' + A.land.m.grade : '')));
     res.appendChild(big);
+    if (FAS.raw && FAS.raw.kojin) res.appendChild(el('p', 'note', '👤 個人事業の 見方で 出して います：事業主貸（' + fasK(FAS.raw.kDraw) + '千円）は 資産と 自己資本から 外し、生活費に あたる 分（事業主貸 − 事業主借。年に 直して ' + fasK(FAS.raw.kLife) + '千円）は 役員報酬の 代わりに 利益から 引いて います。'));
     const pos = el('div', 'faspos'); FAS_ORDER.forEach(function (g) { const c = el('span', g === m.grade ? 'on' : (g === A.mPlan.grade ? 'plan' : ''), g); c.title = FAS_RANK[g].n; pos.appendChild(c); }); res.appendChild(pos);
     res.appendChild(el('p', 'note', rk.d + '。資金調達の 方向性：' + rk.f + '。自己資本比率 ' + fasPct(m.eqR) + '（' + FAS_ROWS[m.row][0] + '）× 債務償還年数 ' + fasYrs(m) + '（' + FAS_COLS[m.col] + '）。'));
     /* ★★★ 2026-11-29（石井）借入の 限界点・資金調達力：債務償還年数の 上限（既定 15年）まで 借りられると みて、いまの 借入から あと いくら */
@@ -22598,10 +22615,13 @@ function mapStaffToEmps(staff){
     fasMsg('保存しています…');
     const body = { inp: FAS.inp };
     if (pub) { const m = A.m, rk = FAS_RANK[m.grade];
-      body.pub = { show: '実態 ' + m.grade + '（' + rk.n + '）・簿価 ' + A.book.grade, formal: m.grade, reason: A.sum.now, steps: '試算表 ' + A.ym + (FAS.bookYm ? '（簿価は 直前の 決算 ' + FAS.bookYm + '）' : '') + '・自己資本比率 ' + fasPct(m.eqR) + '・債務償還年数 ' + fasYrs(m) + '・簡易CF ' + fasK(m.cf) + '千円・所要運転資金 ' + fasK(m.wc) + '千円・簿価 ' + A.book.grade,
+      body.pub = { show: '簿価 ' + A.book.grade + '（形式）・実質 ' + m.grade + '（参考値）', formal: m.grade, reason: A.sum.now, steps: '試算表 ' + A.ym + (FAS.bookYm ? '（簿価は 直前の 決算 ' + FAS.bookYm + '）' : '') + '・自己資本比率 ' + fasPct(m.eqR) + '・債務償還年数 ' + fasYrs(m) + '・簡易CF ' + fasK(m.cf) + '千円・所要運転資金 ' + fasK(m.wc) + '千円・簿価 ' + A.book.grade,
         points: A.judges.filter(function (j) { return j.c === 'ng' || j.c === 'mid'; }).slice(0, 8).map(function (j) { return { name: j.name.replace(/^FOCUS\d /, ''), now: j.v, good: j.ideal ? j.ideal.lab : '', how: j.t }; }),
-        fas: { cap: Number(FAS.inp.capYears) || 15, room: (function () { const fc = fasCap(m, Number(FAS.inp.capYears) || 15); return fc.room == null ? null : Math.round(fc.room); })(), debt: Math.round(m.debt), g: m.grade, n: rk.n, k: rk.k, f: rk.f, b: A.book.grade, bn: (FAS_RANK[A.book.grade] || {}).n || '', prev: A.mp ? A.mp.grade : '', plan: A.mPlan.grade, planN: FAS_RANK[A.mPlan.grade].n, eqR: Math.round(m.eqR * 10) / 10, years: m.years == null ? null : Math.round(m.years * 10) / 10, ym: A.ym, todo: A.sum.todo, mhist: fasMonHist(A) } }; }
-    gs('fasSave', code, body.inp, body.pub || null).then(function (r) { if (pub) { try { localStorage.removeItem('fasDraft:' + code); } catch (e) {} FAS.dirty = false; } if (code !== S.code) return; FAS.at = (r && r.at) || ''; fasMsg(pub ? '🏦 顧問先の 画面の［📈 経営助言］に 出しました（実態・簿価・推移。「更新されました」と 出ます）。' : '💾 保存しました。'); if (pub) kyLoad(); }, function (e) { fasMsg(e.message, true); });
+        fas: { cap: Number(FAS.inp.capYears) || 15, room: (function () { const fc = fasCap(m, Number(FAS.inp.capYears) || 15); return fc.room == null ? null : Math.round(fc.room); })(), debt: Math.round(m.debt), g: m.grade, n: rk.n, k: rk.k, f: rk.f, b: A.book.grade, bn: (FAS_RANK[A.book.grade] || {}).n || '', prev: A.mp ? A.mp.grade : '', plan: A.mPlan.grade, planN: FAS_RANK[A.mPlan.grade].n, eqR: Math.round(m.eqR * 10) / 10, years: m.years == null ? null : Math.round(m.years * 10) / 10, ym: A.ym, todo: A.sum.todo, bym: FAS.bookYm || '', kojin: FAS.raw && FAS.raw.kojin ? 1 : 0,
+          /* ★ S1210-01：5FOCUS は 格付けと いっしょに 顧問先へ（担当者が 解説する） */
+          focus: A.judges.filter(function (j) { return /^FOCUS\d /.test(j.name); }).slice(0, 5).map(function (j) { return { name: j.name, now: j.v, prev: j.vp, book: j.vb, c: j.c, want: j.ideal ? j.ideal.lab : '', t: j.t }; }),
+          mhist: fasMonHist(A) } }; }
+    gs('fasSave', code, body.inp, body.pub || null).then(function (r) { if (pub) { try { localStorage.removeItem('fasDraft:' + code); } catch (e) {} FAS.dirty = false; } if (code !== S.code) return; FAS.at = (r && r.at) || ''; fasMsg(pub ? '🏦 顧問先の 画面の［📈 経営助言］に 出しました（簿価・実質・5FOCUS・推移。「更新されました」と 出ます）。' : '💾 保存しました。'); if (pub) kyLoad(); }, function (e) { fasMsg(e.message, true); });
   }
   function fasCopy() {
     const A = fasAll(); if (!A) return; const m = A.m;
@@ -22646,6 +22666,66 @@ function mapStaffToEmps(staff){
     }
     const html = '<!doctype html><html><head><meta charset="utf-8"><title>' + (kind === 'diag' ? '企業財務診断報告書' : kind === 'plan' ? '決算報告書 兼 経営計画書' : '面談メモ') + '</title><style>@page{size:A4 portrait;margin:12mm}body{font-family:"Yu Gothic","Hiragino Sans",sans-serif;font-size:11px;color:#000;-webkit-print-color-adjust:exact;print-color-adjust:exact}h1{text-align:center;font-size:18px;letter-spacing:.2em;margin:0 0 4px}h2{font-size:13px;border-left:4px solid #0F6E56;padding-left:6px;margin:12px 0 4px}.hd{display:flex;justify-content:space-between;margin:4px 0 8px}table{border-collapse:collapse;width:100%;margin:4px 0}th,td{border:1px solid #888;padding:3px 5px;vertical-align:top}th{background:#eef4f1}td.r{text-align:right}.mx td{text-align:center}.mx td.on{background:#0F6E56;color:#fff;font-weight:700}.note{font-size:10px;color:#444}.kpi{display:flex;gap:6px;margin:6px 0}.kpi div{flex:1;border:1px solid #888;padding:4px;text-align:center}.kpi span{display:block;font-size:18px;font-weight:700}</style></head><body>' + body + '<script>window.onload=function(){window.print();}<\/script></body></html>';
     const w = window.open('', '_blank'); if (!w) { fasMsg('窓が 開けませんでした（ポップアップを 許してください）。', true); return; } w.document.write(html); w.document.close();
+  }
+  /*SB_BEGIN*/
+  /* ★★★ S1210-03 資産防衛の シミュレーター（2026-12-10 石井）。金額は 万円・年は 取得からの 年。概算（税額は 税理士 石井が 確かめる）。
+       ・家賃の 手取り（NOI）＝ 満室の 家賃 ×（1 − 空室率）×（1 − 経費率）　・借入は 元利均等　・建物は 定額法（耐用年数で 割る）　・取得の 諸費用は 1年めの 経費と みる
+       ・税の 影響 ＝ 不動産の 損益 × 実効税率（マイナス＝ほかの 利益と 通算して 税が 減る。会社に 利益が ある 前提）
+       ・株価（純資産価額）：取得から 3年を 過ぎると 土地＝時価 × 路線価の 割合 ×（1 − 借地権割合 × 30%）〔貸家建付地〕、建物＝建築費 × 固定資産税評価の 割合 ×（1 − 30%）〔貸家〕で 見る → 取得価額との 差が 圧縮額 */
+  const SB_LIFE = [['22', '木造（22年）'], ['27', '軽量鉄骨・厚い（27年）'], ['19', '軽量鉄骨・薄い（19年）'], ['34', '重量鉄骨（34年）'], ['47', '鉄筋コンクリート（47年）']];
+  function SB_INP0() { return { land: 5000, bld: 10000, cost: 800, own: 3000, rate: 1.5, years: 30, rent: 1100, vac: 5, exp: 20, life: '27', tax: 33, rosen: 80, kotei: 60, shaku: 60, hold: 20, memo: '' }; }
+  function sbCalc(I) {
+    const n = function (v) { v = Number(v); return isFinite(v) ? v : 0; }, land = Math.max(0, n(I.land)), bld = Math.max(0, n(I.bld)), cost = Math.max(0, n(I.cost)), total = land + bld + cost, own = Math.min(total, Math.max(0, n(I.own))), loan = total - own;
+    const yrs = Math.max(1, Math.min(50, Math.round(n(I.years)) || 30)), mr = Math.max(0, n(I.rate)) / 100 / 12, N = yrs * 12, pay = !loan ? 0 : mr ? loan * mr / (1 - Math.pow(1 + mr, -N)) : loan / N;
+    const noi = n(I.rent) * (1 - Math.min(100, Math.max(0, n(I.vac))) / 100) * (1 - Math.min(100, Math.max(0, n(I.exp))) / 100), life = Math.max(1, n(I.life) || 27), depY = bld / life, tr = Math.min(100, Math.max(0, n(I.tax))) / 100, hold = Math.max(1, Math.min(50, Math.round(n(I.hold)) || 20));
+    let bal = loan, cum = -own, saved = 0, book = land + bld; const rows = [];
+    for (let y = 1; y <= hold; y++) { let it = 0, pr = 0; for (let m = 0; m < 12 && bal > 0.0001 && (y - 1) * 12 + m < N; m++) { const i1 = bal * mr, p1 = Math.min(bal, pay - i1); it += i1; pr += p1; bal -= p1; }
+      const dep = y <= life ? depY : 0, pl = noi - it - dep - (y === 1 ? cost : 0), tax = pl * tr, cf = noi - it - pr - tax; cum += cf; if (tax < 0) saved += -tax; book -= dep;
+      rows.push({ y: y, noi: noi, it: it, dep: dep, pl: pl, tax: tax, pr: pr, cf: cf, cum: cum, bal: Math.max(0, bal) }); }
+    const landE = land * n(I.rosen) / 100 * (1 - n(I.shaku) / 100 * 0.3), bldE = bld * n(I.kotei) / 100 * 0.7, press = Math.max(0, land + bld - landE - bldE);
+    return { total: total, own: own, loan: loan, payY: pay * 12, noi: noi, depY: depY, grossR: land + bld ? n(I.rent) / (land + bld) * 100 : 0, netR: total ? noi / total * 100 : 0, rows: rows, cum: cum, saved: saved, bal: Math.max(0, bal), book: Math.max(land, book), evalE: landE + bldE, press: press, hold: hold,
+      backY: (function () { for (let i = 0; i < rows.length; i++) if (rows[i].cum >= 0) return rows[i].y; return null; })() };
+  }
+  /*SB_END*/
+  const SB = { code: '', inp: null, at: '', by: '', dirty: false };
+  function sbLoad() {
+    const w = $('sbCalc'), code = S.code; if (!w || !code) return; if (SB.code === code && SB.inp) { sbDraw(); return; }
+    SB.code = code; SB.inp = SB_INP0(); SB.at = ''; SB.by = ''; SB.dirty = false;
+    try { const d = JSON.parse(localStorage.getItem('sbDraft:' + code) || 'null'); if (d) { SB.inp = Object.assign(SB_INP0(), d); SB.dirty = true; } } catch (e) {}
+    sbDraw();
+    gs('shisanGet', code).then(function (r) { if (code !== S.code || !r) return; SB.at = r.at || ''; SB.by = r.by || ''; if (r.inp && !SB.dirty) { SB.inp = Object.assign(SB_INP0(), r.inp); sbDraw(); } else sbPaint(); }, function () {});
+  }
+  function sbMan(v) { return (Math.round(v) < 0 ? '−' : '') + Math.abs(Math.round(v)).toLocaleString('ja-JP'); }
+  function sbDraw() {
+    const w = $('sbCalc'); if (!w) return; w.textContent = ''; const I = SB.inp;
+    w.appendChild(el('p', 'note', '余剰資金の ある 会社に、賃貸住宅（提携：大和ハウス・積水ハウス）を 持った ときの 手残り・節税・株価の 圧縮を 試算します。金額は 万円。事務所の 中だけ（顧問先の 画面には まだ 出ません）。'));
+    const fld = function (key, lab, unit, wd) { const s = el('label', 'fasf sbf'); s.appendChild(el('span', null, lab)); const i = el('input'); i.type = 'number'; i.step = 'any'; i.inputMode = 'decimal'; i.value = I[key] == null ? '' : I[key]; i.style.width = (wd || 6.5) + 'em'; i.dataset.sb = key; i.addEventListener('input', function () { I[key] = i.value === '' ? 0 : Number(i.value); sbTouch(); }); s.appendChild(i); if (unit) s.appendChild(el('small', null, unit)); return s; };
+    const sec = function (title, items) { const d = el('div', 'sbsec'); d.appendChild(el('b', null, title)); const r = el('div', 'hobar'); items.forEach(function (x) { r.appendChild(x); }); d.appendChild(r); w.appendChild(d); };
+    const lifeSel = (function () { const s = el('label', 'fasf sbf'); s.appendChild(el('span', null, '建物の つくり')); const v = el('select'); SB_LIFE.forEach(function (o) { const op = el('option', null, o[1]); op.value = o[0]; v.appendChild(op); }); v.value = String(I.life || '27'); v.dataset.sb = 'life'; v.addEventListener('change', function () { I.life = v.value; sbTouch(); }); s.appendChild(v); return s; })();
+    sec('① 物件', [fld('land', '土地', '万円'), fld('bld', '建物', '万円'), fld('cost', '取得の 諸費用', '万円'), lifeSel]);
+    sec('② お金の 出どころ', [fld('own', '自己資金（余剰資金から）', '万円'), fld('rate', '借入の 金利', '%', 4.5), fld('years', '返す 年数', '年', 4)]);
+    sec('③ 家賃', [fld('rent', '満室の 家賃（年）', '万円'), fld('vac', '空室', '%', 4), fld('exp', '経費（管理・修繕・固定資産税 など）', '%', 4)]);
+    sec('④ 税と 株価の 見方', [fld('tax', '会社の 実効税率', '%', 4), fld('rosen', '路線価 ÷ 時価', '%', 4), fld('shaku', '借地権割合', '%', 4), fld('kotei', '固定資産税評価 ÷ 建築費', '%', 4), fld('hold', '何年 先まで 見るか', '年', 4)]);
+    const out = el('div'); out.id = 'sbOut'; w.appendChild(out);
+    const bar = el('div', 'hobar'), sv = el('button', 'btn', '💾 この 試算を 残す'); sv.type = 'button'; sv.id = 'sbSave'; sv.addEventListener('click', sbSave); bar.appendChild(sv);
+    const rs = el('button', 'btn ghost', '入れ直す（はじめの 数字に 戻す）'); rs.type = 'button'; rs.addEventListener('click', function () { SB.inp = SB_INP0(); try { localStorage.removeItem('sbDraft:' + SB.code); } catch (e) {} SB.dirty = false; sbDraw(); }); bar.appendChild(rs);
+    const m = el('span', 'pagemsg'); m.id = 'sbMsg'; m.setAttribute('role', 'status'); bar.appendChild(m); w.appendChild(bar);
+    sbPaint();
+  }
+  function sbTouch() { SB.dirty = true; try { localStorage.setItem('sbDraft:' + SB.code, JSON.stringify(SB.inp)); } catch (e) {} sbPaint(); }
+  function sbPaint() {
+    const out = $('sbOut'); if (!out || !SB.inp) return; out.textContent = ''; const R = sbCalc(SB.inp), I = SB.inp, r1 = R.rows[0], rN = R.rows[R.rows.length - 1];
+    const big = el('div', 'hobig ' + (R.cum >= 0 ? 'ok' : 'ng')); big.id = 'sbBig'; big.appendChild(el('div', null, R.hold + '年で 手元に 残る お金（自己資金を 引いた あと）：' + sbMan(R.cum) + '万円')); big.appendChild(el('div', 'fassub', R.backY ? '自己資金 ' + sbMan(R.own) + '万円は ' + R.backY + '年めで 戻ります' : '自己資金 ' + sbMan(R.own) + '万円は ' + R.hold + '年では 戻りません（家賃・金利・自己資金を 見直す）')); out.appendChild(big);
+    const cards = el('div', 'sbcards'); [['買う 総額', sbMan(R.total) + '万円', '借入 ' + sbMan(R.loan) + '万円・返済 年 ' + sbMan(R.payY) + '万円'], ['利回り', R.grossR.toFixed(1) + '%', '経費・空室を 引くと ' + R.netR.toFixed(1) + '%（家賃の 手取り 年 ' + sbMan(R.noi) + '万円）'], ['① 節税', sbMan(R.saved) + '万円', R.hold + '年の 合計（1年めは ' + (r1.tax < 0 ? sbMan(-r1.tax) + '万円 税が 減る' : sbMan(r1.tax) + '万円 税が 増える') + '）'], ['② 株価の 圧縮', sbMan(R.press) + '万円', '取得から 3年を 過ぎると、純資産価額の 評価が ' + sbMan(R.total - (I.cost || 0)) + ' → ' + sbMan(R.evalE) + '万円'], ['③ 資産として 残る', sbMan(R.book) + '万円', R.hold + '年後の 帳簿価額（土地は 減りません）・借入の 残り ' + sbMan(R.bal) + '万円'], ['④ 退職金の 原資', sbMan(Math.max(0, R.cum + R.own)) + '万円', R.hold + '年で 貯まる 手残りの 合計（自己資金を 引く 前）']].forEach(function (c) { const d = el('div', 'sbcard'); d.appendChild(el('small', null, c[0])); d.appendChild(el('b', null, c[1])); d.appendChild(el('span', null, c[2])); cards.appendChild(d); }); out.appendChild(cards);
+    const sc = el('div', 'sbscroll'), t = el('table', 'artbl sbtbl'); t.innerHTML = '<thead><tr><th>年</th><th class="num">家賃の 手取り</th><th class="num">利息</th><th class="num">減価償却</th><th class="num">不動産の 損益</th><th class="num">税の 影響</th><th class="num">元金の 返済</th><th class="num">手残り</th><th class="num">手残りの 累計</th><th class="num">借入の 残り</th></tr></thead>';
+    const tbd = el('tbody'); R.rows.forEach(function (x) { const tr = el('tr'); [x.y, sbMan(x.noi), sbMan(x.it), sbMan(x.dep), sbMan(x.pl), (x.tax < 0 ? '▲' : '') + sbMan(Math.abs(x.tax)), sbMan(x.pr), sbMan(x.cf), sbMan(x.cum), sbMan(x.bal)].forEach(function (v, i) { const td = el('td', i ? 'num' : null, String(v)); if ((i === 4 || i === 7 || i === 8) && /^−/.test(String(v))) td.classList.add('neg'); tr.appendChild(td); }); tbd.appendChild(tr); }); t.appendChild(tbd); sc.appendChild(t); out.appendChild(sc);
+    out.appendChild(el('p', 'sub', '見方：税の 影響の ▲ は、ほかの 利益と 通算して 税が 減る 額（会社に 利益が ある 前提）。取得の 諸費用は 1年めの 経費と して います。概算です。税額・株価の 評価は 担当者と 税理士 石井が 確かめます。' + (SB.at ? '（前に 残した 試算：' + String(SB.at).slice(0, 10) + ' ' + (SB.by || '') + '）' : '')));
+  }
+  function sbSave() {
+    const code = SB.code, R = sbCalc(SB.inp), b = $('sbSave'), m = $('sbMsg'); if (!code) return; if (m) { m.className = 'pagemsg'; m.textContent = '✓ 残しました。'; }
+    SB.dirty = false; try { localStorage.removeItem('sbDraft:' + code); } catch (e) {}
+    gs('shisanSave', code, SB.inp, { cum: Math.round(R.cum), saved: Math.round(R.saved), press: Math.round(R.press), total: Math.round(R.total), hold: R.hold }).then(function (r) { if (code !== S.code) return; SB.at = (r && r.at) || ''; SB.by = (r && r.by) || ''; sbPaint(); },
+      function (e) { SB.dirty = true; try { localStorage.setItem('sbDraft:' + code, JSON.stringify(SB.inp)); } catch (x) {} if (code === S.code && $('sbMsg')) { $('sbMsg').className = 'pagemsg err'; $('sbMsg').textContent = '残せませんでした（' + e.message + '）。入れた 数字は この 端末に 残って います。もう一度［💾 この 試算を 残す］を 押して ください。'; } });
   }
   function hoMsg(t, err) { const m = $('hoMsg'); if (m) { m.textContent = t || ''; m.className = 'pagemsg' + (err ? ' err' : ''); } }
   ['input', 'change'].forEach(function (ev) { document.addEventListener(ev, function (e) { const t = e.target; if (t && t.closest && t.closest('#hoCalc') && t.id !== 'hoSrc') hoDraftPut(); if (t && t.closest && t.closest('#fasBox')) fasDraftPut(); }, true); });
