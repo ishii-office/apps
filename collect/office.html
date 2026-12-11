@@ -18,7 +18,7 @@
 <meta name="apple-mobile-web-app-title" content="資料回収 事務所">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#0F6E5C">
-<script>window.__PAGE_VER=1796958985;</script>
+<script>window.__PAGE_VER=1796976846;</script>
 <!-- ==================================================================
      事務所の画面（パソコン・スマホ）。1枚で2つの開き方をする：
        アプリ … https://ishii-office.github.io/apps/collect/office.html
@@ -8698,9 +8698,10 @@
       '.zstage{flex:1 1 auto;min-height:0;width:100%;display:flex;align-items:center;justify-content:center;overflow:hidden;touch-action:none}.zstage img{max-width:100%;max-height:100%;object-fit:contain;transform-origin:50% 50%;user-select:none;background:#fff}.zstage.zin{cursor:grab}.zstage.zgrab{cursor:grabbing}' +
       '.zbar{display:flex;align-items:center;justify-content:center;gap:6px;margin-top:8px;cursor:default}.zbar button{font:inherit;font-size:16px;font-weight:800;color:#fff;background:rgba(255,255,255,.16);border:1.5px solid rgba(255,255,255,.5);border-radius:10px;padding:6px 12px;cursor:pointer;min-width:44px}.zbar button:disabled{opacity:.35;cursor:default}.zbar .zpct{color:#fff;font-weight:800;font-size:14px;min-width:54px;text-align:center}' +
       '.wzc{color:#fff;font-size:15px;font-weight:700;padding:8px 16px 0;text-align:center}.wzl{color:#cfe;font-size:13px}.zhint{color:#aaa;font-size:12px;padding:4px 0 10px}.wzx{position:absolute;top:10px;right:14px;font:inherit;font-size:20px;color:#fff;background:rgba(255,255,255,.16);border:1.5px solid rgba(255,255,255,.5);border-radius:10px;padding:2px 12px;cursor:pointer;z-index:2}' +
+      '.wznav{position:fixed;top:50%;transform:translateY(-50%);z-index:5;width:46px;height:92px;border:0;border-radius:12px;background:rgba(255,255,255,.82);color:#1f3a5f;font:inherit;font-size:34px;font-weight:900;line-height:1;cursor:pointer;box-shadow:0 2px 10px rgba(0,0,0,.3)}.wznav:hover{background:#fff}.wznav.prev{left:8px}.wznav.next{right:8px}' +
       '.wc.sel{border-color:#b07d00;box-shadow:0 0 0 3px #b07d00}.wsmq{position:fixed;z-index:40;border:2px dashed #b07d00;background:rgba(176,125,0,.12);pointer-events:none}' +
       '</style></head><body><div id="ws"></div>' +
-      '<div class="wzv" id="wzv" hidden role="dialog" aria-label="大きく見る"><button type="button" class="wzx" id="wzx" title="閉じる（Esc）">✕</button><div class="wzpg" id="wzpg" hidden aria-label="ページの一覧"></div><div class="zstage" id="wzs"><img id="wzi" alt="" draggable="false"></div>' +
+      '<div class="wzv" id="wzv" hidden role="dialog" aria-label="大きく見る"><button type="button" class="wzx" id="wzx" title="閉じる（Esc）">✕</button><button type="button" class="wznav prev" id="wzPrev" title="前の写真（←）" aria-label="前の写真">〈</button><button type="button" class="wznav next" id="wzNext" title="次の写真（→・右クリック）" aria-label="次の写真">〉</button><div class="wzpg" id="wzpg" hidden aria-label="ページの一覧"></div><div class="zstage" id="wzs"><img id="wzi" alt="" draggable="false"></div>' +
       '<div class="zbar" id="wzb"><button type="button" data-z="out" title="縮小（－）" aria-label="縮小">🔍－</button><span class="zpct" data-z="pct">100%</span><button type="button" data-z="in" title="拡大（＋）" aria-label="拡大">🔍＋</button><button type="button" data-z="fit" title="元の大きさ">元の大きさ</button><button type="button" id="wzg" draggable="true" style="cursor:grab" title="つかんで パソコンのフォルダ・DocuWorks へ落とす（拡大していても つかめます）">⇲ つかむ</button><button type="button" id="wzsv" title="この書類を パソコンに保存する（ダウンロード。中身は［⇲ つかむ］と同じ）">⬇ 保存</button></div>' +
       '<div class="wzr" id="wzr"></div><div class="wzc" id="wzc"></div><div class="wzl" id="wzl" hidden>くっきりした写真を読み込み中…</div><div class="zhint" id="wzh"></div></div></body></html>');
     d.close(); ismWm(d);
@@ -8712,6 +8713,16 @@
     d.getElementById('wzv').addEventListener('click', zclose);
     d.getElementById('wzx').addEventListener('click', function (e) { e.stopPropagation(); zclose(); });
     d.getElementById('wzr').addEventListener('click', function (e) { e.stopPropagation(); });
+    /* ★ S1211-細谷-04：写真の 横に［〈］［〉］（前後の 写真へ。元の画面の 大きく見ると 同じ 形） */
+    d.getElementById('wzPrev').addEventListener('click', function (e) { e.stopPropagation(); if (!MKW) wsZStep(key, -1); });
+    d.getElementById('wzNext').addEventListener('click', function (e) { e.stopPropagation(); if (!MKW) wsZStep(key, 1); });
+    /* ★ S1211-細谷-03：別ウィンドウの 大きく見る でも 右クリック＝次の写真（左クリック＝閉じて 一覧へ は これまでどおり）。最後まで 来たら 一覧へ */
+    d.getElementById('wzv').addEventListener('contextmenu', function (e) {
+      if (e.target.closest && e.target.closest('button, a, input, select, textarea, label, .mkin')) return;
+      e.preventDefault();
+      if (MKW || d.getElementById('wzv').hidden) return;
+      wsZStep(key, 1, true);
+    });
     /* ★ K-0020：別ウィンドウで 大きく見ている写真も（元の大きさのとき）つかんで アプリの外へ */
     const zit = function () { const m = o.zkey ? wsMemOf(o, o.zkey) : null; return m ? (m.find(function (x) { return o.ad.key(x) === o.zkey; }) || m[0]) : null; };
     d.getElementById('wzi').addEventListener('mouseenter', function () { const it = zit(); if (it && o.ad.out) o.ad.out(it); });
@@ -9091,10 +9102,10 @@
       if (ad.check && mem.length > 1) {
         /* ★ K-0144：まとめた書類は［この1枚］と［書類ぜんぶ］を 分ける。Enter は この1枚 */
         const one = wsMark(ad, it) === 'chk', nC = wsChkN(ad, mem);
-        b(one ? 'on' : null, one ? '✓ この1枚 確認済（外す）' : '✓ この1枚を確認済', 'Enter で この1枚だけ 確認済にして 次の写真へ', function () { ad.check([it], !one); });
-        b(m === 'chk' ? 'on' : null, m === 'chk' ? '✓ まとめて確認済（外す）' : '✓ まとめて確認済（' + mem.length + '枚）', 'この書類の ' + mem.length + '枚とも', function () { ad.check(mem, m !== 'chk'); });
+        b(one ? 'on' : null, one ? '✅ この1枚は 確認済み（押すと外す）' : '□ 未確認 → この1枚を確認済に', 'Enter で この1枚だけ 確認済にして 次の写真へ', function () { ad.check([it], !one); });
+        b(m === 'chk' ? 'on' : null, m === 'chk' ? '✅ まとめて確認済み（押すと外す）' : '□ まとめて確認済に（' + mem.length + '枚）', 'この書類の ' + mem.length + '枚とも', function () { ad.check(mem, m !== 'chk'); });
         r.appendChild(E('span', 'pos wpart', '確認済 ' + nC + '/' + mem.length + '枚'));
-      } else if (ad.check) b(m === 'chk' ? 'on' : null, m === 'chk' ? '✓ 確認済（外す）' : (ad.checkLabel || '✓ 確認済にする'), 'Enter で 確認済にして次へ', function () { ad.check(mem, m !== 'chk'); });
+      } else if (ad.check) b(m === 'chk' ? 'on' : null, m === 'chk' ? '✅ 確認済み（押すと外す）' : '□ 未確認 → 確認済にする', m === 'chk' ? 'もう 確認済みです。押すと 確認済を 外します' : 'Enter で 確認済にして次へ', function () { ad.check(mem, m !== 'chk'); });
       if (ad.skip && !lock) b(m === 'skip' ? 'blk' : null, m === 'skip' ? '↩ 対象に戻す' : '⊘ 対象外', '1 で 対象外にして次へ', function () { ad.skip(mem, m !== 'skip'); });
       if (ad.trash && !lock) b('ng', '🗑 破棄', '2 で 破棄して次へ', function () { wsZAct(key, 'trash'); });
       if (ad.canWrite && ad.canWrite(it)) b(null, '✏ 書きこむ', 'いま見ている写真に 文字・下線・枠を書きこむ（この別ウィンドウの中で）', function () { ad.write(it, key); });   /* ★ K-0145：前は 元の画面へ戻っていた。まとめた書類は いま見ている1枚に */
@@ -15338,17 +15349,28 @@
          閉じるのは［✕ 閉じる］か Esc */
     if (MK.on) {
       if (MK.m || DV_DOWN_BUSY || MK.sel >= 0 || MK.drag || (e.target.closest && e.target.closest('button, a, input, select, textarea, label, .mkin'))) return;
-      return;   /* ★ 2026-12-04（細谷）：マウスの 左クリックでは 何もしない（前の写真へ も やめた） */
+      if (dvMouse(e) && !DVZ.moved && dvOutPic(e)) docsClose();   /* ★ S1211-細谷-02：写真の 外を 押したら 閉じる（書きこんだ ものは 保存してから） */
+      return;   /* ★ 2026-12-04（細谷）：写真の 上の 左クリックでは 何もしない */
     }
     if (e.target.closest && e.target.closest('button, a, input, select, textarea, label')) return;
     if (DVZ.moved) { DVZ.moved = false; return; }   /* 動かしただけ。閉じない */
     if (DVZ.s > 1) { dvZReset(); return; }         /* 拡大中に押す＝元の大きさへ */
     if (Date.now() - DV_PG_AT < 600) return;       /* 書きこむ帯の上で めくったばかり（同じ押しで 二度めくらない） */
-    if (dvMouse(e)) return;   /* ★ 2026-12-04（細谷）：マウスの左クリックでは 何もしない（前の写真へ も 閉じる も しない。前へは ← か 左の［‹］、閉じるのは［✕ 閉じる］か Esc） */
+    if (dvMouse(e)) { if (dvOutPic(e)) docsClose(); return; }   /* ★ S1211-細谷-02（2026-12-11 細谷「写真の 外側を 左クリックしたら 閉じて 一覧に 戻る」）：写真の 外なら 閉じる。写真の 上は 何もしない。
+       ★ 2026-12-04（細谷）：マウスの左クリックでは 何もしない（前の写真へ も 閉じる も しない。前へは ← か 左の［‹］、閉じるのは［✕ 閉じる］か Esc） */
     docsClose();
   });
   /* ★ 2026-11-12（細谷）：マウスの右クリック＝次のページ（書きこむ帯が出ていても 道具を選んでいなければ） */
   let DV_PG_AT = 0;
+  /* ★ S1211-細谷-02：押した 所が 写真（PDF の ページ・書きこみの 絵も）の 外か。中の 写真・ページの 枠で 決める（まわりの 余白は 外） */
+  function dvOutPic(e) {
+    const ms = $('dvBody').querySelectorAll('img, canvas, iframe, embed, object, video');
+    for (let i = 0; i < ms.length; i++) {
+      const r = ms[i].getBoundingClientRect(); if (r.width < 2 || r.height < 2) continue;
+      if (e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom) return false;
+    }
+    return true;
+  }
   function dvMouse(e) { return !e.pointerType || e.pointerType === 'mouse'; }
   $('dvBody').addEventListener('contextmenu', function (e) {
     if (e.target.closest && e.target.closest('button, a, input, select, textarea, label, .mkin')) return;
@@ -15855,7 +15877,7 @@
     if (bar.hidden) return;
     { const zg = el('span', 'stz'); zg.setAttribute('role', 'group'); zg.setAttribute('aria-label', 'ハンコの大きさ'); zg.title = 'これから押す ハンコの大きさ（この端末が覚える）。選んでいる ハンコにも効く'; zg.appendChild(el('span', null, '大きさ'));
       STAMP_Z.forEach(function (z) { const b = el('button', null, z[0]); b.type = 'button'; b.setAttribute('aria-pressed', String(STAMP_K === z[1]));
-        b.addEventListener('click', function () { const old = STAMP_K; STAMP_K = z[1]; lsSet('collect_office_mk_stz', String(STAMP_K)); const sm = MK.sel >= 0 ? MK.list[MK.sel] : null; if (sm && sm.t === 'stamp' && old !== STAMP_K) mkSelEdit(function (m) { stampZoom(m, STAMP_K / old); }); stampBar(); });
+        b.addEventListener('click', function () { const old = STAMP_K; STAMP_K = z[1]; lsSet('collect_office_mk_stz', String(STAMP_K)); const sm = MK.sel >= 0 ? MK.list[MK.sel] : null; if (sm && (sm.t === 'stamp' || sm.t === 'check') && old !== STAMP_K) mkSelEdit(function (m) { stampZoom(m, STAMP_K / old); }); stampBar(); });
         zg.appendChild(b); });
       bar.appendChild(zg); bar.appendChild(el('span', 'stsep', '｜')); }
     STAMP_PRE.forEach(function (o) {
@@ -16328,7 +16350,7 @@
       if (!MK.m) return;   /* K-0103：道具を選んでいなければ 何も置かない。★ 2026-12-04（細谷）：マウスの 左クリックでも めくらない（前は 前のページ） */
       if (MK.m === 'text') { mkText(e.clientX, e.clientY, p, a); mkToolUsed(); return; }
       if (MK.m === 'stamp') { const vb = sv.viewBox.baseVal; stampPut(p, a, vb.width, vb.height); mkToolUsed(); return; }
-      if (MK.m === 'check') { const vb = sv.viewBox.baseVal, w = 0.05 * (MK.pt ? MK.pt / MK_PT_TEXT : 1), h = w * vb.width / Math.max(1, vb.height); MK.list.push(mkWithR({ p: p, t: 'check', x: Math.max(0, Math.min(1 - w, a.x - w * 0.35)), y: Math.max(0, Math.min(1 - h, a.y - h * 0.8)), w: w, h: h, c: MK.c })); mkDirty(); mkPaint(); mkToolUsed(); return; }
+      if (MK.m === 'check') { const vb = sv.viewBox.baseVal, w = 0.05 * (MK.pt ? MK.pt / MK_PT_TEXT : 1) * STAMP_K,   /* ★ S1211-細谷-07：✔ も［小］［中］［大］［特大］で（中＝前の 大きさ・小＝一回り 小さく） */ h = w * vb.width / Math.max(1, vb.height); MK.list.push(mkWithR({ p: p, t: 'check', x: Math.max(0, Math.min(1 - w, a.x - w * 0.35)), y: Math.max(0, Math.min(1 - h, a.y - h * 0.8)), w: w, h: h, c: MK.c })); mkDirty(); mkPaint(); mkToolUsed(); return; }
       if (MK.m === 'note') { mkText(e.clientX, e.clientY, p, a, null, 'note'); mkToolUsed(); return; }
       MK.drag = { p: p, a: a, cur: null, m: MK.m, pts: [[a.x, a.y]] };
       try { sv.setPointerCapture(e.pointerId); } catch (x) {}
@@ -16650,7 +16672,8 @@
   function mkwOpen(key, it) {
     const o = WS[key]; if (!o || !o.win || o.win.closed || !it) return;
     if (MKW) { if (MKW.key !== key) wsMsg(key, 'ほかの別ウィンドウで 書きこみの途中です（そちらを 終わらせてから）。', true); return; }
-    if (MK.on) { wsMsg(key, '元の画面で 書きこみの途中です。元の画面で［保存して終わる］か［やめる］を押してから。', true); return; }
+    /* ★ S1211-細谷-05：元の画面で 書きこみ中（「開いたら いつも書きこむ」など）でも、前は 断りの 一言が 大きく見るの 下に 隠れて 何も 出なかった。元の画面の 分は 保存して 終わらせ、この 別ウィンドウで 書きこむ */
+    if (MK.on) { try { mkEnd(true); } catch (e) {} if (MK.on) { wsMsg(key, '元の画面で 書きこみの途中です。元の画面で［保存して終わる］か［やめる］を押してから。', true); return; } }
     const d = o.win.document, bar = document.getElementById('dvMkBar'); if (!bar) return;
     mkwCss(d);
     const old = d.getElementById('dview'); if (old) old.remove();
