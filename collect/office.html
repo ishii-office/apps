@@ -18,7 +18,7 @@
 <meta name="apple-mobile-web-app-title" content="資料回収 事務所">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#0F6E5C">
-<script>window.__PAGE_VER=1796921487;</script>
+<script>window.__PAGE_VER=1796955279;</script>
 <!-- ==================================================================
      事務所の画面（パソコン・スマホ）。1枚で2つの開き方をする：
        アプリ … https://ishii-office.github.io/apps/collect/office.html
@@ -22450,7 +22450,7 @@ function mapStaffToEmps(staff){
     gs('fasGet', code).then(function (r) { if (code !== S.code || !r) return; try { const dft = JSON.parse(localStorage.getItem('fasDraft:' + code) || 'null'); if (dft) { r.inp = dft; FAS.dirty = true; } } catch (e) {} if (r.inp) { FAS.inp = Object.assign(FAS_INP0(), r.inp); FAS.inp.plan = Object.assign(FAS_INP0().plan, r.inp.plan || {}); FAS.inp.five = Object.assign(FAS_INP0().five, r.inp.five || {}); } FAS.at = r.at || ''; FAS.by = r.by || ''; if (FAS.d) fasDraw(); }, function () {});
     const run = function () {
       box.textContent = '試算表を 読んでいます…';
-      gs('tbGet', code, ym.value, {}).then(function (d) {
+      gs('tbGet', code, ym.value, { long: 1 }).then(function (d) {   /* ★ S1211-01：直近12か月の 格付と その 月の ベースライン（直前の 決算）を 出す ため 2期 前から */
         if (code !== S.code) return;
         FAS.d = d; const fy = d.fyStart || ym.value; FAS.raw = fasPick(d.sheets, fasMon(fy, d.ym));
         /* 簿価（形式）は 直前の 決算の 月（期首の 前の 月）の 12か月 */
@@ -22606,10 +22606,16 @@ function mapStaffToEmps(staff){
   function fasPubPaint() { const b = $('fasPub'); if (!b) return; const on = fasPubShown(); b.textContent = on ? '✓ 表示中（押すと 顧問先の 画面から 外す）' : '📣 顧問先に 表示する'; b.classList.toggle('pubon', on); b.className = on ? 'btn sm pubon' : 'btn sm'; }
   function fasDraftPut() { try { if (S.code && FAS.inp) { localStorage.setItem('fasDraft:' + S.code, JSON.stringify(FAS.inp)); if (!FAS.dirty) { FAS.dirty = true; fasPubPaint(); } } } catch (e) {} }
   /* ★★ 2026-11-30（石井「格付の 推移を 期首から」）：期首から 選んだ 月まで、月ごとに 実態（補正後）と 簿価（そのまま）の 格付 */
+  /* ★★★ S1211-01（2026-12-11 石井「格付けの 推移は 過去12か月。5月決算で 10月まで 入って いれば 2025年11月からの 1年間」）：
+       直近 12か月の 月ごとに g＝実質（その 月までの 試算表・補正後）、b＝その 月の ベースライン＝直前の 決算の 簿価（形式）。
+       b は 決算から 次の 決算まで 1年 同じ（顧問先の 画面で 赤い 横線）。期を またぐ 月は その 月の 期で 数える */
   function fasMonHist(A) {
     const d = FAS.d, I = FAS.inp || {}; if (!d || !A) return [];
-    const repay = (I.loans || []).reduce(function (a, x) { return a + (Number(x.yr) || 0); }, 0) * 1000, fy = d.fyStart || A.ym, out = [];
-    for (let q = fy, n = 0; q <= A.ym && n < 24; q = fasYmAdd(q, 1), n++) { const sc = fasSheetAt(d, q); if (!sc) continue; const r = fasPick(sc, fasMon(fy, q)); if (!r || !r.asset) continue; try { out.push({ ym: q, g: fasMetrics(fasAdjust(r, I), repay).grade, b: fasMetrics(r, repay).grade }); } catch (e) {} }
+    const repay = (I.loans || []).reduce(function (a, x) { return a + (Number(x.yr) || 0); }, 0) * 1000, fy0 = d.fyStart || A.ym, out = [], bookAt = {};
+    const fyOf = function (q) { let f = fy0; while (q < f) f = fasYmAdd(f, -12); while (fasYmAdd(f, 12) <= q) f = fasYmAdd(f, 12); return f; };
+    const base = function (fs) { const ce = fasYmAdd(fs, -1); if (ce in bookAt) return bookAt[ce]; let g = ''; try { const sc = fasSheetAt(d, ce), r = sc ? fasPick(sc, 12) : null; if (r && r.asset) g = fasMetrics(r, repay).grade; } catch (e) {} bookAt[ce] = g; return g; };
+    for (let i = 11; i >= 0; i--) { const q = fasYmAdd(A.ym, -i), fs = fyOf(q), sc = fasSheetAt(d, q); if (!sc) continue; const r = fasPick(sc, fasMon(fs, q)); if (!r || !r.asset) continue;
+      try { out.push({ ym: q, g: fasMetrics(fasAdjust(r, I), repay).grade, b: base(fs) || (q >= fy0 ? A.book.grade : '') }); } catch (e) {} }
     return out;
   }
   function fasSave(pub) {
