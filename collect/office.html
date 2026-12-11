@@ -18,7 +18,7 @@
 <meta name="apple-mobile-web-app-title" content="資料回収 事務所">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#0F6E5C">
-<script>window.__PAGE_VER=1796976846;</script>
+<script>window.__PAGE_VER=1796979418;</script>
 <!-- ==================================================================
      事務所の画面（パソコン・スマホ）。1枚で2つの開き方をする：
        アプリ … https://ishii-office.github.io/apps/collect/office.html
@@ -1357,6 +1357,7 @@
   .dsr-out td.amt { text-align: right; font-variant-numeric: tabular-nums; }
   .dsr-note { font-size: 12px; color: var(--sub); padding: 0 12px 10px; }
   .dimg .stt { position: absolute; left: 0; right: 0; bottom: 0; border-radius: 0; text-align: center; padding: 2px 3px; font-size: 11.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .dimg .stt .dread { margin-left: 4px; padding: 0 4px; border-radius: 4px; background: #E6F4EA; color: #1E7E34; font-weight: 800; font-size: .92em; }   /* ★ S1211-柳田-01：既読 */
   .dimg .stt .dnew { color: #D0021B; font-weight: 900; margin-right: 4px; letter-spacing: .02em; }   /* ★ S1125-柳田-03：前に開いたあとに 届いた資料 */
   .dgt .dgnew { flex: none; display: inline-block; padding: 0 6px; border-radius: 4px; background: #D0021B; color: #fff; font-size: 11.5px; font-weight: 900; vertical-align: middle; }
   .dimg .pdf { bottom: 24px; }
@@ -1430,6 +1431,7 @@
   .dview .dvstage .jshot { min-width: 0; }
   .dview .dvnav { position: absolute; top: 50%; transform: translateY(-50%); z-index: 4; width: 46px; height: 92px; border: 0; border-radius: 12px; background: rgba(255,255,255,.82); color: #1f3a5f; font: inherit; font-size: 34px; font-weight: 900; line-height: 1; cursor: pointer; box-shadow: 0 2px 10px rgba(0,0,0,.3); }
   .dview .dvnav:hover { background: #fff; }
+  .mvwrap { overflow-x: auto; } .mvlog { border-collapse: collapse; font-size: 13px; width: 100%; } .mvlog th, .mvlog td { border-bottom: 1px solid #e3ddd0; padding: 5px 8px; text-align: left; vertical-align: top; } .mvlog th { background: #f4f1ea; white-space: nowrap; } .mvlog .mvnow { font-weight: 700; color: #0F6E56; } .mvlog .mvname { word-break: break-all; }
   .dview .dvnav.prev { left: 8px; } .dview .dvnav.next { right: 8px; }
   .dview .dvnav[hidden] { display: none; }
   .dview .dvpg { border-color: #8A6100; color: #8A6100; }
@@ -2350,6 +2352,7 @@
     <button type="button" id="dPdfAll" title="まとめた書類は その束で1つのPDF、ほかは1枚ずつのPDF（2つ以上なら ZIP 1つ）">一括PDF切り出し</button>
     <button type="button" id="dPrintAll" title="いま見えているものを 並んでいる順に印刷">🖨 印刷</button>
     <button type="button" id="dTrash" hidden>破棄したもの</button>
+    <button type="button" id="dMoves" title="この顧問先で 最近 移したもの・破棄したもの・対象外にしたものと、いま どこに あるか（S1211-細谷-08）">🕘 最近 移したもの・破棄したもの</button>
     <button type="button" id="ogToSend" title="申告書の控え・決算書・届出書・お知らせ などを この顧問先へ送る（［送付物］タブ。顧問先の画面の「📨 事務所から」に出ます）">📮 顧問先へ送る（送付物）</button><button type="button" id="ogOpen" hidden>📨</button>
   </span>
 </div>
@@ -4182,7 +4185,7 @@
 
   /* ★ 速さ（2026-10-11）：開いた瞬間は 前に読んだもので描く（BOOT_WAIT のあいだ）。
        そのあいだ 書き込みは送らずに待たせ、本物が届いてから送る（古い姿の上に書かない）。読むだけのものは そのまま */
-  const READ_FN = { officeChingin: 1, shisanGet: 1, sotsuBoard: 1, letterBoard: 1, kmOldStaff: 1, bossShard: 1, bepCfGet: 1, kmLogList: 1, kmBackups: 1, fx4NoticeLog: 1, fx4ConfGet: 1, uriKogStatus: 1, uriTantoBoard: 1, uriCodeSummary: 1, uriItemList: 1, uriTodo: 1, uriPayList: 1, uriBatchList: 1, uriDiag: 1, staffNames: 1, kogBoot: 1, kinYukyuLog: 1, kinHolidayList: 1, clientPeopleGet: 1, kohiBoot: 1, kohiPending: 1, kohiYear: 1, goalMine: 1, goalPrompt: 1, hayatoClaudeText: 1, hayatoOrgText: 1, hayatoManagedJson: 1, policyGet: 1, kmList: 1, kmAll: 1, bossRoomHeavy: 1, komonGet: 1, uriDupScan: 1, noticeMine: 1, sateiMine: 1, agList: 1, dealList: 1, letterGet: 1, bossFlow: 1, kogList: 1, kogBalance: 1, nofuCalc: 1, nofuYear: 1, arLedger: 1, nssFlow: 1, nssYear: 1, arStaffStats: 1, kosuReport: 1, ismApps: 1, agMatch: 1, agMatchAll: 1, xtbGet: 1, agLedgerPdf: 1, preList: 1, oshieGuide: 1, chanceList: 1, boueiPlans: 1, karteInsightGet: 1, caseList: 1, kzDrafts: 1, oshieList: 1, todayTalk: 1, todoList: 1, demoGet: 1, ckzList: 1, cjyList: 1, hayatoStat: 1, fasGet: 1, aiqAll: 1, acdList: 1, ksGet: 1, budgetGet: 1, refWaitN: 1, refList: 1, aiqList: 1, tbGet: 1, tbDrill: 1, progressBoard: 1, grtGet: 1, rulexGet: 1, needList: 1, kyoGet: 1, agentBossLearn: 1, karteGet: 1, agentDocs: 1, agentResults: 1, minutesList: 1, minutesVerify: 1, consentLog: 1, consentVerify: 1, invList: 1, invPreview: 1, mailTargets: 1, mailPreview: 1, mailLog: 1, officeBoot: 1, adminLogoGet: 1, clientBundle: 1, staffMe: 1, workInit: 1, workList: 1, viewerThumbs: 1, viewerImages: 1, stampList: 1, viewerImage: 1, pushKey: 1, pushState: 1, officeBook: 1, officeRecent: 1, officeKake: 1, officeKaikake: 1, officeTana: 1, officeKyuyo: 1, officeBookOpts: 1, boxDoneList: 1, rbList: 1, officePartyGet: 1,
+  const READ_FN = { workMoveLog: 1, officeChingin: 1, shisanGet: 1, sotsuBoard: 1, letterBoard: 1, kmOldStaff: 1, bossShard: 1, bepCfGet: 1, kmLogList: 1, kmBackups: 1, fx4NoticeLog: 1, fx4ConfGet: 1, uriKogStatus: 1, uriTantoBoard: 1, uriCodeSummary: 1, uriItemList: 1, uriTodo: 1, uriPayList: 1, uriBatchList: 1, uriDiag: 1, staffNames: 1, kogBoot: 1, kinYukyuLog: 1, kinHolidayList: 1, clientPeopleGet: 1, kohiBoot: 1, kohiPending: 1, kohiYear: 1, goalMine: 1, goalPrompt: 1, hayatoClaudeText: 1, hayatoOrgText: 1, hayatoManagedJson: 1, policyGet: 1, kmList: 1, kmAll: 1, bossRoomHeavy: 1, komonGet: 1, uriDupScan: 1, noticeMine: 1, sateiMine: 1, agList: 1, dealList: 1, letterGet: 1, bossFlow: 1, kogList: 1, kogBalance: 1, nofuCalc: 1, nofuYear: 1, arLedger: 1, nssFlow: 1, nssYear: 1, arStaffStats: 1, kosuReport: 1, ismApps: 1, agMatch: 1, agMatchAll: 1, xtbGet: 1, agLedgerPdf: 1, preList: 1, oshieGuide: 1, chanceList: 1, boueiPlans: 1, karteInsightGet: 1, caseList: 1, kzDrafts: 1, oshieList: 1, todayTalk: 1, todoList: 1, demoGet: 1, ckzList: 1, cjyList: 1, hayatoStat: 1, fasGet: 1, aiqAll: 1, acdList: 1, ksGet: 1, budgetGet: 1, refWaitN: 1, refList: 1, aiqList: 1, tbGet: 1, tbDrill: 1, progressBoard: 1, grtGet: 1, rulexGet: 1, needList: 1, kyoGet: 1, agentBossLearn: 1, karteGet: 1, agentDocs: 1, agentResults: 1, minutesList: 1, minutesVerify: 1, consentLog: 1, consentVerify: 1, invList: 1, invPreview: 1, mailTargets: 1, mailPreview: 1, mailLog: 1, officeBoot: 1, adminLogoGet: 1, clientBundle: 1, staffMe: 1, workInit: 1, workList: 1, viewerThumbs: 1, viewerImages: 1, stampList: 1, viewerImage: 1, pushKey: 1, pushState: 1, officeBook: 1, officeRecent: 1, officeKake: 1, officeKaikake: 1, officeTana: 1, officeKyuyo: 1, officeBookOpts: 1, boxDoneList: 1, rbList: 1, officePartyGet: 1,
     acctGet: 1, partyGet: 1, dictGet: 1, fxConfGet: 1, dictHeldGet: 1, staffList: 1, getAppStatus: 1, aiStatus: 1, aiGet: 1, ruleList: 1, tehonList: 1, workPulse: 1, arriveNews: 1, arriveGrid: 1, askList: 1, lineNews: 1, foldInfo: 1, foldList: 1, foldFile: 1, foldThumbs: 1, foldSearch: 1, speedList: 1 };
   let BOOT_WAIT = null;
   /* お手本の解析は ひと月ぶんを読むので 長く待つ（GAS は 6分で止まる） */
@@ -4559,6 +4562,29 @@
   function newOnlyTry() { const n = String(lsGet(LS_NAME) || '').replace(/\s/g, ''); return NEW_ONLY_TRY.some(function (p) { return n.indexOf(p) === 0; }); }
   function newOnlyHit(it) { newHoldReset(); return !!NEWS.hold[it.id] || newIs(it); }
   function newBadge() { const n = el('b', 'dnew', 'NEW'); n.title = '前に この箱を 開いたあとに 届いた資料'; return n; }
+  /* ★ S1211-柳田-01（2026-12-11 柳田）：回収資料を［大きく見る］（別ウィンドウの 大きく見る も）で 開いたら「既読」。
+       顧問先の 画面の 札にも「既読」が 出る（日時は 出さない）。まとめた書類は 1枚 開けば 書類ぜんぶ。数秒 ためて まとめて 送る */
+  function readBadge() { const n = el('b', 'dread', '既読'); n.title = '事務所で 開いた 資料（顧問先の 画面にも「既読」と 出ます）'; return n; }
+  const RDQ = {}; let RDT = 0, RDC = '';
+  function dReadMark(it) {
+    if (!it || !it.id || it.rd || !S.code || it.gone) return;
+    if (RDC && RDC !== S.code) dReadFlush();
+    RDC = S.code;
+    const ids = {};
+    [S.docs, S.items].forEach(function (L) { (L || []).forEach(function (x) { if (x.id === it.id || (it.set && x.set === it.set)) { x.rd = 1; ids[x.id] = 1; } }); });
+    it.rd = 1; ids[it.id] = 1; RDQ[it.id] = 1;
+    Object.keys(ids).forEach(function (id) {
+      document.querySelectorAll('.dtile[data-id="' + (window.CSS && CSS.escape ? CSS.escape(id) : id) + '"] .stt').forEach(function (s0) { if (!s0.querySelector('.dread')) s0.appendChild(readBadge()); });
+    });
+    if (!RDT) RDT = setTimeout(dReadFlush, 3000);
+  }
+  function dReadFlush() {
+    if (RDT) { clearTimeout(RDT); RDT = 0; }
+    const ids = Object.keys(RDQ), code = RDC; if (!ids.length || !code) return;
+    ids.forEach(function (id) { delete RDQ[id]; });
+    gs('workRead', code, ids).then(function () {}, function () { if (RDC !== code) return; ids.forEach(function (id) { RDQ[id] = 1; }); if (!RDT) RDT = setTimeout(dReadFlush, 30000); });
+  }
+  window.addEventListener('pagehide', function () { try { dReadFlush(); } catch (e) {} });
   /* 箱の 一覧の「NEW n」 */
   function newBoxPaint() {
     const all = NEWS.all; if (!all || NEWS.code !== S.code) return;
@@ -6260,7 +6286,7 @@
     if (!soft) {
     Object.keys(C).forEach(function (k) { delete C[k]; });
     Object.keys(IMG).forEach(function (k) { delete IMG[k]; }); QUEUE = [];
-    S.dcsel = {}; S.dcpick = false; S.trashView = false; S.trash = null; S.tsel = {}; S.trashN = 0; $('ogv').hidden = true;
+    S.dcsel = {}; S.dcpick = false; S.trashView = false; S.movesView = false; S.moves = null; S.trash = null; S.tsel = {}; S.trashN = 0; $('ogv').hidden = true;
     }
     clientTheme();
     try { lnShowPend(); } catch (e) {}
@@ -8271,6 +8297,7 @@
     if (dObs) dObs.disconnect();
     $('dTrash').hidden = !S.trashN && !S.trashView;
     $('dTrash').textContent = '破棄したもの（' + (S.trashN || 0) + '）';
+    if (S.movesView) { movesDraw(body); dcBar(); return; }   /* ★ S1211-細谷-08 */
     if (S.trashView) { trashDraw(body); dcBar(); return; }
     /* ★★ 2026-11-22（石井）：回収資料は プルダウンで 年・月分・箱を 選ばず、顧問先の 画面と 同じ「箱の 一覧」から 開く。開いた 箱の 中は 年分 › 月分（スポットの 箱は 月分 なし） */
     /* ★★ 小箱（2026-11-22 石井）：中に 小箱が ある 箱を 開くと 顧問先の 画面と 同じく 小箱の 札を 出し、資料は 小箱を 開いて 見る（親の 箱に じかに 入った 資料だけ 下に 並べる） */
@@ -9028,6 +9055,7 @@
     if (d.getElementById('wzv').hidden || !o.zseq) o.zseq = o.seq.map(function (m) { return o.ad.key(m[0]); });
     img.dataset.rot = String(o.ad.rot ? o.ad.rot(it) || 0 : 0);   /* ★ 回した向きで（元の画面と同じ） */
     o.zkey = o.ad.key(it); o.ztok = tok; o.zpages = null; o.zpg = 0; o.zp.reset();
+    if (o.ad.opened) { try { o.ad.opened(it); } catch (e) {} }   /* ★ S1211-柳田-01：回収資料は 大きく見たら 既読 */
     img.draggable = !!(o.ad.out && o.ad.out(it));
     const t = o.ad.thumb(it); if (t) img.src = t; else img.removeAttribute('src');
     const ld = d.getElementById('wzl'); ld.hidden = true;
@@ -9377,6 +9405,7 @@
       setNameGet: function (mem) { return dSetNameOf(mem); },   /* ★ S1207-林-02：まとめた書類の名前（別ウィンドウ・大きく見る） */
       setName: function (mem, v, say) { if (mem[0] && mem[0].set) dSetNameSave(mem[0], v, say); },
       fusen: true,   /* ★ S1207-林-05：付箋（別ウィンドウの 札・大きく見る） */
+      opened: function (it) { if (S.code === code) dReadMark(it); },   /* ★ S1211-柳田-01：大きく見たら 既読 */
       pdfAll: function (items) { cutPdf(items, boxLabel(box)); },
       print: function (items) { printDocs(items, boxLabel(box)); }
     };
@@ -11091,7 +11120,7 @@
       tips: ['頭に ▸ が 付いた 1行の 説明は、押すと 全部 読めます（もう一度 押すと 1行に 戻る）', '［📖 操作ガイド］の 窓は 上の 帯を つかんで 好きな 所へ 動かせます（開いた まま ほかの 作業が できます。右下の 角で 大きさも 変えられる）。［↗ 別ウィンドウ］で 別の 窓に 出すと、画面の 横に 並べて 読めます', '［⏺ とりあえず 録りはじめる］… 急ぐ ときは これ。行き先（顧問先か 所内か）は ［⏹ 終わる］ ときに 選ぶ。画面を 開いた 直後（用意が できる 前）は 右下に［🎙 ハヤト］が 出て、押すと その場で 録りはじめる', '小窓（下から 出る 画面・まん中の 窓）が 出て いる ときは、右上に いつも「✕ 閉じる」が 出ます。押すと 閉じます。操作ガイドを 別ウィンドウで 開いた ときも、上に「✕ 閉じる」が 付いて います', '大きな タブの 中に 小タブが ある ところ（売上・売掛＝売掛帳／NSS システム収納／源泉の 納付書／FX4 の 仕訳、経営助言＝助言の チャンス／予算／企業防衛／FAS コンサル／顧問先ごとの 助言／要望・その他、勤怠）は、上の 小タブで 切り替える。下へ スクロールしても 小タブは 上に 残る。パソコンでは 上の 段と 下の 段の あいだに 線が 入る', 'タブは 3つの 棚：日々の仕事（回収資料・試算表・取込ファイル・進捗）／顧問先へ（経営助言・保証・議事録・送付物・顧問先）／事務所（見える化・売上・売掛・勤怠・小口現金。石井さんには 査定・ハヤトの部屋も）。スマホでは 査定・ハヤトの部屋が「所長」、AIの考え方・Google共有ドライブ・改善要望が「道具」の 段に 並ぶ', '［🧩 事務所の アプリ］… 自分の 目標と 評価の 流れ・工数を 手で 入れる・古い アプリ（見るだけ。合体 済み）。［⏱ 工数を 手で 入れる］… 外での 仕事（巡回・訪問・電話）の 時間を 顧問先・業務ごとに 入れる（Ism agent の 中の 時間は ひとりでに 数える）。顧問先・業務を 選んで［▶ 開始］→［■ 終了して 記録］の タイマーでも 入る（窓を とじても 端末が 覚えて いる）。顧問先に［京］［中］。月を 選んで 自分の 工数を 見る・［メモ］［分を 直す］［取り消す］。社長・人事管理者は［✅ 承認 待ちを 見る］（待ちの 件数つき）、石井さんは 年と 並びを 選んで［📊 年の 費用対効果］で 顧問先ごとの 売上・工数・人件費・粗利・時間あたり（時給が 入って いない 人は 注意が 出る）。事務所の 画面で 手を 動かした 時間は 顧問先ごとに ひとりでに 工数として 数える（開きっぱなしは 数えない）', 'ハヤトに 顧問先の ことを 聞く ときは 名前を まるごとか コードで（名字だけで 似た 顧問先が 2つ 以上 あると、ハヤトは 取り違えない ように「どちらですか」と 聞き返す。お金は かからない）。ハヤトは 契約の 台帳（いまの 顧問料・システム料・次の 変更）も 知って いて 答える', '［🎙 ハヤト］… 事務所の AI（AI ハヤト）で、議事録の 録音も ここ 1つ。押すと はじめに「👤 この 顧問先の 議事録」（開いて いる 顧問先が 選ばれて いる。プルダウンで 選び直せる）か「🏢 所内の 議事録（会議・研修・ふだんの 会話）」を 選び、そのまま 聞きはじめる（途中で 画面を 替えても 行き先は 変わらない）。話が 別の 顧問先に 移ったら、録音中の［🔀 この 議事録に 切り替える］か、はっきり「次は ◯◯さん」と 言うと とめずに 切り替わる（それまでの 分は 前の 行き先の 議事録に 入って まとまる）。［⏹ 終わる］→［✓ はい］の あとは すぐ「どの 議事録？」に 戻る。聞いている あいだ「ハヤト、◯◯さんの 試算表を 出して」「ハヤト、この 判断 合ってる？」と 呼ぶと 声と 画面で 答える（顧問先の 議事録の ときは その 顧問先を 前提に 答える）。［⏹ 終わる］で 止めると「◯◯の 議事録で よかったですか？」── 種類・題を 選んで［✓ はい（議事録に 入れて まとめる）］で 議事録に 入り、すぐ エージェントが まとめる（顧問先＝ご報告・巡回の 下書き・カルテ候補・聞くこと。所内＝決まったこと・やること・事務所の 標準の 候補・確かめる こと）。行き先は［🏢 所内に 変える］で 変えられる。［🗑 残さない］は 2回 押して 捨てる。途中で 閉じても 聞いた 文字は その 端末に 残り、次に 押すと 確かめて 入れられる。顧問先の 議事録の ときは 音声も 原本として 残る。話し手は 自動では 分からない（AI が 呼びかけから 推測して 添える）。答えごとに 絵が しぐさを する。［🎨 マイエージェント］で 名前・絵・声（男性／女性・速さ・高さ。［▶ 声を 試す］で 聞ける。Edge なら 自然な 声）を 自分用に（その 名前で 呼ぶと 答える）。録音中は 画面を 消さない。ほかの タブを 見ても・✕ を 押しても 録音は 続く（✕ は 小さく するだけ）。スマホで ほかの アプリに 切り替えた あいだは ブラウザが 聞くのを 休み、戻ると ひとりでに 聞き直す。［▣ 小さくする］で 右下に 小さく、［🔈 声で 答える］で 声の 入り切り。Chrome か Edge で 開く', 'タブを 右クリック →［新しいタブで開く］［別ウィンドウで開く］で 複数の 画面を 並べて 使えます（いまの 顧問先・月分を 引き継ぐ。Ctrl＋クリック・中ボタンでも 新しいタブ）', '紫の枠「📩」のマスは お願いを送ったのに まだ届いていない月分です', '画面が古いときは 上に「新しくなりました」が出ます。［開き直す］で 新しくなります'] },
     Docs: { t: '回収資料・仕訳化', pic: 'g_odocs', lead: '届いた資料を 箱ごとに 確かめ、そのまま エージェントに渡して 仕訳を作り、元帳で 確かめる タブです（前の 回収資料と 仕訳化を 1つに しました）。',
       steps: ['上の［🤖 エージェントに渡す］の 島：月分の 札で 月分、下の 箱の 札の［選ぶ］で 箱・小箱を 選んで［🤖 新規に渡す］（まだ 仕訳の ない 月）か［🧪 答え合わせ付きで渡す］（研究）。できた zip は 島の 中の［⬇ ダウンロード］。zip を Claude Code に 投げる だけで よい（指示は 要らない。zip の 中に Claude への 指示が 入っている。zip は 共有ドライブの 1回ぶんの フォルダ G:\\共有ドライブ\\…\\_エージェントに渡す に できている。ダウンロード 不要）。ブラウザの Claude Code は［⬇ 全部まとめてダウンロード］で 保存して 添付', 'できあがりは Claude Code が 同じ フォルダの「結果」に 置けば アプリが ひとりでに 拾う（［📂 フォルダの できあがりを 拾う］でも）。ほかに［⬆ できあがりを戻す］か 島へ ドラッグ。半年・1年・気づき・書面添付 などは［⚙ ほかの渡し方（半年・1年・気づき・書面添付 など）］', '右の［📗 元帳チェック］の 島：［📗 元帳で確かめる・直す］［📥 結果と学び］［📊 試算表へ］［📤 取込ファイルへ］。しまってある 辞書の 画面は［📇 辞書の画面を開く］', '上で 顧問先を選ぶと 箱の一覧（📦 毎月の箱／🗓 スポットの箱／📁 事務所の箱）。箱を押すと その中（年分 › 月分）。［‹ 箱の一覧へ］で 戻る。［▤ すべての箱を 並べて見る］で 箱を またいで さがす', '中に 小箱が ある 箱を 押すと 顧問先の 画面と 同じく 小箱の 札が 出る（小箱の 中で 年分 › 月分）', '📁 事務所の箱 … 返済予定表・概算減価償却の一覧表 など 通年の 参照資料を［＋ ファイルを 入れる］（顧問先からは 見えない・エージェントの zip に いつも 入る）。名前は［⚙ 事務所の箱を 決める］', 'まとまった PDF（スキャナで 何十枚も 1つに なったもの）は 大きく見るで［✂ 1ページずつに分ける］。1ページ ＝ 1つの 資料に なり、元の PDF は 破棄したものへ（戻せます）', '赤い枠の［⚠ 二重では？］… 先に届いた写真と 同じ写真・同じ日付と金額と相手・同じ字（日付・合計）。二重なら その写真を 破棄、ちがえば 2回押して「二重ではない」（顧問先には 聞かない）', '写真を押すと 大きく見る（← → で前後、Enter で 確認済にして次へ。スマホは 2本指で つまむと 拡大・縮小、拡大中は 指で 動かして 端まで 見られる。上のボタンは 折り返して 全部 並ぶ。［⬇ 保存］で その書類を パソコン・スマホに保存。［↗ 別ウィンドウ］の 大きく見る にも［⬇ 保存］）', '選んで 下の帯から［✓ 確認済］［⊘ 対象外にする］［📎 まとめる］［↪ 別の箱へ移す］［破棄］', '「顧問先が削除」の写真は［↩ 戻す］で 元に戻る（顧問先の画面にも もう一度 出る。お知らせは 出ない）。選んで まとめて戻すときは 下の帯の［↩ 顧問先の削除を戻す］。送る前に消したもの・ページに分けた／束ねた 元は 戻せない', '［PDF切り出し］［🖨 印刷］［✉ Gmailに添付］で 外へ', '［📂 フォルダへ写す］で Google共有ドライブの 好きなフォルダへ コピー', '［🤖 エージェントに渡す（zip）］で その月分の材料を zip に（自分の Claude Code に渡して 仕訳を作ってもらう）', '試算表の［📈 気づき］は 月次のあと、巡回監査の前に 1回（社長面談の 論点の下書き）。資料が多くて zip に 入りきらないときは「半年分」で 2回に 分ける', '戻した結果は［📥 結果と学び］で 見る。学びは ✓ して カルテへ（次の zip から エージェントに 渡る）。年一の先は「1年分」に ✓、試算表からの 社長面談の論点は［📈 気づき（試算表から）］', '［📚 事務所の標準体系］で 記帳の考え方・科目の標準・企業防衛の考え方を 自分の Claude Code に 入れておく（分からないことは そこで 聞く）', '［✅ 要る資料のチェック表］で その顧問先の 要る資料を そろえてから 投げる（はじめは［過去の仕訳からの案］を ✓ して 足す。毎月の ✗ は［📨 足りない資料を 顧問先に お願い］）', '月別減価償却確認表・返済予定表 などは［🤖 エージェントに渡す（zip）］→［📎 事務所の資料（通年）］に 足す（月に しばられず zip に いつも入る）', '書面添付の下書き・標準保障額・格付けは［🤖 エージェントに渡す（zip）］の［📝 書面添付の下書き］［🛡 標準保障額］［🏦 格付け］。様式・算定書・Fプラスの資料は［📎 事務所の資料（通年）］→［📚 事務所共通の資料］に 入れておく', 'Claude Code の できあがりは zip にして［🤖 エージェントに渡す（zip）］→［⬆ できあがりを戻す］で 戻す（エージェント研究 1回として 集計に 数える）', '戻したら［📗 元帳で確かめる］… TKC と同じ形（月別の残高 → 口座別 → 総勘定元帳 → 伝票）。伝票は 左に 写真（預金は 通帳の行）、右に 10行。Enter で ✓ して 次の伝票・0 で 前・T（F2）で 訂正・1・2 で エージェントの 別の案・Esc で 戻る。全部 ✓ で［📤 取り込みファイルにする］（FX の 一括読み込み。使った箱は 処理済ボックスへ）', '元帳の［損益計算書］は［税込］［税抜］を 選べる（税抜は 消費税を 四捨五入で 引く＝FX の 税抜経理と 同じ。総勘定元帳も 同じ 向き）。預金・現金の 残高は 出納帳の 前月繰越、ほかの 貸借は 取り込んだ 試算表の 月末に 合わせる'],
-      tips: ['📦 棚卸表 … 上の「補助簿」の 帯の 📦 で 開きます。品目は 分類ごとに まとまり、まとまりの 終わりに 小計。見出しの「分類 ▼」で Excel と 同じように 昇順・降順・出す 分類（✓）を 選べます。［CSV で保存］と［🖨 印刷］（PDF にも できる）は Excel の 棚卸表と 同じ 形で、選んだ 並びの まま 出ます', '💴 賃金台帳 … 上の「補助簿」の 帯の 💴 で 顧問先が 書いた 賃金台帳を 開きます。顧問先と 同じ 画面で［📅 月ごと］［👤 従業員別］を 切り替えて 確かめ、まちがいは その場で 直して［保存する］（最後に 直した 人は「事務所（名前）」と 残ります）。［🖨 印刷］・CSV・［📥 Excel から 取り込む］（今 お使いの Excel の 賃金台帳を 入れる）も ここから。顧問先に 付けるには［顧問先］タブの 箱の 設定で「人件費」などの 箱の 補助簿を［賃金台帳］に', '⏱ 出勤簿 … 上の「補助簿」の 帯の ⏱ で 顧問先が 書いた 出勤簿・給与を 見ます。顧問先が［✅ 確定・保存］を 押した 月は「🔒 確定」と 出て、顧問先は 直せません。直したいと 連絡が 来たら［🔓 確定を解く］（中身は そのまま・解いた 記録は 残る。直し終えたら また 確定して もらう）。前月分の 計上もれ（理由つき・給与に 足す）と 年末調整（還付は −）も 列と 下の 一言に 出ます', '📦 棚卸表 … 上の「補助簿」の 帯の 📦 で 顧問先が 書いた 棚卸表（Bar Espressa様式。分類ごとの 小計・酒類／酒以外／合計・CSV。ボトル単価の 下に 📈 単価の 記録（日付つき）。酒類か 酒以外かは 顧問先が 分類ごとに 選ぶ）。下の「この 表は いつの 棚卸ですか」で 年月を 選び、［📗 Excel・CSV から 取り込む］で 前の 棚卸表の Excel（すべての シート）か CSV を 選ぶと 品目（分類・品名・単価。数量も あれば）が 入ります。見出しの 行（品名・単価・分類か 商品コード）で 列を 読み、分類が 空の 行は 上と 同じ 分類（分類は 一覧の 言葉に そろえる：ウィスキー → ウイスキー・カサーシャ → ラム・一覧に 無い ものは その他）。選んだ 月の 棚卸表に 入り、その月を 開きます。前の 棚卸の 年月に 入れると、顧問先の 次の 棚卸に 品目と 単価が 写ります。1品目ずつ 足す ときは 下の 欄で 分類（一覧から。無ければ［＋ 新しい分類］で 名前を 書く）・品名・数量（空なら 0）・単価を 入れて［この品目で追加する］（分類・品名・単価は かならず）。窓の 上の 年月を 選ぶと その月へ 飛べます。まだ 保存されていない 月は 前の 棚卸の 数量を そのまま 出します', '顧問先から「入力しました」と 来たら … 上の「補助簿」の 帯の［🕘 最近 書いたもの］を 押すと、最近 60日に 顧問先が 書いた 補助簿が 新しい順に 並びます（いつ・どの箱・何日の分・ひとこと）。行を 押すと その月の 補助簿が 開きます', '資料を 選ぶ … ［選ぶ］を押さなくても、Ctrl（Mac は ⌘）＋押す で 1つずつ、Shift＋押す で 前に押したものから ここまで まとめて、何もない所から マウスで 囲んでも 選べます（Ctrl・Shift を押しながら 囲むと 足す。DocuWorks と 同じ）', '［🗂 束ねる］… 下の バー（［↗ 別ウィンドウ］では 上の 帯。札を Ctrl＋押す で 束ねたい順に 選ぶ）で 選んだ 書類（PDF・写真・まとめた書類）を 選んだ順に 1つの PDF に（DocuWorks と 同じ。書きこみ・ハンコも 写る。元は 破棄したもの へ・戻せる）。［✂ ばらす］… 何ページもある PDF を 1ページずつに（元の PDF は 破棄したもの へ。別ウィンドウでは 何ページもある PDF の 札にも［✂ ばらす］）。まとめた書類を 選ぶと 1枚ずつに 戻す', '補助簿の 🧾 店舗売上日報は、日の行を 押すと 左に その日の 売上合計レシート・右に 顧問先が 入れた 内訳が 並びます。見比べて 仕訳を 入れたら［✓ 確認済にして次へ］（レシートの 写真が 確認済に なり 次の 日へ。一覧の 日付に ✓）。Enter＝確認済にして次へ／0＝1日 戻って 外す／← →＝見るだけで 前後へ', '補助簿の 🍸 売上日報は、行を 押すと 下の 欄で 直せます（AI が 作った 🤖 の日を 正しい 売上表に 合わせる など）。［この日を 保存］で 保存（現金は 1日の売上 − キャッシュレス）。🤖 の日を 直すと AI が その顧問先の 直しを 覚えて 次から 読むときに 使います（メモに 直した わけを 書くと 伝わります）', '赤い「NEW」… 前に その箱を 開いたあとに 顧問先から 届いた資料（札の 届いた日時の 前）。箱の一覧には 箱ごとに「NEW 3」。自分が その箱を 開くまで 消えません（🔔 お知らせを 押しただけ・［すべて既読にする］では 消えません）。札を 見たら 🔔 お知らせも 見たことになります。［↗ 別ウィンドウ］の 札にも 状態の 前に 赤い「NEW」。見ている あいだは NEW のまま、顧問先を 替えるか 開き直すと 消えます（自分の担当・補助担当の顧問先・直近30日。事務所が 入れたもの・確認済には 付きません）', '日ごとの箱（売上伝票など）は、日を選ばずに 届いたものも AI が 日付を読んで その日に並べます（札の左上に「🤖 10/12」。ちがう月の日付なら その月分へ移します）。別ウィンドウで 開いても 同じように 日ごとの見出しで 並びます。前から届いていて 日の無いものは 月分の見出しの［🤖 日付を読む］で 読めます（1回に 25件まで・1枚 0.03〜0.05円ほど）。手書きの日付を先に読み、夜0時すぎに出した 日計は 前の日に並べます', '日付を 人が付けた（直した）月分は、見出しの［🤖 日付の読み方を確かめる］で AI に もう一度読ませて 何件 合ったかを 数えられます（日は 書きかえません）。ちがったものは「AI → 正しい日」で 知らせ、覚えて 次から AI に 伝えます。🤖 の日を 直したときも 同じように 覚えます', '日ごとの箱の写真を 押して 大きく見ると、上の帯の左に 何月何日の伝票か（📅 10月3日（土）。🤖 は AI が読んだ日・日が無ければ 赤い「📅 日付なし」）。ちがうときは 右の欄で 正しい日を選ぶと すぐ直ります（ちがう月の日なら その月分へ移ります。確定済みでも 直せます）。［↗ 別ウィンドウ］の 大きく見る でも 同じです', 'パソコンのファイルは 箱へ ドラッグ＆ドロップで入れられます（フォルダごと落とすと 中のファイルが全部入ります）', '🍸 売上日報（現金）の 箱は 上の「補助簿」の［🤖 写真から日報］か、売上伝票の 箱を 開いたときの 見出しの［🤖 写真から 売上日報を まとめて作る］（どちらも 同じ）で 月の 小窓を 開き、［‹ 前の月］［次の月 ›］で 作る月を 選んで［🤖 写真から ◯月分の 売上日報を まとめて作る］を 押すと、日報が まだ無い日（数字が 1つも 入っていない日）の 売上伝票・日計の 写真を AI が 読んで 1日ずつ 作ります（届いた 写真だけ。書いてある日は さわりません。日付の 無い 写真は 伝票の 日付を 読んで その日に 入れます）。作った日は 🤖 の 印。顧問先が 確かめて 保存すると 消えます', '書きこむ道具に ➜ 矢印・◯ 丸（顧問先と そろえた）。日付印は［🔴 ハンコ］。ハンコの色は ハンコを選んでから 上の色（赤・黒・青…・🎨）で、大きさは ハンコの帯の 左の「大きさ 小・中・大・特大」で 押す前に選べます（この端末が覚える。押したハンコを選んで 変えても よい）。登録した画像のハンコは［🎨 画像のハンコも この色で］を入れると 選んだ色で塗って押せます（もう一度押すと 元の色）。最後に使った道具と色は 次に［書きこむ］を押したとき そのまま選んであります（置いたら外れるのは これまでどおり）。別ウィンドウの「🔎 名前・中の文字で探す」で 名前・メモ・下書き・写真や PDF の字（Google ドライブの 無料の文字起こし。マイナンバーは 読まない）から 絞れます。札の下の 丸を押すと 色のラベル（要確認・あとで・済み）を付けて 色で絞れます（顧問先の画面にも 同じ色が出ます）。PDF の札には 本当のページ数', '書きこみは［↶ 元に戻す］［↷ やり直す］（Ctrl＋Z／Ctrl＋Y）。［✍ ペン］で なぞったとおりの 手書きの線（顧問先と そろえた）。［📋 書いたもの］で 一覧（押すと そこへ飛んで 選ぶ）。別ウィンドウで 大きく見ると 左に ページの一覧（押すと そのページ・つかんで 順番）。［✂ このページを外す］［🗑 このページだけ］［↻ 回す］も。別ウィンドウで 札を選んで［🔴 選んだ書類に 受付印］を押すと まとめて押せます。別ウィンドウの 名前・まとめる・バラす も Ctrl＋Z で 元に戻せます', '🗒 付箋（FX クラウドの 付箋と 同じ）… 札の 左上の［🗒］を 押すと 小窓が 出るので メモを 書いて［OK］（Ctrl＋Enter でも）。付箋の ある 札は［🗒］が 青くなり、マウスを 乗せると 中身と 付けた人・日時が ふきだしで 出ます（札の 下にも 1行）。直す・消すは もう一度 押して 書き直すか［はがす］。📎 まとめた書類は 見出しの［🗒］で 書類に 1つ。選んで 下の帯の［🗒 付箋］（右クリックの［🗒 付箋を貼る］でも）で まとめて 同じ 付箋。箱の 札に「🗒 付箋 3」、箱の 中の 上の［🗒 付箋のある書類だけ］で 絞れます。大きく見る・［↗ 別ウィンドウ］・仕訳化の 伝票にも 出て、エージェントにも 渡ります。写真には 何も 書かず、事務所の中だけの メモです（顧問先の画面には 出ません）', '名前を付ける … 1枚ずつの 資料は 札の下の 名前を 押して 書き換え Enter。📎 まとめた書類（何枚かで1つ）は 上の札の 横の［🏷 名前を付ける］（右クリックの［🏷 書類に名前を付ける］・大きく見るの 上の帯・［↗ 別ウィンドウ］の 札の「📎 ◯枚」でも）。札が「📎 名前（6枚）」になり、顧問先の画面にも 同じ名前が出て、PDF 切り出しの ファイル名にもなる（40字まで。空にすると消える）', 'キーボード（DocuWorks と同じ）：Shift＋押す＝前に押した札から まとめて選ぶ／Ctrl＋A＝全部選ぶ／F2＝選んだ1つの名前を書き換え／Esc＝選ぶのをやめる。大きく見るでは PageUp・PageDown・Home（最初）・End（最後）。札の大きさは 下の「札の大きさ」か Ctrl＋ホイール', '破棄したものは［破棄したもの］から戻せます。消す前に 写真を 押すか［🔍 大きく見る］で 中身を 確かめられます（ホイール・［🔍＋］［🔍－］で 拡大、つかんで 動かす、← → で 前後、Esc で 閉じる。PDF は そのまま 拡大できる）。そこから［戻す］［ドライブから完全に消す］も できます。選ぶのは 札の 右上の ○（Ctrl・Shift＋押す でも）', '写真を 大きく見ている ときに 上の帯の［⊘ 対象外］で その写真を 対象外に（もう一度 押すと 対象に戻す。次へは 行かない。テンキーの 1 は 対象外にして 次へ）', '先に届いた 写真と 同じに 見えるものは 札の下と 大きく見る の 上の帯に［⚠ 二重では？］（大きく見る では 押すと 先に届いた ほうを 開く）。届いた 写真の 字は ひとりでに 読んでおくので、撮り直した 写真にも 数分で 付きます', '［✏ 書きこむ］で 文字・線・枠・ハンコ（事務所だけ）', '文字の 背景・枠線（DocuWorks と同じ）… 書きこむ帯の［背景 ▾］［枠線 ▾］で 色（16色・なし・その他の色で 自由に）と 枠線の 太さ（1〜13pt）。選んでいる文字に効き、これから書く文字にも 続けて付きます（この端末が覚える。外すときは［なし］）', '回す … 書いたものを 押して選ぶと 上に 丸い つまみ。つかんで ぐるっと 回せます（Shift を押しながら＝15°ずつ。0・45・90° の近くは 吸いつく）。選んだときの 帯の［↺］［↻］で 15°ずつ（Shift＋押す＝1°）、角度の欄に 数字を打って Enter でも。下線・矢印は 両端が回る。印刷・PDF にも その向きで 入ります', '書きこむ途中でも［🔍＋］［🔍－］・ホイール（PDF は Ctrl＋ホイール）で 拡大・縮小。拡大中に 道具を選んでいなければ つかんで動かす。別ウィンドウで書きこむときも［🔍＋］［🔍－］［元の大きさ］'] },
+      tips: ['📦 棚卸表 … 上の「補助簿」の 帯の 📦 で 開きます。品目は 分類ごとに まとまり、まとまりの 終わりに 小計。見出しの「分類 ▼」で Excel と 同じように 昇順・降順・出す 分類（✓）を 選べます。［CSV で保存］と［🖨 印刷］（PDF にも できる）は Excel の 棚卸表と 同じ 形で、選んだ 並びの まま 出ます', '💴 賃金台帳 … 上の「補助簿」の 帯の 💴 で 顧問先が 書いた 賃金台帳を 開きます。顧問先と 同じ 画面で［📅 月ごと］［👤 従業員別］を 切り替えて 確かめ、まちがいは その場で 直して［保存する］（最後に 直した 人は「事務所（名前）」と 残ります）。［🖨 印刷］・CSV・［📥 Excel から 取り込む］（今 お使いの Excel の 賃金台帳を 入れる）も ここから。顧問先に 付けるには［顧問先］タブの 箱の 設定で「人件費」などの 箱の 補助簿を［賃金台帳］に', '⏱ 出勤簿 … 上の「補助簿」の 帯の ⏱ で 顧問先が 書いた 出勤簿・給与を 見ます。顧問先が［✅ 確定・保存］を 押した 月は「🔒 確定」と 出て、顧問先は 直せません。直したいと 連絡が 来たら［🔓 確定を解く］（中身は そのまま・解いた 記録は 残る。直し終えたら また 確定して もらう）。前月分の 計上もれ（理由つき・給与に 足す）と 年末調整（還付は −）も 列と 下の 一言に 出ます', '📦 棚卸表 … 上の「補助簿」の 帯の 📦 で 顧問先が 書いた 棚卸表（Bar Espressa様式。分類ごとの 小計・酒類／酒以外／合計・CSV。ボトル単価の 下に 📈 単価の 記録（日付つき）。酒類か 酒以外かは 顧問先が 分類ごとに 選ぶ）。下の「この 表は いつの 棚卸ですか」で 年月を 選び、［📗 Excel・CSV から 取り込む］で 前の 棚卸表の Excel（すべての シート）か CSV を 選ぶと 品目（分類・品名・単価。数量も あれば）が 入ります。見出しの 行（品名・単価・分類か 商品コード）で 列を 読み、分類が 空の 行は 上と 同じ 分類（分類は 一覧の 言葉に そろえる：ウィスキー → ウイスキー・カサーシャ → ラム・一覧に 無い ものは その他）。選んだ 月の 棚卸表に 入り、その月を 開きます。前の 棚卸の 年月に 入れると、顧問先の 次の 棚卸に 品目と 単価が 写ります。1品目ずつ 足す ときは 下の 欄で 分類（一覧から。無ければ［＋ 新しい分類］で 名前を 書く）・品名・数量（空なら 0）・単価を 入れて［この品目で追加する］（分類・品名・単価は かならず）。窓の 上の 年月を 選ぶと その月へ 飛べます。まだ 保存されていない 月は 前の 棚卸の 数量を そのまま 出します', '顧問先から「入力しました」と 来たら … 上の「補助簿」の 帯の［🕘 最近 書いたもの］を 押すと、最近 60日に 顧問先が 書いた 補助簿が 新しい順に 並びます（いつ・どの箱・何日の分・ひとこと）。行を 押すと その月の 補助簿が 開きます', '資料を 選ぶ … ［選ぶ］を押さなくても、Ctrl（Mac は ⌘）＋押す で 1つずつ、Shift＋押す で 前に押したものから ここまで まとめて、何もない所から マウスで 囲んでも 選べます（Ctrl・Shift を押しながら 囲むと 足す。DocuWorks と 同じ）', '［🗂 束ねる］… 下の バー（［↗ 別ウィンドウ］では 上の 帯。札を Ctrl＋押す で 束ねたい順に 選ぶ）で 選んだ 書類（PDF・写真・まとめた書類）を 選んだ順に 1つの PDF に（DocuWorks と 同じ。書きこみ・ハンコも 写る。元は 破棄したもの へ・戻せる）。［✂ ばらす］… 何ページもある PDF を 1ページずつに（元の PDF は 破棄したもの へ。別ウィンドウでは 何ページもある PDF の 札にも［✂ ばらす］）。まとめた書類を 選ぶと 1枚ずつに 戻す', '補助簿の 🧾 店舗売上日報は、日の行を 押すと 左に その日の 売上合計レシート・右に 顧問先が 入れた 内訳が 並びます。見比べて 仕訳を 入れたら［✓ 確認済にして次へ］（レシートの 写真が 確認済に なり 次の 日へ。一覧の 日付に ✓）。Enter＝確認済にして次へ／0＝1日 戻って 外す／← →＝見るだけで 前後へ', '補助簿の 🍸 売上日報は、行を 押すと 下の 欄で 直せます（AI が 作った 🤖 の日を 正しい 売上表に 合わせる など）。［この日を 保存］で 保存（現金は 1日の売上 − キャッシュレス）。🤖 の日を 直すと AI が その顧問先の 直しを 覚えて 次から 読むときに 使います（メモに 直した わけを 書くと 伝わります）', '緑の「既読」… 写真を 押して 大きく見る（［↗ 別ウィンドウ］の 大きく見る でも）で 開いた 資料の 札に 付きます。顧問先の 画面の 札にも「既読・」と 出るので、「受け取りました」と 一つずつ 返さなくても 届いて 見たことが 伝わります（日時は 出ません。まとめた書類は 1枚 開けば 全部。札を 押さずに 一覧を 見ただけでは 付きません）。事務所から 送った 送付物も、顧問先が 大きく 開くと 送付物の 札に「既読・」が 付きます', '赤い「NEW」… 前に その箱を 開いたあとに 顧問先から 届いた資料（札の 届いた日時の 前）。箱の一覧には 箱ごとに「NEW 3」。自分が その箱を 開くまで 消えません（🔔 お知らせを 押しただけ・［すべて既読にする］では 消えません）。札を 見たら 🔔 お知らせも 見たことになります。［↗ 別ウィンドウ］の 札にも 状態の 前に 赤い「NEW」。見ている あいだは NEW のまま、顧問先を 替えるか 開き直すと 消えます（自分の担当・補助担当の顧問先・直近30日。事務所が 入れたもの・確認済には 付きません）', '日ごとの箱（売上伝票など）は、日を選ばずに 届いたものも AI が 日付を読んで その日に並べます（札の左上に「🤖 10/12」。ちがう月の日付なら その月分へ移します）。別ウィンドウで 開いても 同じように 日ごとの見出しで 並びます。前から届いていて 日の無いものは 月分の見出しの［🤖 日付を読む］で 読めます（1回に 25件まで・1枚 0.03〜0.05円ほど）。手書きの日付を先に読み、夜0時すぎに出した 日計は 前の日に並べます', '日付を 人が付けた（直した）月分は、見出しの［🤖 日付の読み方を確かめる］で AI に もう一度読ませて 何件 合ったかを 数えられます（日は 書きかえません）。ちがったものは「AI → 正しい日」で 知らせ、覚えて 次から AI に 伝えます。🤖 の日を 直したときも 同じように 覚えます', '日ごとの箱の写真を 押して 大きく見ると、上の帯の左に 何月何日の伝票か（📅 10月3日（土）。🤖 は AI が読んだ日・日が無ければ 赤い「📅 日付なし」）。ちがうときは 右の欄で 正しい日を選ぶと すぐ直ります（ちがう月の日なら その月分へ移ります。確定済みでも 直せます）。［↗ 別ウィンドウ］の 大きく見る でも 同じです', 'パソコンのファイルは 箱へ ドラッグ＆ドロップで入れられます（フォルダごと落とすと 中のファイルが全部入ります）', '🍸 売上日報（現金）の 箱は 上の「補助簿」の［🤖 写真から日報］か、売上伝票の 箱を 開いたときの 見出しの［🤖 写真から 売上日報を まとめて作る］（どちらも 同じ）で 月の 小窓を 開き、［‹ 前の月］［次の月 ›］で 作る月を 選んで［🤖 写真から ◯月分の 売上日報を まとめて作る］を 押すと、日報が まだ無い日（数字が 1つも 入っていない日）の 売上伝票・日計の 写真を AI が 読んで 1日ずつ 作ります（届いた 写真だけ。書いてある日は さわりません。日付の 無い 写真は 伝票の 日付を 読んで その日に 入れます）。作った日は 🤖 の 印。顧問先が 確かめて 保存すると 消えます', '書きこむ道具に ➜ 矢印・◯ 丸（顧問先と そろえた）。日付印は［🔴 ハンコ］。ハンコの色は ハンコを選んでから 上の色（赤・黒・青…・🎨）で、大きさは ハンコの帯の 左の「大きさ 小・中・大・特大」で 押す前に選べます（この端末が覚える。押したハンコを選んで 変えても よい）。登録した画像のハンコは［🎨 画像のハンコも この色で］を入れると 選んだ色で塗って押せます（もう一度押すと 元の色）。最後に使った道具と色は 次に［書きこむ］を押したとき そのまま選んであります（置いたら外れるのは これまでどおり）。別ウィンドウの「🔎 名前・中の文字で探す」で 名前・メモ・下書き・写真や PDF の字（Google ドライブの 無料の文字起こし。マイナンバーは 読まない）から 絞れます。札の下の 丸を押すと 色のラベル（要確認・あとで・済み）を付けて 色で絞れます（顧問先の画面にも 同じ色が出ます）。PDF の札には 本当のページ数', '書きこみは［↶ 元に戻す］［↷ やり直す］（Ctrl＋Z／Ctrl＋Y）。［✍ ペン］で なぞったとおりの 手書きの線（顧問先と そろえた）。［📋 書いたもの］で 一覧（押すと そこへ飛んで 選ぶ）。別ウィンドウで 大きく見ると 左に ページの一覧（押すと そのページ・つかんで 順番）。［✂ このページを外す］［🗑 このページだけ］［↻ 回す］も。別ウィンドウで 札を選んで［🔴 選んだ書類に 受付印］を押すと まとめて押せます。別ウィンドウの 名前・まとめる・バラす も Ctrl＋Z で 元に戻せます', '🗒 付箋（FX クラウドの 付箋と 同じ）… 札の 左上の［🗒］を 押すと 小窓が 出るので メモを 書いて［OK］（Ctrl＋Enter でも）。付箋の ある 札は［🗒］が 青くなり、マウスを 乗せると 中身と 付けた人・日時が ふきだしで 出ます（札の 下にも 1行）。直す・消すは もう一度 押して 書き直すか［はがす］。📎 まとめた書類は 見出しの［🗒］で 書類に 1つ。選んで 下の帯の［🗒 付箋］（右クリックの［🗒 付箋を貼る］でも）で まとめて 同じ 付箋。箱の 札に「🗒 付箋 3」、箱の 中の 上の［🗒 付箋のある書類だけ］で 絞れます。大きく見る・［↗ 別ウィンドウ］・仕訳化の 伝票にも 出て、エージェントにも 渡ります。写真には 何も 書かず、事務所の中だけの メモです（顧問先の画面には 出ません）', '名前を付ける … 1枚ずつの 資料は 札の下の 名前を 押して 書き換え Enter。📎 まとめた書類（何枚かで1つ）は 上の札の 横の［🏷 名前を付ける］（右クリックの［🏷 書類に名前を付ける］・大きく見るの 上の帯・［↗ 別ウィンドウ］の 札の「📎 ◯枚」でも）。札が「📎 名前（6枚）」になり、顧問先の画面にも 同じ名前が出て、PDF 切り出しの ファイル名にもなる（40字まで。空にすると消える）', 'キーボード（DocuWorks と同じ）：Shift＋押す＝前に押した札から まとめて選ぶ／Ctrl＋A＝全部選ぶ／F2＝選んだ1つの名前を書き換え／Esc＝選ぶのをやめる。大きく見るでは PageUp・PageDown・Home（最初）・End（最後）。札の大きさは 下の「札の大きさ」か Ctrl＋ホイール', '移したのに 見当たらない とき … ［🕘 最近 移したもの・破棄したもの］で、いつ・誰が・どこから どこへ 移したか（破棄・対象外も）と「いま」ある 場所が 分かります。［見る］で その写真を 大きく 見ます（2026年12月11日からの 記録）。', '破棄したものは［破棄したもの］から戻せます。消す前に 写真を 押すか［🔍 大きく見る］で 中身を 確かめられます（ホイール・［🔍＋］［🔍－］で 拡大、つかんで 動かす、← → で 前後、Esc で 閉じる。PDF は そのまま 拡大できる）。そこから［戻す］［ドライブから完全に消す］も できます。選ぶのは 札の 右上の ○（Ctrl・Shift＋押す でも）', '写真を 大きく見ている ときに 上の帯の［⊘ 対象外］で その写真を 対象外に（もう一度 押すと 対象に戻す。次へは 行かない。テンキーの 1 は 対象外にして 次へ）', '先に届いた 写真と 同じに 見えるものは 札の下と 大きく見る の 上の帯に［⚠ 二重では？］（大きく見る では 押すと 先に届いた ほうを 開く）。届いた 写真の 字は ひとりでに 読んでおくので、撮り直した 写真にも 数分で 付きます', '［✏ 書きこむ］で 文字・線・枠・ハンコ（事務所だけ）', '文字の 背景・枠線（DocuWorks と同じ）… 書きこむ帯の［背景 ▾］［枠線 ▾］で 色（16色・なし・その他の色で 自由に）と 枠線の 太さ（1〜13pt）。選んでいる文字に効き、これから書く文字にも 続けて付きます（この端末が覚える。外すときは［なし］）', '回す … 書いたものを 押して選ぶと 上に 丸い つまみ。つかんで ぐるっと 回せます（Shift を押しながら＝15°ずつ。0・45・90° の近くは 吸いつく）。選んだときの 帯の［↺］［↻］で 15°ずつ（Shift＋押す＝1°）、角度の欄に 数字を打って Enter でも。下線・矢印は 両端が回る。印刷・PDF にも その向きで 入ります', '書きこむ途中でも［🔍＋］［🔍－］・ホイール（PDF は Ctrl＋ホイール）で 拡大・縮小。拡大中に 道具を選んでいなければ つかんで動かす。別ウィンドウで書きこむときも［🔍＋］［🔍－］［元の大きさ］'] },
     In: { t: '仕訳化', pic: 'g_oin', lead: '届いた資料を エージェントに渡して 仕訳を作り、元帳で 確かめて 確定する タブです（AI 下書きは 止めました）。',
       steps: ['上の 札で 月分（「◯月分（一括）」で その月分を まとめて）と 箱・小箱を 選ぶ（いくつでも。［全部の箱］で 戻す）', '帯の［🤖 新規に渡す］（まだ 仕訳の ない 月）か［🧪 答え合わせ付きで渡す］（もう 仕訳の ある 月・研究）。その場で zip が できる（マイナンバーの書類は 入りません）', '直すのは［📗 元帳で確かめる・直す］から 手で（T／F2 で 訂正）。辞書で 仕訳する 画面は しまってあります（［📇 辞書の画面を開く］で 出せる）', '確定したものは［取込ファイル］タブへ', '［🤖 エージェントに渡す（zip）］で できた zip は 帯の 右上の［⬇ ダウンロード］で その場で 保存（30MB を 超えるときは 1／2・2／2 に 分かれるので 両方 落として 同じ フォルダに 展開）', 'エージェントは 上の帯で：［🤖 エージェントに渡す（zip）］→ 自分の Claude Code に 渡す → できあがりの zip を［⬆ できあがりを戻す］か 帯へ ドラッグ → ［📥 結果と学び］［📗 元帳で確かめる］（TKC と 同じ 伝票の形・Enter で ✓ して 次へ。写真は 先に 読んでおくので 速く 押しても 追いつきます）'],
       tips: ['スマホの［📗 元帳で確かめる］は 上から 下（上に 科目・下に 元帳／上に 写真・下に 伝票）。下の［✓ 次へ］［‹ 前］［✎ 訂正］［案1］［案2］［↩ 戻る］で 進みます', 'その顧問先だけの 決まりは［AIの考え方］へ'] },
@@ -13229,7 +13258,7 @@
     if (it.pdf) b.appendChild(el('span', 'pdf', 'PDF'));
     const tg = stTag(it);
     const at = (String(it.at).match(/\d+\/\d+ \d\d:\d\d$/) || [''])[0];
-    { const s0 = el('span', 'stt ' + tg[0], tg[0] === 'todo' ? at + ' 届' : tg[0] === 'done' ? '✓ 確定' : tg[0] === 'skip' ? '対象外　' + at + ' 届' : tg[1]);   /* ★ 2026-12-04（細谷）：対象外にしても 届いた日時は 出したまま */ if (newShow(it)) s0.insertBefore(newBadge(), s0.firstChild); b.appendChild(s0); }   /* ★ S1125-柳田-03：赤い NEW */
+    { const s0 = el('span', 'stt ' + tg[0], tg[0] === 'todo' ? at + ' 届' : tg[0] === 'done' ? '✓ 確定' : tg[0] === 'skip' ? '対象外　' + at + ' 届' : tg[1]);   /* ★ 2026-12-04（細谷）：対象外にしても 届いた日時は 出したまま */ if (newShow(it)) s0.insertBefore(newBadge(), s0.firstChild); if (it.rd && tg[0] !== 'gone') s0.appendChild(readBadge()); b.appendChild(s0); }   /* ★ S1125-柳田-03：赤い NEW */
     if (it.set && it.setOf > 1) b.appendChild(el('span', 'dsetn', '📎' + it.setN + '/' + it.setOf));
     if (it.day && it.dayAi) { const da = el('span', 'ddayai', '🤖 ' + Number(it.day.slice(5, 7)) + '/' + Number(it.day.slice(8))); da.title = '日付は AI が 写真から読みました（' + dDayLabel(it.day) + '）。ちがうときは 写真を押して 大きく見るの「📅 日付」で 直せます'; b.appendChild(da); }   /* ★ K-0303。★ K-0307：直す所 */
     if (it.scan) { const sc = el('span', 'dscan' + (it.scan === 'スキャナ保存' ? '' : ' paper'), it.scan === 'スキャナ保存' ? '電子保存' : it.scan); sc.title = it.scan === 'スキャナ保存' ? '電子帳簿保存法（スキャナ保存）。紙の原本は捨ててかまいません' : '電子保存になりません。紙の原本を保管'; b.appendChild(sc); }
@@ -14004,7 +14033,44 @@
   function selItems() { return (S.dcview || []).filter(function (x) { return S.dcsel[x.id]; }); }
   $('dPdfAll').addEventListener('click', function () { cutPdf(S.dcview || [], ''); });
   $('dPrintAll').addEventListener('click', function () { printDocs(S.dcview || [], ''); });
-  $('dTrash').addEventListener('click', function () { S.trashView = !S.trashView; S.trash = null; docsDraw(); if (S.trashView) trashLoad(); });
+  $('dTrash').addEventListener('click', function () { S.trashView = !S.trashView; S.movesView = false; S.trash = null; docsDraw(); if (S.trashView) trashLoad(); });
+  /* ★ S1211-細谷-08：最近 移したもの・破棄したもの（「移したのに 見当たらない」を なくす。いま どこに あるかと［見る］） */
+  $('dMoves').addEventListener('click', function () { S.movesView = !S.movesView; S.trashView = false; S.moves = null; docsDraw(); if (S.movesView) movesLoad(); });
+  function movesLoad() {
+    const code = S.code;
+    gs('workMoveLog', code).then(function (l) { if (code !== S.code) return; S.moves = l || []; docsDraw(); }, function (e) { if (code === S.code) { S.moves = []; docsDraw(); dcMsg(e.message, true); } });
+  }
+  function movesNow(x) {
+    const n = x.now; if (!n) return '見つかりません（消した かも しれません）';
+    if (n.trash === 'gone') return '完全に 消しました';
+    if (n.trash) return '🗑 破棄したもの の中';
+    return perLabel(n.period) + '［' + boxLabel(n.box) + '］' + (n.set ? '・まとめた書類の中（📎）' : '') + (n.skip ? '・対象外' : '') + (n.held ? '・まだ 送られて いない' : '');
+  }
+  function movesDraw(body) {
+    const l = S.moves;
+    const hd = el('div', 'trash-h');
+    hd.appendChild(el('b', null, '🕘 最近 移したもの・破棄したもの' + (l ? '（' + l.length + '件）' : '')));
+    const back = el('button', 'dmon-b', '← 回収資料に戻る'); back.type = 'button';
+    back.addEventListener('click', function () { S.movesView = false; docsDraw(); });
+    hd.appendChild(back); body.appendChild(hd);
+    body.appendChild(el('p', 'hint', '新しい 順。「いま」が いま ある 場所です。［見る］で その写真を 大きく 見ます。記録は 2026年12月11日から（それより 前に 移した ものは 載りません。そのときは［全月分］→［すべての箱を 並べて見る］で さがして ください）。'));
+    if (!l) { body.appendChild(el('p', 'muted', '読み込み中…')); return; }
+    if (!l.length) { body.appendChild(el('p', 'muted', 'まだ 記録が ありません。')); return; }
+    const tb = el('table', 'mvlog'), th = el('tr');
+    ['いつ', 'ファイル', 'したこと', '元 → 先', '誰', 'いま', ''].forEach(function (h) { th.appendChild(el('th', null, h)); }); tb.appendChild(th);
+    l.forEach(function (x) {
+      const tr = el('tr');
+      tr.appendChild(el('td', null, x.at)); tr.appendChild(el('td', 'mvname', x.name || x.id)); tr.appendChild(el('td', null, x.op));
+      const pf = function (v) { return String(v || '').replace(/(\d{4})-0?(\d{1,2})/g, '$1年$2月分'); };
+      tr.appendChild(el('td', null, pf(x.from) + (x.to ? ' → ' + pf(x.to) : ''))); tr.appendChild(el('td', null, x.who));
+      tr.appendChild(el('td', 'mvnow', movesNow(x)));
+      const td = el('td'), it = (S.docs || []).find(function (d) { return d.id === x.id; });
+      if (it) { const b = el('button', 'btn sm', '見る'); b.type = 'button'; b.addEventListener('click', function () { S.movesView = false; docsDraw(); docsOpen(it); }); td.appendChild(b); }
+      else if (x.now && x.now.trash === 'trash') { const b = el('button', 'btn sm ghost', '破棄したもの を開く'); b.type = 'button'; b.addEventListener('click', function () { S.movesView = false; S.trashView = true; S.trash = null; docsDraw(); trashLoad(); }); td.appendChild(b); }
+      tr.appendChild(td); tb.appendChild(tr);
+    });
+    const wrap = el('div', 'mvwrap'); wrap.appendChild(tb); body.appendChild(wrap);
+  }
   /* ★★ K-0023（2026-11-02）：Gmail に添付する。ブラウザの中の Gmail へは ドラッグでファイルを渡せない（名前の文字しか届かない）ので ボタンで。
        ① サーバで Gmail の下書きを作って開く（添付つき・宛先は顧問先のメール）
        ② それができないとき（Gmail の権限をまだ承認していない など）は、ファイルを保存して Gmail の新規作成を開く（保存したファイルを添付してもらう） */
@@ -15286,6 +15352,7 @@
     const v = $('dview'); v.hidden = false; document.body.classList.add('dv-on');
     if (!S.dvIt || S.dvIt.id !== it.id) { DVZ.s = 1; DVZ.x = 0; DVZ.y = 0; $('dvBody').classList.remove('zin'); }
     S.dvIt = it; dvPosDraw(it); dvChrome(it);
+    dReadMark(it);   /* ★ S1211-柳田-01：大きく見たら 既読 */
     if (DOUT_NAT && !fileKind(it.name)) dOutPrep(it);
     /* ★ 2026-11-12（細谷）：［開いたら いつも書きこむ］なら 書きこむ帯を はじめから出す */
     if (mkAutoOn() && !MK.on && !fileKind(it.name)) setTimeout(function () { if (S.dvIt === it && !MK.on && !$('dview').hidden) mkStart(); }, 0);
