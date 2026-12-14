@@ -84,7 +84,8 @@ function askSrv(api, tok, fn, args) {
   return fetch(api, { method: 'POST', redirect: 'follow', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ fn: fn, args: args, tok: tok }) })
     .then(function (r) { return r.json(); }).then(function (o) { if (!o || !o.ok) throw new Error('ng'); return o.r; });
 }
-function officeUrl(code, box) { return new URL('office.html' + (code ? '?arr=' + encodeURIComponent(code) + (box ? '&box=' + encodeURIComponent(box) : '') : ''), SCOPE).href; }
+function officeUrl(code, box, bk, ym) { return new URL('office.html' + (code ? '?arr=' + encodeURIComponent(code) + (box ? '&box=' + encodeURIComponent(box) : '') + (bk ? '&bk=' + encodeURIComponent(bk) + '&ym=' + encodeURIComponent(ym || '') : '') : ''), SCOPE).href; }
+function bkYmTxt(ym) { return /^\d{4}-\d{2}$/.test(ym) ? ' ' + Number(ym.slice(5, 7)) + '月分' : /^\d{4}$/.test(ym) ? ' ' + ym + '年分' : ''; }
 async function onPush() {
   const shown = [];
   try {
@@ -96,6 +97,10 @@ async function onPush() {
       if (r && r.t) await idbAuth(function (st) { return st.put(r.t, 'psince'); });
       for (const x of (r && r.items) || []) {
         shown.push(self.registration.showNotification('📷 ' + x.code + ' ' + x.name + ' 様から 届きました', { body: x.n + '件 届きました' + (x.box ? '（' + x.box + '）' : '') + '。押すと 回収資料を開きます。', tag: 'arr-' + x.code, icon: 'icon-192.png', data: { url: officeUrl(x.code, x.box) } }));
+      }
+      /* ★ S1211-林-01：顧問先が 帳簿を 保存した（押すと その月の 帳簿を 開く） */
+      for (const x of (r && r.books) || []) {
+        shown.push(self.registration.showNotification('📒 ' + x.code + ' ' + x.name + ' 様が ' + x.what + 'を 保存しました', { body: '［' + x.box + '］' + (x.ym ? bkYmTxt(x.ym) : '') + (x.n > 1 ? '（' + x.n + '回）' : '') + '。押すと その帳簿を 開きます。', tag: 'bk-' + x.code + '-' + x.box, icon: 'icon-192.png', data: { url: officeUrl(x.code, x.box, x.kind, x.ym) } }));
       }
       const lsince = Number(await idbAuth(function (st) { return st.get('lsince'); })) || since;
       const l = await askSrv(api, a.tok, 'lineNews', [lsince]).catch(function () { return null; });
@@ -117,7 +122,7 @@ self.addEventListener('notificationclick', function (e) {
   const u = new URL(url);
   e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(function (cs) {
     const off = cs.find(function (c) { return /\/office\.html/.test(c.url); });
-    if (off) { off.postMessage({ arr: u.searchParams.get('arr') || '', box: u.searchParams.get('box') || '' }); return off.focus(); }
+    if (off) { off.postMessage({ arr: u.searchParams.get('arr') || '', box: u.searchParams.get('box') || '', bk: u.searchParams.get('bk') || '', ym: u.searchParams.get('ym') || '' }); return off.focus(); }
     return self.clients.openWindow(url);
   }));
 });
