@@ -18,7 +18,7 @@
 <meta name="apple-mobile-web-app-title" content="Ism agent 事務所">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#0F6E5C">
-<script>window.__PAGE_VER=1797305802;</script>
+<script>window.__PAGE_VER=1797331666;</script>
 <!-- ==================================================================
      事務所の画面（パソコン・スマホ）。1枚で2つの開き方をする：
        アプリ … https://ishii-office.github.io/apps/collect/office.html
@@ -1845,6 +1845,7 @@
   .obsum table td.n, .obsum table th.n { text-align: right; font-variant-numeric: tabular-nums; }
   .obsum tr.tot td { font-weight: 800; border-top: 2px solid #555; }   /* 店舗売上日報：売上合計と 内訳が 合っていない日 */
   .obtbl tr.r, .obtbl tr.cyed { cursor: pointer; } .obtbl tr.r:hover td, .obtbl tr.cyed:hover td { background: #F6FAF8; } .obtbl tr.on td { background: #FFF6D6; }
+  .obtbl tbody tr.r.on td, .obtbl tbody tr.r.on:hover td { background: #FFD9A8; border-top: 2px solid #F08A24 !important; border-bottom: 2px solid #F08A24 !important; } .obtbl tbody tr.r.on td:first-child { box-shadow: inset 4px 0 0 #F08A24; }   /* ★ S1215-林-04：押した 行は オレンジ（↑↓で 上下へ。通帳と 見比べる） */
   .obtbl tr.off td { background: #FDECEA; } .obtbl tr.off td.pp { color: #B3261E; font-weight: 700; } .obtbl td.pp { color: #777; }
   .obed { border-top: 1px solid #e3e8e6; margin-top: 8px; padding-top: 8px; }
   .obedt { font-weight: 800; font-size: 13.5px; margin-bottom: 4px; }
@@ -2149,6 +2150,7 @@
   td.r, th.r, td.calc, .num { font-variant-numeric: tabular-nums; font-family: "Segoe UI", Roboto, "Helvetica Neue", Arial, "Hiragino Sans", "Noto Sans JP", "Yu Gothic UI", sans-serif; }
   .lnboss { border: 1px solid #D8C9A8; background: #FFFBF2; border-radius: 10px; padding: 10px 12px; margin: 6px 0; } .lnboss .lnbp { margin: 6px 0; } .lnboss .lnbh { font-weight: 700; font-size: 13px; margin-bottom: 2px; } .lnboss .lnbc { display: inline-block; margin: 2px 14px 2px 0; } .lnboss .lnbper { border-top: 1px dashed #D8C9A8; padding-top: 6px; } .lnboss .lnbgrid { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; } .lnboss .lnbper { flex: 0 1 320px; max-width: 100%; border-top: 0; padding-top: 0; } .lnboss .lnbper .lnbh { margin-bottom: 4px; }
   .lnbtie { display: flex; gap: 6px; align-items: center; font-size: 13px; margin: 2px 0 6px; flex-wrap: wrap; } .lnbtie select { max-width: 100%; } .lnbtienote { color: #1E6B55; font-weight: 700; }
+  .lnbdone { margin: 8px 0 10px; padding: 10px 12px; border: 2px solid #2E8B6A; border-radius: 10px; background: #E8F5EE; color: #1E5B45; font-size: 15px; } .lnbdone b { font-size: 16px; } .lnbdone p { margin: 4px 0 0; } .lnbdone.ng { border-color: #C77700; background: #FFF6E5; color: #6B4200; }
   .lnlink { margin: 6px 0 10px; } .lnlink .btn { white-space: normal; height: auto; text-align: left; } .lnlinklist { margin-top: 6px; } .lnlinklist .lnlk { display: block; width: 100%; text-align: left; margin: 4px 0; padding: 8px 10px; border: 1px solid #D8C9A8; border-radius: 8px; background: #fff; font-size: 14px; white-space: normal; } .lnlinklist .lnlk.arm { background: #FFF1CC; border-color: #C98A00; font-weight: 700; }
   .lnnum .btn { white-space: normal; max-width: 100%; text-align: left; height: auto; }
   .lnnum { box-sizing: border-box; max-width: 100%; margin-top: 14px; padding: 10px 12px; border: 1px solid var(--line, #d9d4c7); border-radius: 10px; background: #fbfaf6; }
@@ -4364,7 +4366,7 @@
   function gsBusy(p) { const b = GS_BTN && Date.now() - GS_BTN_AT < 2500 ? GS_BTN : null; GS_BTN = null; if (!b || !p || !p.then) return p; b.classList.add('busy'); b.setAttribute('aria-busy', 'true');
     const off = function () { b.classList.remove('busy'); b.removeAttribute('aria-busy'); }; p.then(off, off); return p; }
   function gs(fn) {
-    if (fn === 'workList') return gsBusy(gs0.apply(null, arguments).then(rotSeed));
+    if (fn === 'workList' || fn === 'clientBundle') { const c0 = arguments[1], t0 = Date.now(); return gsBusy(gs0.apply(null, arguments).then(function (r) { try { chkPinApply(c0, r && (fn === 'workList' ? r.items : r.list && r.list.items), t0); } catch (e) {} return fn === 'workList' ? rotSeed(r) : r; })); }   /* ★ S1215-林-07：保存中・保存した ばかりの 確認済を 古い 読み直しで 消さない */
     return gsBusy(gs0.apply(null, arguments));
   }
   function gs0(fn) {
@@ -4714,7 +4716,7 @@
       const db = el('button', 'btn ghost sm', '済んだ'); db.type = 'button';
       db.addEventListener('click', function () {
         const i = BELL.items.indexOf(x); if (i >= 0) BELL.items.splice(i, 1); if (x.unread) { BELL.unread = Math.max(0, BELL.unread - 1); x.unread = false; }
-        r.remove();
+        r.remove(); if (!pop.querySelector('.bell-todo')) pop.appendChild(el('p', 'arr-note', '✓ まだの やることは ありません。'));
         bgQueue('bellTodo', 'todoDone', [x.code, x.todo], {
           fail: function (e) { BELL.items.push(x); msg.textContent = x.name + '：' + e.message; msg.className = 'arr-note err'; bellDraw(); },
           msg: function (n) { msg.textContent = n ? '保存して います…（あと ' + n + '件。続けて 押せます）' : '✓ 済みに しました'; msg.className = 'arr-note'; } });
@@ -4845,7 +4847,7 @@
     const p = $('bellPop'); p.hidden = !p.hidden; $('bellBtn').setAttribute('aria-expanded', String(!p.hidden));
     if (!p.hidden) { $('arrPop').hidden = true; bellDraw(); bellLoad(); }
   });
-  document.addEventListener('click', function (e) { const p = $('bellPop'); if (!p.hidden && !e.target.closest('#bellPop, #bellBtn')) { p.hidden = true; $('bellBtn').setAttribute('aria-expanded', 'false'); } });
+  document.addEventListener('click', function (e) { const p = $('bellPop'); if (!p.hidden && e.target.isConnected && !e.target.closest('#bellPop, #bellBtn'))   /* ★ S1215-柳田-01：中で 押して 消えた ボタン（［済んだ］・切り替え）は 外を 押した ことに しない（前は 押す たびに お知らせが 閉じて いた） */ { p.hidden = true; $('bellBtn').setAttribute('aria-expanded', 'false'); } });
   (function bellFirst() { if (S.started && S.booted) { mineFill(); bellLoad(); if (!STAFF_NAMES) gs('staffNames').then(function (r) { STAFF_NAMES = r || []; mineFill(); }, function () {}); return; } setTimeout(bellFirst, 1500); })();
   setInterval(function () { if (S.started && !document.hidden && Date.now() - BELL.at > 120000) bellLoad(); }, 30000);
   /* ---- ★★ 2026-11-18（ロードマップ 16）📋 回覧トレイ：自分あて（見ました・承認）と 自分が回したもの（誰が見たか） ---- */
@@ -6391,9 +6393,12 @@
   const OFC = {};
   function ofcNow(code) { const x = OFC[code]; return x && x.exp > Date.now() + (x.tok ? 600000 : 0) ? x.tok : null; }   /* 鍵の 無い 先（合図 なし）は 2分だけ 覚える（あとから 鍵を 付けた とき すぐ 効く） */
   function ofcAdd(u, tok) { return u && tok ? String(u).replace(/#.*$/, '') + '#ofc=' + tok : u; }
+  /* ★ S1215-林-01（林「顧問先の画面を表示 から 開くと 最新の 画面に なって いない」）：顧問先の 端末の 置き場（sw.js）は ?v= が 無いと
+       前に 置いた 古い 画面を 出す。事務所から 開く ときは いつも ?v= を 付けて 新しい 画面を 取りに 行かせる（［↻ 開き直す］と 同じ しるし） */
+  function cpFresh(u) { if (!u) return u; try { const h = String(u).match(/#.*$/), x = new URL(String(u).replace(/#.*$/, ''), location.href); x.searchParams.set('v', Date.now().toString(36)); return x.toString() + (h ? h[0] : ''); } catch (e) { return u; } }
   function ofcGet(code) { if (!code) return Promise.resolve(''); const n = ofcNow(code); if (n != null) return Promise.resolve(n); if (OFC[code] && OFC[code].p) return OFC[code].p;
     const p = gs('clockOfficeTok', code).then(function (r) { OFC[code] = { tok: (r && r.tok) || '', exp: r && r.tok ? r.exp : Date.now() + 120000 }; return OFC[code].tok; }, function () { delete OFC[code]; return ''; }); OFC[code] = { p: p, exp: 0 }; return p; }
-  function ofcLater(code, w, u) { if (ofcNow(code) != null || !w) return; ofcGet(code).then(function (t) { if (!t || w.closed || CWIN_CODE !== code) return; try { w.location.href = ofcAdd(u, t); } catch (e) {} }); }
+  function ofcLater(code, w, u) { if (ofcNow(code) != null || !w) return; ofcGet(code).then(function (t) { if (!t || w.closed || CWIN_CODE !== code) return; try { w.location.href = ofcAdd(cpFresh(u), t); } catch (e) {} }); }
   /* 2026-11-10 ［顧問先の画面を表示］を押したら すぐ開く … 提出URL は 開いてすぐ うしろで聞いておく（端末には残さない・この画面の中だけ） */
   function urlPre() { try { if (!S.started || LIVE) return; if ((A.list || []).some(function (x) { return x.url; })) return; aLoad().catch(function () {}); } catch (e) {} }
   function clientUrlOf(code) {
@@ -6499,7 +6504,7 @@
     if (CWIN_CODE === S.code) return;
     /* ★★ 2026-11-11：開いている顧問先の画面も その顧問先へ 切り替える（前は 閉じていた） */
     const code = S.code, w = CWIN; CWIN_CODE = code;
-    const go = function (u) { if (CWIN !== w || CWIN_CODE !== code || w.closed) return; if (!u) { pairClose(); return; } try { w.location.href = u; } catch (e) { pairClose(); } };
+    const go = function (u) { if (CWIN !== w || CWIN_CODE !== code || w.closed) return; if (!u) { pairClose(); return; } try { w.location.href = cpFresh(u); } catch (e) { pairClose(); } };
     const quick = clientUrlNow(code);
     if (quick) { go(quick); ofcLater(code, w, quick); return; }   /* すぐ移る（前の顧問先を出したままにしない）。先取りが間に合えば すぐ描ける */
     clientUrlOf(code).then(go, function () { pairClose(); });
@@ -6507,12 +6512,13 @@
   $('toClient').addEventListener('mouseenter', function () { if (S.code) cpPre(S.code); });
   $('toClient').addEventListener('click', function () {
     const code = S.code; if (!code) { alert('先に 顧問先を選んでください。'); return; }
-    if (CWIN && !CWIN.closed && CWIN_CODE === code) { CWIN.focus(); return; }
+    /* ★ S1215-林-01：もう 開いて いる 窓も 開き直して 最新の 画面に する（前は 前に 開いた 古い 画面の まま 前に 出すだけ） */
+    if (CWIN && !CWIN.closed && CWIN_CODE === code) { const q0 = clientUrlNow(code); if (q0) { try { CWIN.location.href = cpFresh(q0); } catch (e) {} } CWIN.focus(); return; }
     pairClose();
     /* ★ K-0054：URL が もう分かっていれば 押した瞬間に その URL で開く（スマホは 新しいタブを開くと この画面が止まり、あとから URL を入れられなかった） */
     const quick = clientUrlNow(code);
     if (quick) {
-      const w0 = window.open(quick, 'collect_client', pairWinFeat());
+      const w0 = window.open(cpFresh(quick), 'collect_client', pairWinFeat());
       if (!w0) { alert('別の窓を開けませんでした。ブラウザの「ポップアップをブロック」を このページだけ許可してください。'); return; }
       CWIN = w0; CWIN_CODE = code; ofcLater(code, w0, quick);
       setTimeout(function () { if (!selfTile()) { let ct = ''; try { ct = new URL(quick).searchParams.get('t') || ''; } catch (x) {} tileOffer(ct); } }, 50);
@@ -6528,7 +6534,7 @@
       b.disabled = false;
       if (CWIN !== w) return;
       if (!u || code !== S.code) { pairClose(); if (!u) alert('この顧問先は まだ提出URLがありません（顧問先タブで作ってください）。'); return; }
-      w.location.href = u;
+      w.location.href = cpFresh(u);
       /* 事務所の画面は 右半分へ。動かせない窓なら 1回押せば並ぶボタンを出す */
       setTimeout(function () { if (!selfTile()) { let ct = ''; try { ct = new URL(u).searchParams.get('t') || ''; } catch (x) {} tileOffer(ct); } }, 50);
     }, function (e) { b.disabled = false; if (CWIN === w) pairClose(); alert('開けませんでした。' + e.message); });
@@ -6619,6 +6625,7 @@
   })();
   function applyBundle(b, kept) {
     if (!b || b.code !== S.code) return;
+    if (kept) try { chkPinApply(b.code, b.list && b.list.items, 0); } catch (e) {}   /* ★ S1215-林-07：端末の 控えにも 保存中の 確認済を 重ねる */
     BUNDLES[b.code] = b;
     if (!kept) { clearTimeout(applyBundle.t); applyBundle.t = setTimeout(function () { BDDB.put(b); }, 600); }
     Object.keys(BUNDLES).slice(0, -6).forEach(function (k) { if (k !== b.code) delete BUNDLES[k]; });
@@ -8351,8 +8358,8 @@
     })();
   }
   function tbCmpMerge(list) {
-    const ms = [], src = {}, imported = [], codes = {}, R = {}; let ex = false, autoEx = false, n = 0;
-    list.forEach(function (g) { const r = g.r; r.months.forEach(function (m) { if (ms.indexOf(m) < 0) ms.push(m); src[m] = r.src[m]; }); ex = ex || r.ex; autoEx = autoEx || r.autoEx; n = Math.max(n, r.n || 0); (r.imported || []).forEach(function (m) { if (imported.indexOf(m) < 0) imported.push(m); }); r.rows.forEach(function (x) { codes[x.code] = x.name; }); });
+    const ms = [], src = {}, imported = [], codes = {}, R = {}; let ex = false, autoEx = false, autoIn = false, n = 0;
+    list.forEach(function (g) { const r = g.r; r.months.forEach(function (m) { if (ms.indexOf(m) < 0) ms.push(m); src[m] = r.src[m]; }); ex = ex || r.ex; autoEx = autoEx || r.autoEx; autoIn = autoIn || r.autoIn; n = Math.max(n, r.n || 0); (r.imported || []).forEach(function (m) { if (imported.indexOf(m) < 0) imported.push(m); }); r.rows.forEach(function (x) { codes[x.code] = x.name; }); });
     ms.sort();
     Object.keys(codes).forEach(function (c) { R[c] = { code: c, name: codes[c], d: {}, fx: {}, app: {}, gapAt: {} }; });
     list.forEach(function (g) { const r = g.r, by = {}; r.rows.forEach(function (x) { by[x.code] = x; });
@@ -8364,12 +8371,12 @@
       const pm = TBR.pm(first, -1); y.first = first; y.firstGap = first in y.gapAt ? y.gapAt[first] : y.d[first] - (pm in y.d ? y.d[pm] : 0); y.last = has.filter(function (m) { return m in y.fx; }).pop() || first; y.lastGap = y.d[y.last]; rows.push(y); });
     rows.sort(function (a, b) { return a.first < b.first ? -1 : a.first > b.first ? 1 : a.code < b.code ? -1 : 1; });
     const ngOf = {}; ms.forEach(function (m) { ngOf[m] = rows.filter(function (y) { return y.d[m]; }).length; });
-    return { months: ms, rows: rows, src: src, ex: ex, autoEx: autoEx, n: n, imported: imported.sort(), ngOf: ngOf };
+    return { months: ms, rows: rows, src: src, ex: ex, autoEx: autoEx, autoIn: !ex && autoIn, n: n, imported: imported.sort(), ngOf: ngOf };
   }
   function tbCmpDraw(code, list, bad) {
     const r = tbCmpMerge(list), out = $('tbCmpOut'); out.textContent = '';
     const okN = r.months.filter(function (m) { return !r.ngOf[m]; }).length;
-    $('tbCmpMsg').textContent = list.map(function (g) { return g.name; }).join('・') + '（' + perLabel(r.months[0]) + '〜' + perLabel(r.months[r.months.length - 1]) + '・' + r.months.length + 'か月・' + (r.ex ? '税抜' : '税込') + (r.autoEx ? '。FX の CSV が 税抜なので 税抜で くらべました' : '') + '）：' + (r.rows.length ? 'ずれて いる 科目 ' + r.rows.length + '（' + r.n + ' 科目の うち）・合って いる 月 ' + okN + '／' + r.months.length : '✓ ぜんぶ 合っています（' + r.n + ' 科目・' + r.months.length + 'か月）');
+    $('tbCmpMsg').textContent = list.map(function (g) { return g.name; }).join('・') + '（' + perLabel(r.months[0]) + '〜' + perLabel(r.months[r.months.length - 1]) + '・' + r.months.length + 'か月・' + (r.ex ? '税抜' : '税込') + (r.autoEx ? '。FX の CSV が 税抜なので 税抜で くらべました' : '') + (r.autoIn ? '。FX の CSV が 税込（仮払・仮受消費税等が ない）なので 税込で くらべました' : '') + '）：' + (r.rows.length ? 'ずれて いる 科目 ' + r.rows.length + '（' + r.n + ' 科目の うち）・合って いる 月 ' + okN + '／' + r.months.length : '✓ ぜんぶ 合っています（' + r.n + ' 科目・' + r.months.length + 'か月）');
     if (bad && bad.length) out.appendChild(el('div', 'note tbmiss', '⚠ くらべられなかった ファイル：' + bad.join('　')));
     if (r.imported.length) out.appendChild(el('div', 'note', '※ ' + r.imported.map(perLabel).join('・') + 'は 推移表・勘定科目残高を［📥 会計システムの データを 入れる］で 取り込んで あるので、FX の 値の ままです（くらべても 合います）。'));
     tbCmpMonths(code, r, out);
@@ -10145,10 +10152,21 @@
     if (OB.urD && OB.urD.slice(0, 7) !== OB.ym) { OB.urD = ''; $('obUr').hidden = true; }   /* ★ S1207-柳田-01：月を 替えたら 見比べる 欄を 閉じる */
     const m = OB.ym.split('-'); $('obYm').textContent = m[0] + '年' + Number(m[1]) + '月分'; $('obYmPick').value = OB.ym; obEsAiPaint(); OB.data = null; obDraw(); $('obMsg').textContent = '読み込んでいます…';
     if (OB.kind === 'kaikake') { const n = new Date(Number(m[0]), Number(m[1]), 1); $('obYm').textContent += '（' + n.getFullYear() + '年' + (n.getMonth() + 1) + '月支払い）'; }
-    const want = OB.box + '|' + OB.ym;
-    gs(({ kake: 'officeKake', kaikake: 'officeKaikake', kyuyo: 'officeKyuyo', uriage: 'officeUriage', esp: 'officeEsp', kinmu: 'officeKinmu', tana: 'officeTana' })[OB.kind] || 'officeBook', S.code, OB.box, OB.ym).then(function (r) { if (OB.box + '|' + OB.ym !== want) return; OB.data = r; obEdReset(); obDraw(); obNote(); obUrAuto(); },
-      function (e) { $('obMsg').textContent = '読み込めませんでした。' + e.message; });
+    const want = OB.box + '|' + OB.ym, kind = OB.kind;
+    /* ★ S1215-林-03（2026-12-15 林「一度 作った 出納帳を 出すのに 時間が かかる。すぐ 出して」）：前に 読んだ 中身を すぐ 描き（swr）、裏で 読み直して 変わって いたら 描き直す。
+         描き直す とき 下の 欄に 書きかけ・直しかけが あれば 消さない。中身は 写して 使う（覚えた ものを 画面で 書き換えない） */
+    let first = true;
+    swr(obFn(kind), [S.code, OB.box, OB.ym], function (r) {
+      if (OB.box + '|' + OB.ym !== want || OB.kind !== kind || $('obv').hidden) return;
+      const again = !first; first = false;
+      OB.data = JSON.parse(JSON.stringify(r));
+      if (!again || !(OB.edit || $('obM').value || $('obIn').value || $('obOut').value)) obEdReset();
+      obDraw(); obNote(); obUrAuto();
+    }, function (e) { if (OB.box + '|' + OB.ym === want) $('obMsg').textContent = '読み込めませんでした。' + e.message; }, 'obv');
   }
+  function obFn(kind) { return ({ kake: 'officeKake', kaikake: 'officeKaikake', kyuyo: 'officeKyuyo', uriage: 'officeUriage', esp: 'officeEsp', kinmu: 'officeKinmu', tana: 'officeTana' })[kind] || 'officeBook'; }
+  /* ★ S1215-林-03：直した あとの 中身を 覚えて おく（次に 開いた とき すぐ 新しい 中身が 出る） */
+  function obKeep(r) { try { if (r && OB.box && OB.ym) warmSet(obFn(OB.kind), [S.code, OB.box, OB.ym], JSON.parse(JSON.stringify(r))); } catch (e) {} }
   function obNote(extra) {
     const d = OB.data; if (!d) return;
     const t = [];
@@ -10398,7 +10416,7 @@
   function obEsSend(day, ok) {
     const dt = OB.esD; if (!dt || !OB.data) { $('obMsg').textContent = '直す日を 選んでください（行を 押すか 日を 選ぶ）。'; return; }
     const want = OB.box + '|' + OB.ym; $('obEsSave').disabled = true; $('obMsg').textContent = '保存しています…'; $('obMsg').className = 'note';
-    gs('officeEspPut', S.code, OB.box, OB.ym, dt, day).then(function (r) { $('obEsSave').disabled = false; if (OB.box + '|' + OB.ym !== want) return; OB.data = r; obDraw(); obNote(); $('obMsg').textContent = '✓ ' + Number(dt.slice(5, 7)) + '月' + Number(dt.slice(8)) + '日を ' + ok + '　' + $('obMsg').textContent; if (r.days[dt]) obEsPick(dt); else { OB.esD = ''; $('obEsDel').hidden = true; obDraw(); } },
+    gs('officeEspPut', S.code, OB.box, OB.ym, dt, day).then(function (r) { $('obEsSave').disabled = false; if (OB.box + '|' + OB.ym !== want) return; OB.data = r; obKeep(r); obDraw(); obNote(); $('obMsg').textContent = '✓ ' + Number(dt.slice(5, 7)) + '月' + Number(dt.slice(8)) + '日を ' + ok + '　' + $('obMsg').textContent; if (r.days[dt]) obEsPick(dt); else { OB.esD = ''; $('obEsDel').hidden = true; obDraw(); } },
       function (e) { $('obEsSave').disabled = false; $('obMsg').textContent = '保存できませんでした。' + e.message; $('obMsg').className = 'note oboff'; });
   }
   $('obEsD').addEventListener('change', function () { obEsPick($('obEsD').value); });
@@ -10428,7 +10446,7 @@
   function obSend(fn, args, ok) {
     const want = OB.box + '|' + OB.ym;
     $('obMsg').textContent = '記録しています…'; $('obMsg').className = 'note';
-    return gs(fn, S.code, OB.box, ...args).then(function (r) { if (OB.box + '|' + OB.ym !== want) return; OB.data = r; obEdReset(); obDraw(); obNote(ok); },
+    return gs(fn, S.code, OB.box, ...args).then(function (r) { if (OB.box + '|' + OB.ym !== want) return; OB.data = r; obKeep(r); obEdReset(); obDraw(); obNote(ok); },
       function (e) { $('obMsg').textContent = '記録できませんでした。' + e.message; $('obMsg').className = 'note oboff'; });
   }
   function obSave() {
@@ -10447,6 +10465,31 @@
   }
   $('obSave').addEventListener('click', obSave);
   $('obNew').addEventListener('click', function () { obEdReset(); obDraw(); });
+  /* ★ S1215-林-04（2026-12-15 林）：出納帳は ↑↓で オレンジの 行を 上下へ（AI が 作った 出納帳を 通帳と 1行ずつ 見比べる）。
+       日付の 欄・ほかの 小窓では 動かさない。直しかけ（欄を 書き替えて まだ［この内容で直す］を 押して いない）ときは 動かさずに 知らせる（直しを 消さない） */
+  function obRowStep(k) {
+    const d = OB.data, rows = d && d.rows || []; if (!rows.length) return;
+    const ix = rows.findIndex(function (x) { return x.id === OB.edit; });
+    if (ix >= 0) {
+      const x = rows[ix];
+      if ($('obD').value !== x.date || $('obM').value !== (x.memo || '') || obNum($('obIn').value) !== (x.in || 0) || obNum($('obOut').value) !== (x.out || 0)) {
+        $('obMsg').textContent = '直しかけです。［この内容で直す］か［やめる］を 押してから ↑↓で 動かしてください。'; $('obMsg').className = 'note oboff'; return;
+      }
+    }
+    const nx = ix < 0 ? (k > 0 ? 0 : rows.length - 1) : Math.max(0, Math.min(rows.length - 1, ix + k));
+    if (nx === ix) return;
+    obEdit(rows[nx]);
+    const r = $('obBody').querySelector('tr.r.on'); if (r && r.scrollIntoView) r.scrollIntoView({ block: 'nearest' });
+  }
+  document.addEventListener('keydown', function (e) {
+    if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
+    if ($('obv').hidden || e.isComposing || e.ctrlKey || e.metaKey || e.altKey || e.shiftKey) return;
+    if (!OB.data || !Array.isArray(OB.data.rows) || !$('obBody').querySelector('tr.r')) return;   /* 出納帳（通帳・現金）の 形の ときだけ */
+    const tg = e.target, tn = tg && tg.tagName;
+    if (tn === 'TEXTAREA' || tn === 'SELECT' || (tg && tg.isContentEditable)) return;
+    if (tn === 'INPUT' && ['obM', 'obIn', 'obOut'].indexOf(tg.id) < 0) return;   /* 日付・繰越・ほかの 欄の ↑↓は そのまま */
+    e.preventDefault(); e.stopPropagation(); obRowStep(e.key === 'ArrowDown' ? 1 : -1);
+  }, true);
   $('obDel').addEventListener('click', function () { if (OB.edit) obSend('officeBookDel', [OB.edit], '✓ 消しました'); });
   ['obM', 'obIn', 'obOut'].forEach(function (id) { $(id).addEventListener('keydown', function (e) { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); obSave(); } }); });
   $('obCok').addEventListener('click', function () {
@@ -10494,7 +10537,7 @@
     if (OB.kind !== 'kinmu' || !OB.data || !OB.data.fin) return;
     const m = OB.ym.split('-'); if (!window.confirm(m[0] + '年' + Number(m[1]) + '月度の 出勤簿の 確定を 解きます。顧問先が また 直せるように なります。よろしいですか？')) return;
     const want = OB.box + '|' + OB.ym; $('obKnFree').disabled = true;
-    gs('officeKinmuFree', S.code, OB.box, OB.ym).then(function (r) { $('obKnFree').disabled = false; if (OB.box + '|' + OB.ym !== want) return; OB.data = r; obDraw(); obNote('✓ 確定を 解きました（顧問先が 直せます。直し終えたら また［✅ 確定・保存］を 押して もらってください）'); },
+    gs('officeKinmuFree', S.code, OB.box, OB.ym).then(function (r) { $('obKnFree').disabled = false; if (OB.box + '|' + OB.ym !== want) return; OB.data = r; obKeep(r); obDraw(); obNote('✓ 確定を 解きました（顧問先が 直せます。直し終えたら また［✅ 確定・保存］を 押して もらってください）'); },
       function (e) { $('obKnFree').disabled = false; $('obMsg').textContent = '解けませんでした。' + e.message; });
   });
   $('obPrint').addEventListener('click', function () {
@@ -11308,7 +11351,7 @@
       $('obTnGo').disabled = true; $('obTnMsg').textContent = '入れています…';
       return gs('officeTanaPut', S.code, box, ym, { rows: rows, kx: (cur && cur.kx) || [], ks: (cur && cur.ks) || {} }).then(function (r) {
         $('obTnGo').disabled = false; if (OB.box !== box || OB.kind !== 'tana') return;
-        if (ym === OB.ym) { OB.data = r; obDraw(); obNote(); } else obOpen(box, ym, 'tana');   /* 入れた 月を 開く */
+        if (ym === OB.ym) { OB.data = r; obKeep(r); obDraw(); obNote(); } else obOpen(box, ym, 'tana');   /* 入れた 月を 開く */
         $('obTnYm').value = ym;
         $('obTnMsg').textContent = '✓ ' + ymTxt + 'の 棚卸表に ' + r.rows.length + '品目を 入れました（顧問先が 次の 棚卸を 開くと 品目と 単価が 写ります）';
       });
@@ -11373,7 +11416,7 @@
     const want = OB.box + '|' + OB.ym; $('obTnGo').disabled = true; msg('足しています…');
     gs('officeTanaPut', S.code, OB.box, OB.ym, { rows: rows, kx: d.kx || [], ks: d.ks || {} }).then(function (r) {
       $('obTnGo').disabled = false; if (OB.box + '|' + OB.ym !== want) return;
-      OB.data = r; obDraw(); obNote();
+      OB.data = r; obKeep(r); obDraw(); obNote();
       $('obTnN').value = ''; $('obTnQ').value = ''; $('obTnP').value = ''; $('obTnCNew').value = ''; obTnKinds(); if ($('obTnC').value === '' && c) $('obTnC').value = c;
       msg('✓ ' + c + '「' + n + '」を 足しました（' + r.rows.length + '品目）'); $('obTnN').focus();
     }, function (e) { $('obTnGo').disabled = false; msg('足せませんでした。' + e.message); });
@@ -11564,12 +11607,12 @@
       tips: ['★★ 2026-12-14［📷 顧問先の画面を表示］で 開いた 顧問先の 画面は、ID・パスワード（4けたの 鍵）を 聞かずに そのまま 開く（事務所の 人だけが もらえる 12時間の 合図を 付けて 開く。その 窓・タブの 間だけ。顧問先の 端末の 30日の 覚えには 入らない。顧問先が パスワードを 変えると 使えなく なる）', '入って しばらく すると 右下に「☀ ハヤト：今日の 一手」の カードが 出る（1日 1回）。期限を 過ぎた やること・放置の 助言の チャンス・記録の 無い 目標 などから 1つだけ。［開く］で その 画面へ・［あとで］で 閉じる。今週の 成功事例も ここに 届く（読んだら［読みました］）', '頭に ▸ が 付いた 1行の 説明は、押すと 全部 読めます（もう一度 押すと 1行に 戻る）', '［📖 操作ガイド］の 窓は 上の 帯を つかんで 好きな 所へ 動かせます（開いた まま ほかの 作業が できます。右下の 角で 大きさも 変えられる）。［↗ 別ウィンドウ］で 別の 窓に 出すと、画面の 横に 並べて 読めます', '［⏺ とりあえず 録りはじめる］… 急ぐ ときは これ。行き先（顧問先か 所内か）は ［⏹ 終わる］ ときに 選ぶ。画面を 開いた 直後（用意が できる 前）は 右下に［🎙 ハヤト］が 出て、押すと その場で 録りはじめる', '小窓（下から 出る 画面・まん中の 窓）が 出て いる ときは、右上に いつも「✕ 閉じる」が 出ます。押すと 閉じます。操作ガイドを 別ウィンドウで 開いた ときも、上に「✕ 閉じる」が 付いて います', '大きな タブの 中に 小タブが ある ところ（売上・売掛＝売掛帳／NSS システム収納／源泉の 納付書／FX4 の 仕訳、経営助言＝助言の チャンス／予算／企業防衛／FAS コンサル／顧問先ごとの 助言／要望・その他、勤怠）は、上の 小タブで 切り替える。下へ スクロールしても 小タブは 上に 残る。パソコンでは 上の 段と 下の 段の あいだに 線が 入る', 'タブは 3つの 棚：日々の仕事（回収資料・試算表・取込ファイル・進捗）／顧問先へ（経営助言・保証・議事録・送付物・顧問先）／事務所（見える化・売上・売掛・勤怠・小口現金。石井さんには 査定・ハヤトの部屋も）。スマホでは 査定・ハヤトの部屋が「所長」、AIの考え方・Google共有ドライブ・改善要望が「道具」の 段に 並ぶ', '［🧩 事務所の アプリ］… 自分の 目標と 評価の 流れ・工数を 手で 入れる・古い アプリ（見るだけ。合体 済み）。［⏱ 工数を 手で 入れる］… 外での 仕事（巡回・訪問・電話）の 時間を 顧問先・業務ごとに 入れる（Ism agent の 中の 時間は ひとりでに 数える）。顧問先・業務を 選んで［▶ 開始］→［■ 終了して 記録］の タイマーでも 入る（窓を とじても 端末が 覚えて いる）。顧問先に［京］［中］。月を 選んで 自分の 工数を 見る・［メモ］［分を 直す］［取り消す］。社長・人事管理者は［✅ 承認 待ちを 見る］（待ちの 件数つき）、石井さんは 年と 並びを 選んで［📊 年の 費用対効果］で 顧問先ごとの 売上・工数・人件費・粗利・時間あたり（時給が 入って いない 人は 注意が 出る）。事務所の 画面で 手を 動かした 時間は 顧問先ごとに ひとりでに 工数として 数える（開きっぱなしは 数えない）', 'ハヤトに 顧問先の ことを 聞く ときは 名前を まるごとか コードで（名字だけで 似た 顧問先が 2つ 以上 あると、ハヤトは 取り違えない ように「どちらですか」と 聞き返す。お金は かからない）。ハヤトは 契約の 台帳（いまの 顧問料・システム料・次の 変更）も 知って いて 答える', '［🎙 ハヤト］… 事務所の AI（AI ハヤト）で、議事録の 録音も ここ 1つ。押すと はじめに「👤 この 顧問先の 議事録」（開いて いる 顧問先が 選ばれて いる。プルダウンで 選び直せる）か「🏢 所内の 議事録（会議・研修・ふだんの 会話）」を 選び、そのまま 聞きはじめる（途中で 画面を 替えても 行き先は 変わらない）。話が 別の 顧問先に 移ったら、録音中の［🔀 この 議事録に 切り替える］か、はっきり「次は ◯◯さん」と 言うと とめずに 切り替わる（それまでの 分は 前の 行き先の 議事録に 入って まとまる）。［⏹ 終わる］→［✓ はい］の あとは すぐ「どの 議事録？」に 戻る。聞いている あいだ「ハヤト、◯◯さんの 試算表を 出して」「ハヤト、この 判断 合ってる？」と 呼ぶと 声と 画面で 答える（顧問先の 議事録の ときは その 顧問先を 前提に 答える）。［⏹ 終わる］で 止めると「◯◯の 議事録で よかったですか？」── 種類・題を 選んで［✓ はい（議事録に 入れて まとめる）］で 議事録に 入り、すぐ エージェントが まとめる（顧問先＝ご報告・巡回の 下書き・カルテ候補・聞くこと。所内＝決まったこと・やること・事務所の 標準の 候補・確かめる こと）。行き先は［🏢 所内に 変える］で 変えられる。［🗑 残さない］は 2回 押して 捨てる。途中で 閉じても 聞いた 文字は その 端末に 残り、次に 押すと 確かめて 入れられる。顧問先の 議事録の ときは 音声も 原本として 残る。話し手は 自動では 分からない（AI が 呼びかけから 推測して 添える）。答えごとに 絵が しぐさを する。［🎨 マイエージェント］で 名前・絵・声（男性／女性・速さ・高さ。［▶ 声を 試す］で 聞ける。Edge なら 自然な 声）を 自分用に（その 名前で 呼ぶと 答える）。録音中は 画面を 消さない。ほかの タブを 見ても・✕ を 押しても 録音は 続く（✕ は 小さく するだけ）。スマホで ほかの アプリに 切り替えた あいだは ブラウザが 聞くのを 休み、戻ると ひとりでに 聞き直す。［▣ 小さくする］で 右下に 小さく、［🔈 声で 答える］で 声の 入り切り。Chrome か Edge で 開く', 'タブを 右クリック →［新しいタブで開く］［別ウィンドウで開く］で 複数の 画面を 並べて 使えます（いまの 顧問先・月分を 引き継ぐ。Ctrl＋クリック・中ボタンでも 新しいタブ）', '紫の枠「📩」のマスは お願いを送ったのに まだ届いていない月分です', '画面が古いときは 上に「新しくなりました」が出ます。［開き直す］で 新しくなります'] },
     Docs: { t: '回収資料・仕訳化', pic: 'g_odocs', lead: '届いた資料を 箱ごとに 確かめ、そのまま エージェントに渡して 仕訳を作り、元帳で 確かめる タブです（前の 回収資料と 仕訳化を 1つに しました）。',
       steps: ['上の［🤖 エージェントに渡す］の 島：月分の 札で 月分、下の 箱の 札の［選ぶ］で 箱・小箱を 選んで［🤖 新規に渡す］（まだ 仕訳の ない 月）か［🧪 答え合わせ付きで渡す］（研究）。できた zip は 島の 中の［⬇ ダウンロード］。zip を Claude Code に 投げる だけで よい（指示は 要らない。zip の 中に Claude への 指示が 入っている。zip は 共有ドライブの 1回ぶんの フォルダ G:\\共有ドライブ\\…\\_エージェントに渡す に できている。ダウンロード 不要）。ブラウザの Claude Code は［⬇ 全部まとめてダウンロード］で 保存して 添付', 'できあがりは Claude Code が 同じ フォルダの「結果」に 置けば アプリが ひとりでに 拾う（［📂 フォルダの できあがりを 拾う］でも）。ほかに［⬆ できあがりを戻す］か 島へ ドラッグ。半年・1年・気づき・書面添付 などは［⚙ ほかの渡し方（半年・1年・気づき・書面添付 など）］', '右の［📗 元帳チェック］の 島：［📗 元帳で確かめる・直す］［📥 結果と学び］［📊 試算表へ］［📤 取込ファイルへ］。しまってある 辞書の 画面は［📇 辞書の画面を開く］', '上で 顧問先を選ぶと 箱の一覧（📦 毎月の箱／🗓 スポットの箱／📁 事務所の箱）。箱を押すと その中（年分 › 月分）。［‹ 箱の一覧へ］で 戻る。［▤ すべての箱を 並べて見る］で 箱を またいで さがす', '中に 小箱が ある 箱を 押すと 顧問先の 画面と 同じく 小箱の 札が 出る（小箱の 中で 年分 › 月分）', '📁 事務所の箱 … 返済予定表・概算減価償却の一覧表 など 通年の 参照資料を［＋ ファイルを 入れる］（顧問先からは 見えない・エージェントの zip に いつも 入る）。名前は［⚙ 事務所の箱を 決める］', 'まとまった PDF（スキャナで 何十枚も 1つに なったもの）は 大きく見るで［✂ 1ページずつに分ける］。1ページ ＝ 1つの 資料に なり、元の PDF は 破棄したものへ（戻せます）', '赤い枠の［⚠ 二重では？］… 先に届いた写真と 同じ写真・同じ日付と金額と相手・同じ字（日付・合計）。二重なら その写真を 破棄、ちがえば 2回押して「二重ではない」（顧問先には 聞かない）', '写真を押すと 大きく見る（← → で前後、Enter で 確認済にして次へ。スマホは 2本指で つまむと 拡大・縮小、拡大中は 指で 動かして 端まで 見られる。上のボタンは 折り返して 全部 並ぶ。［⬇ 保存］で その書類を パソコン・スマホに保存。［↗ 別ウィンドウ］の 大きく見る にも［⬇ 保存］）', '選んで 下の帯から［✓ 確認済］［⊘ 対象外にする］［📎 まとめる］［↪ 別の箱へ移す］［破棄］', '「顧問先が削除」の写真は［↩ 戻す］で 元に戻る（顧問先の画面にも もう一度 出る。お知らせは 出ない）。選んで まとめて戻すときは 下の帯の［↩ 顧問先の削除を戻す］。送る前に消したもの・ページに分けた／束ねた 元は 戻せない', '［PDF切り出し］［🖨 印刷］［✉ Gmailに添付］で 外へ', '［📂 フォルダへ写す］で Google共有ドライブの 好きなフォルダへ コピー', '［🤖 エージェントに渡す（zip）］で その月分の材料を zip に（自分の Claude Code に渡して 仕訳を作ってもらう）', '試算表の［📈 気づき］は 月次のあと、巡回監査の前に 1回（社長面談の 論点の下書き）。資料が多くて zip に 入りきらないときは「半年分」で 2回に 分ける', '戻した結果は［📥 結果と学び］で 見る。学びは ✓ して カルテへ（次の zip から エージェントに 渡る）。年一の先は「1年分」に ✓、試算表からの 社長面談の論点は［📈 気づき（試算表から）］', '［📚 事務所の標準体系］で 記帳の考え方・科目の標準・企業防衛の考え方を 自分の Claude Code に 入れておく（分からないことは そこで 聞く）', '［✅ 要る資料のチェック表］で その顧問先の 要る資料を そろえてから 投げる（はじめは［過去の仕訳からの案］を ✓ して 足す。毎月の ✗ は［📨 足りない資料を 顧問先に お願い］）', '月別減価償却確認表・返済予定表 などは［🤖 エージェントに渡す（zip）］→［📎 事務所の資料（通年）］に 足す（月に しばられず zip に いつも入る）', '書面添付の下書き・標準保障額・格付けは［🤖 エージェントに渡す（zip）］の［📝 書面添付の下書き］［🛡 標準保障額］［🏦 格付け］。様式・算定書・Fプラスの資料は［📎 事務所の資料（通年）］→［📚 事務所共通の資料］に 入れておく', 'Claude Code の できあがりは zip にして［🤖 エージェントに渡す（zip）］→［⬆ できあがりを戻す］で 戻す（エージェント研究 1回として 集計に 数える）', '戻したら［📗 元帳で確かめる］… TKC と同じ形（月別の残高 → 口座別 → 総勘定元帳 → 伝票）。伝票は 左に 写真（預金は 通帳の行）、右に 10行。Enter で ✓ して 次の伝票・0 で 前・T（F2）で 訂正・1・2 で エージェントの 別の案・Esc で 戻る。全部 ✓ で［📤 取り込みファイルにする］（FX の 一括読み込み。使った箱は 処理済ボックスへ）', '元帳の［損益計算書］は［税込］［税抜］を 選べる（税抜は 消費税を 四捨五入で 引く＝FX の 税抜経理と 同じ。総勘定元帳も 同じ 向き）。預金・現金の 残高は 出納帳の 前月繰越、ほかの 貸借は 取り込んだ 試算表の 月末に 合わせる'],
-      tips: ['📦 棚卸表 … 上の「補助簿」の 帯の 📦 で 開きます。品目は 分類ごとに まとまり、まとまりの 終わりに 小計。見出しの「分類 ▼」で Excel と 同じように 昇順・降順・出す 分類（✓）を 選べます。［CSV で保存］と［🖨 印刷］（PDF にも できる）は Excel の 棚卸表と 同じ 形で、選んだ 並びの まま 出ます', '💴 賃金台帳 … 上の「補助簿」の 帯の 💴 で 顧問先が 書いた 賃金台帳を 開きます。顧問先と 同じ 画面で［📅 月ごと］［👤 従業員別］を 切り替えて 確かめ、まちがいは その場で 直して［保存する］（最後に 直した 人は「事務所（名前）」と 残ります）。［🖨 印刷］・CSV・［📥 Excel から 取り込む］（今 お使いの Excel の 賃金台帳を 入れる）も ここから。顧問先に 付けるには［顧問先］タブの 箱の 設定で「人件費」などの 箱の 補助簿を［賃金台帳］に', '⏱ 出勤簿 … 上の「補助簿」の 帯の ⏱ で 顧問先が 書いた 出勤簿・給与を 見ます。顧問先が［✅ 確定・保存］を 押した 月は「🔒 確定」と 出て、顧問先は 直せません。直したいと 連絡が 来たら［🔓 確定を解く］（中身は そのまま・解いた 記録は 残る。直し終えたら また 確定して もらう）。前月分の 計上もれ（理由つき・給与に 足す）と 年末調整（還付は −）も 列と 下の 一言に 出ます', '📦 棚卸表 … 上の「補助簿」の 帯の 📦 で 顧問先が 書いた 棚卸表（Bar Espressa様式。分類ごとの 小計・酒類／酒以外／合計・CSV。ボトル単価の 下に 📈 単価の 記録（日付つき）。酒類か 酒以外かは 顧問先が 分類ごとに 選ぶ）。下の「この 表は いつの 棚卸ですか」で 年月を 選び、［📗 Excel・CSV から 取り込む］で 前の 棚卸表の Excel（すべての シート）か CSV を 選ぶと 品目（分類・品名・単価。数量も あれば）が 入ります。見出しの 行（品名・単価・分類か 商品コード）で 列を 読み、分類が 空の 行は 上と 同じ 分類（分類は 一覧の 言葉に そろえる：ウィスキー → ウイスキー・カサーシャ → ラム・一覧に 無い ものは その他）。選んだ 月の 棚卸表に 入り、その月を 開きます。前の 棚卸の 年月に 入れると、顧問先の 次の 棚卸に 品目と 単価が 写ります。1品目ずつ 足す ときは 下の 欄で 分類（一覧から。無ければ［＋ 新しい分類］で 名前を 書く）・品名・数量（空なら 0）・単価を 入れて［この品目で追加する］（分類・品名・単価は かならず）。窓の 上の 年月を 選ぶと その月へ 飛べます。まだ 保存されていない 月は 前の 棚卸の 数量を そのまま 出します', '顧問先から「入力しました」と 来たら … 上の「補助簿」の 帯の［🕘 最近 書いたもの］を 押すと、最近 60日に 顧問先が 書いた 補助簿が 新しい順に 並びます（いつ・どの箱・何日の分・ひとこと）。行を 押すと その月の 補助簿が 開きます', '資料を 選ぶ … ［選ぶ］を押さなくても、Ctrl（Mac は ⌘）＋押す で 1つずつ、Shift＋押す で 前に押したものから ここまで まとめて、何もない所から マウスで 囲んでも 選べます（Ctrl・Shift を押しながら 囲むと 足す。DocuWorks と 同じ）', '［🗂 束ねる］… 下の バー（［↗ 別ウィンドウ］では 上の 帯。札を Ctrl＋押す で 束ねたい順に 選ぶ）で 選んだ 書類（PDF・写真・まとめた書類）を 選んだ順に 1つの PDF に（DocuWorks と 同じ。書きこみ・ハンコも 写る。元は 破棄したもの へ・戻せる）。［✂ ばらす］… 何ページもある PDF を 1ページずつに（元の PDF は 破棄したもの へ。別ウィンドウでは 何ページもある PDF の 札にも［✂ ばらす］）。まとめた書類を 選ぶと 1枚ずつに 戻す', '補助簿の 🧾 店舗売上日報は、開くと すぐ 顧問先の 画面と 同じ 紙の形（左に その日の 売上合計レシート・右に 現金／カードの 表と 売上レポートの合計）で、まだ 確認済で ない いちばん 前の 日が 出ます。ほかの 日は 下の 一覧の 日の行を 押します。見比べて 仕訳を 入れたら［✓ 確認済にして次へ］（レシートの 写真が 確認済に なり 次の 日へ。一覧の 日付に ✓）。Enter＝確認済にして次へ／0＝1日 戻って 外す／← →＝見るだけで 前後へ', '補助簿の 🍸 売上日報は、行を 押すと 下の 欄で 直せます（AI が 作った 🤖 の日を 正しい 売上表に 合わせる など）。［この日を 保存］で 保存（現金は 1日の売上 − キャッシュレス）。🤖 の日を 直すと AI が その顧問先の 直しを 覚えて 次から 読むときに 使います（メモに 直した わけを 書くと 伝わります）', '緑の「既読」… 写真を 押して 大きく見る（［↗ 別ウィンドウ］の 大きく見る でも）で 開いた 資料の 札に 付きます。顧問先の 画面の 札にも「既読・」と 出るので、「受け取りました」と 一つずつ 返さなくても 届いて 見たことが 伝わります（日時は 出ません。まとめた書類は 1枚 開けば 全部。札を 押さずに 一覧を 見ただけでは 付きません）。事務所から 送った 送付物も、顧問先が 大きく 開くと 送付物の 札に「既読・」が 付きます', '赤い「NEW」… 前に その箱を 開いたあとに 顧問先から 届いた資料（札の 届いた日時の 前）。箱の一覧には 箱ごとに「NEW 3」。自分が その箱を 開くまで 消えません（🔔 お知らせを 押しただけ・［すべて既読にする］では 消えません）。札を 見たら 🔔 お知らせも 見たことになります。［↗ 別ウィンドウ］の 札にも 状態の 前に 赤い「NEW」。見ている あいだは NEW のまま、顧問先を 替えるか 開き直すと 消えます（自分の担当・補助担当の顧問先・直近30日。事務所が 入れたもの・確認済には 付きません）', '日ごとの箱（売上伝票など）は、日を選ばずに 届いたものも AI が 日付を読んで その日に並べます（札の左上に「🤖 10/12」。ちがう月の日付なら その月分へ移します）。別ウィンドウで 開いても 同じように 日ごとの見出しで 並びます。前から届いていて 日の無いものは 月分の見出しの［🤖 日付を読む］で 読めます（1回に 25件まで・1枚 0.03〜0.05円ほど）。手書きの日付を先に読み、夜0時すぎに出した 日計は 前の日に並べます', '日付を 人が付けた（直した）月分は、見出しの［🤖 日付の読み方を確かめる］で AI に もう一度読ませて 何件 合ったかを 数えられます（日は 書きかえません）。ちがったものは「AI → 正しい日」で 知らせ、覚えて 次から AI に 伝えます。🤖 の日を 直したときも 同じように 覚えます', '日ごとの箱の写真を 押して 大きく見ると、上の帯の左に 何月何日の伝票か（📅 10月3日（土）。🤖 は AI が読んだ日・日が無ければ 赤い「📅 日付なし」）。ちがうときは 右の欄で 正しい日を選ぶと すぐ直ります（ちがう月の日なら その月分へ移ります。確定済みでも 直せます）。［↗ 別ウィンドウ］の 大きく見る でも 同じです', 'パソコンのファイルは 箱へ ドラッグ＆ドロップで入れられます（フォルダごと落とすと 中のファイルが全部入ります）', '🍸 売上日報（現金）の 箱は 上の「補助簿」の［🤖 写真から日報］か、売上伝票の 箱を 開いたときの 見出しの［🤖 写真から 売上日報を まとめて作る］（どちらも 同じ）で 月の 小窓を 開き、［‹ 前の月］［次の月 ›］で 作る月を 選んで［🤖 写真から ◯月分の 売上日報を まとめて作る］を 押すと、日報が まだ無い日（数字が 1つも 入っていない日）の 売上伝票・日計の 写真を AI が 読んで 1日ずつ 作ります（届いた 写真だけ。書いてある日は さわりません。日付の 無い 写真は 伝票の 日付を 読んで その日に 入れます）。作った日は 🤖 の 印。顧問先が 確かめて 保存すると 消えます', '書きこむ道具に ➜ 矢印・◯ 丸（顧問先と そろえた）。日付印は［🔴 ハンコ］。ハンコの色は ハンコを選んでから 上の色（赤・黒・青…・🎨）で、大きさは ハンコの帯の 左の「大きさ 小・中・大・特大」で 押す前に選べます（この端末が覚える。押したハンコを選んで 変えても よい）。登録した画像のハンコは［🎨 画像のハンコも この色で］を入れると 選んだ色で塗って押せます（もう一度押すと 元の色）。最後に使った道具と色は 次に［書きこむ］を押したとき そのまま選んであります（置いたら外れるのは これまでどおり）。別ウィンドウの「🔎 名前・中の文字で探す」で 名前・メモ・下書き・写真や PDF の字（Google ドライブの 無料の文字起こし。マイナンバーは 読まない）から 絞れます。札の下の 丸を押すと 色のラベル（要確認・あとで・済み）を付けて 色で絞れます（顧問先の画面にも 同じ色が出ます）。PDF の札には 本当のページ数', '書きこみは［↶ 元に戻す］［↷ やり直す］（Ctrl＋Z／Ctrl＋Y）。［✍ ペン］で なぞったとおりの 手書きの線（顧問先と そろえた）。［📋 書いたもの］で 一覧（押すと そこへ飛んで 選ぶ）。別ウィンドウで 大きく見ると 左に ページの一覧（押すと そのページ・つかんで 順番）。［✂ このページを外す］［🗑 このページだけ］［↻ 回す］も。別ウィンドウで 札を選んで［🔴 選んだ書類に 受付印］を押すと まとめて押せます。別ウィンドウの 名前・まとめる・バラす も Ctrl＋Z で 元に戻せます', '🗒 付箋（FX クラウドの 付箋と 同じ）… 札の 左上の［🗒］を 押すと 小窓が 出るので メモを 書いて［OK］（Ctrl＋Enter でも）。付箋の ある 札は［🗒］が 青くなり、マウスを 乗せると 中身と 付けた人・日時が ふきだしで 出ます（札の 下にも 1行）。直す・消すは もう一度 押して 書き直すか［はがす］。📎 まとめた書類は 見出しの［🗒］で 書類に 1つ。選んで 下の帯の［🗒 付箋］（右クリックの［🗒 付箋を貼る］でも）で まとめて 同じ 付箋。箱の 札に「🗒 付箋 3」、箱の 中の 上の［🗒 付箋のある書類だけ］で 絞れます。大きく見る・［↗ 別ウィンドウ］・仕訳化の 伝票にも 出て、エージェントにも 渡ります。写真には 何も 書かず、事務所の中だけの メモです（顧問先の画面には 出ません）', '名前を付ける … 1枚ずつの 資料は 札の下の 名前を 押して 書き換え Enter。📎 まとめた書類（何枚かで1つ）は 上の札の 横の［🏷 名前を付ける］（右クリックの［🏷 書類に名前を付ける］・大きく見るの 上の帯・［↗ 別ウィンドウ］の 札の「📎 ◯枚」でも）。札が「📎 名前（6枚）」になり、顧問先の画面にも 同じ名前が出て、PDF 切り出しの ファイル名にもなる（40字まで。空にすると消える）', 'キーボード（DocuWorks と同じ）：Shift＋押す＝前に押した札から まとめて選ぶ／Ctrl＋A＝全部選ぶ／F2＝選んだ1つの名前を書き換え／Esc＝選ぶのをやめる。大きく見るでは PageUp・PageDown・Home（最初）・End（最後）。札の大きさは 下の「札の大きさ」か Ctrl＋ホイール', '届いた 日で さがす … 上の［📅 届いた日］に 日を 入れると（から・まで。片方だけでも よい）、その 間に 届いた ものだけを すべての 箱・月分を またいで 並べます。［✕ 日で しぼるのを やめる］で 元に。', '移したのに 見当たらない とき … ［🕘 最近 移したもの・破棄したもの］で、いつ・誰が・どこから どこへ 移したか（破棄・対象外も）と「いま」ある 場所が 分かります。［見る］で その写真を 大きく 見ます（2026年12月11日からの 記録）。', '破棄したものは［破棄したもの］から戻せます。消す前に 写真を 押すか［🔍 大きく見る］で 中身を 確かめられます（ホイール・［🔍＋］［🔍－］で 拡大、つかんで 動かす、← → で 前後、Esc で 閉じる。PDF は そのまま 拡大できる）。そこから［戻す］［ドライブから完全に消す］も できます。選ぶのは 札の 右上の ○（Ctrl・Shift＋押す でも）', '写真を 大きく見ている ときに 上の帯の［⊘ 対象外］で その写真を 対象外に（もう一度 押すと 対象に戻す。次へは 行かない。テンキーの 1 は 対象外にして 次へ）', '先に届いた 写真と 同じに 見えるものは 札の下と 大きく見る の 上の帯に［⚠ 二重では？］（大きく見る では 押すと 先に届いた ほうを 開く）。届いた 写真の 字は ひとりでに 読んでおくので、撮り直した 写真にも 数分で 付きます', '［✏ 書きこむ］で 文字・線・枠・ハンコ（事務所だけ）', '文字の 背景・枠線（DocuWorks と同じ）… 書きこむ帯の［背景 ▾］［枠線 ▾］で 色（16色・なし・その他の色で 自由に）と 枠線の 太さ（1〜13pt）。選んでいる文字に効き、これから書く文字にも 続けて付きます（この端末が覚える。外すときは［なし］）', '回す … 書いたものを 押して選ぶと 上に 丸い つまみ。つかんで ぐるっと 回せます（Shift を押しながら＝15°ずつ。0・45・90° の近くは 吸いつく）。選んだときの 帯の［↺］［↻］で 15°ずつ（Shift＋押す＝1°）、角度の欄に 数字を打って Enter でも。下線・矢印は 両端が回る。印刷・PDF にも その向きで 入ります', '書きこむ途中でも［🔍＋］［🔍－］・ホイール（PDF は Ctrl＋ホイール）で 拡大・縮小。拡大中に 道具を選んでいなければ つかんで動かす。別ウィンドウで書きこむときも［🔍＋］［🔍－］［元の大きさ］'] },
+      tips: ['📒 出納帳 … 行を 押すと その行が オレンジに なり、下の 欄で 直せます（［この内容で直す］）。キーボードの ↑↓で オレンジの 行が 上下に 動くので、AI が 作った 出納帳を 通帳と 1行ずつ 見比べられます（直しかけの ときは 動きません）', '📦 棚卸表 … 上の「補助簿」の 帯の 📦 で 開きます。品目は 分類ごとに まとまり、まとまりの 終わりに 小計。見出しの「分類 ▼」で Excel と 同じように 昇順・降順・出す 分類（✓）を 選べます。［CSV で保存］と［🖨 印刷］（PDF にも できる）は Excel の 棚卸表と 同じ 形で、選んだ 並びの まま 出ます', '💴 賃金台帳 … 上の「補助簿」の 帯の 💴 で 顧問先が 書いた 賃金台帳を 開きます。顧問先と 同じ 画面で［📅 月ごと］［👤 従業員別］を 切り替えて 確かめ、まちがいは その場で 直して［保存する］（最後に 直した 人は「事務所（名前）」と 残ります）。［🖨 印刷］・CSV・［📥 Excel から 取り込む］（今 お使いの Excel の 賃金台帳を 入れる）も ここから。顧問先に 付けるには［顧問先］タブの 箱の 設定で「人件費」などの 箱の 補助簿を［賃金台帳］に', '⏱ 出勤簿 … 上の「補助簿」の 帯の ⏱ で 顧問先が 書いた 出勤簿・給与を 見ます。顧問先が［✅ 確定・保存］を 押した 月は「🔒 確定」と 出て、顧問先は 直せません。直したいと 連絡が 来たら［🔓 確定を解く］（中身は そのまま・解いた 記録は 残る。直し終えたら また 確定して もらう）。前月分の 計上もれ（理由つき・給与に 足す）と 年末調整（還付は −）も 列と 下の 一言に 出ます', '📦 棚卸表 … 上の「補助簿」の 帯の 📦 で 顧問先が 書いた 棚卸表（Bar Espressa様式。分類ごとの 小計・酒類／酒以外／合計・CSV。ボトル単価の 下に 📈 単価の 記録（日付つき）。酒類か 酒以外かは 顧問先が 分類ごとに 選ぶ）。下の「この 表は いつの 棚卸ですか」で 年月を 選び、［📗 Excel・CSV から 取り込む］で 前の 棚卸表の Excel（すべての シート）か CSV を 選ぶと 品目（分類・品名・単価。数量も あれば）が 入ります。見出しの 行（品名・単価・分類か 商品コード）で 列を 読み、分類が 空の 行は 上と 同じ 分類（分類は 一覧の 言葉に そろえる：ウィスキー → ウイスキー・カサーシャ → ラム・一覧に 無い ものは その他）。選んだ 月の 棚卸表に 入り、その月を 開きます。前の 棚卸の 年月に 入れると、顧問先の 次の 棚卸に 品目と 単価が 写ります。1品目ずつ 足す ときは 下の 欄で 分類（一覧から。無ければ［＋ 新しい分類］で 名前を 書く）・品名・数量（空なら 0）・単価を 入れて［この品目で追加する］（分類・品名・単価は かならず）。窓の 上の 年月を 選ぶと その月へ 飛べます。まだ 保存されていない 月は 前の 棚卸の 数量を そのまま 出します', '顧問先から「入力しました」と 来たら … 上の「補助簿」の 帯の［🕘 最近 書いたもの］を 押すと、最近 60日に 顧問先が 書いた 補助簿が 新しい順に 並びます（いつ・どの箱・何日の分・ひとこと）。行を 押すと その月の 補助簿が 開きます', '資料を 選ぶ … ［選ぶ］を押さなくても、Ctrl（Mac は ⌘）＋押す で 1つずつ、Shift＋押す で 前に押したものから ここまで まとめて、何もない所から マウスで 囲んでも 選べます（Ctrl・Shift を押しながら 囲むと 足す。DocuWorks と 同じ）', '［🗂 束ねる］… 下の バー（［↗ 別ウィンドウ］では 上の 帯。札を Ctrl＋押す で 束ねたい順に 選ぶ）で 選んだ 書類（PDF・写真・まとめた書類）を 選んだ順に 1つの PDF に（DocuWorks と 同じ。書きこみ・ハンコも 写る。元は 破棄したもの へ・戻せる）。［✂ ばらす］… 何ページもある PDF を 1ページずつに（元の PDF は 破棄したもの へ。別ウィンドウでは 何ページもある PDF の 札にも［✂ ばらす］）。まとめた書類を 選ぶと 1枚ずつに 戻す', '補助簿の 🧾 店舗売上日報は、開くと すぐ 顧問先の 画面と 同じ 紙の形（左に その日の 売上合計レシート・右に 現金／カードの 表と 売上レポートの合計）で、まだ 確認済で ない いちばん 前の 日が 出ます。ほかの 日は 下の 一覧の 日の行を 押します。見比べて 仕訳を 入れたら［✓ 確認済にして次へ］（レシートの 写真が 確認済に なり 次の 日へ。一覧の 日付に ✓）。Enter＝確認済にして次へ／0＝1日 戻って 外す／← →＝見るだけで 前後へ', '補助簿の 🍸 売上日報は、行を 押すと 下の 欄で 直せます（AI が 作った 🤖 の日を 正しい 売上表に 合わせる など）。［この日を 保存］で 保存（現金は 1日の売上 − キャッシュレス）。🤖 の日を 直すと AI が その顧問先の 直しを 覚えて 次から 読むときに 使います（メモに 直した わけを 書くと 伝わります）', '緑の「既読」… 写真を 押して 大きく見る（［↗ 別ウィンドウ］の 大きく見る でも）で 開いた 資料の 札に 付きます。顧問先の 画面の 札にも「既読・」と 出るので、「受け取りました」と 一つずつ 返さなくても 届いて 見たことが 伝わります（日時は 出ません。まとめた書類は 1枚 開けば 全部。札を 押さずに 一覧を 見ただけでは 付きません）。事務所から 送った 送付物も、顧問先が 大きく 開くと 送付物の 札に「既読・」が 付きます', '赤い「NEW」… 前に その箱を 開いたあとに 顧問先から 届いた資料（札の 届いた日時の 前）。箱の一覧には 箱ごとに「NEW 3」。自分が その箱を 開くまで 消えません（🔔 お知らせを 押しただけ・［すべて既読にする］では 消えません）。札を 見たら 🔔 お知らせも 見たことになります。［↗ 別ウィンドウ］の 札にも 状態の 前に 赤い「NEW」。見ている あいだは NEW のまま、顧問先を 替えるか 開き直すと 消えます（自分の担当・補助担当の顧問先・直近30日。事務所が 入れたもの・確認済には 付きません）', '日ごとの箱（売上伝票など）は、日を選ばずに 届いたものも AI が 日付を読んで その日に並べます（札の左上に「🤖 10/12」。ちがう月の日付なら その月分へ移します）。別ウィンドウで 開いても 同じように 日ごとの見出しで 並びます。前から届いていて 日の無いものは 月分の見出しの［🤖 日付を読む］で 読めます（1回に 25件まで・1枚 0.03〜0.05円ほど）。手書きの日付を先に読み、夜0時すぎに出した 日計は 前の日に並べます', '日付を 人が付けた（直した）月分は、見出しの［🤖 日付の読み方を確かめる］で AI に もう一度読ませて 何件 合ったかを 数えられます（日は 書きかえません）。ちがったものは「AI → 正しい日」で 知らせ、覚えて 次から AI に 伝えます。🤖 の日を 直したときも 同じように 覚えます', '日ごとの箱の写真を 押して 大きく見ると、上の帯の左に 何月何日の伝票か（📅 10月3日（土）。🤖 は AI が読んだ日・日が無ければ 赤い「📅 日付なし」）。ちがうときは 右の欄で 正しい日を選ぶと すぐ直ります（ちがう月の日なら その月分へ移ります。確定済みでも 直せます）。［↗ 別ウィンドウ］の 大きく見る でも 同じです', 'パソコンのファイルは 箱へ ドラッグ＆ドロップで入れられます（フォルダごと落とすと 中のファイルが全部入ります）', '🍸 売上日報（現金）の 箱は 上の「補助簿」の［🤖 写真から日報］か、売上伝票の 箱を 開いたときの 見出しの［🤖 写真から 売上日報を まとめて作る］（どちらも 同じ）で 月の 小窓を 開き、［‹ 前の月］［次の月 ›］で 作る月を 選んで［🤖 写真から ◯月分の 売上日報を まとめて作る］を 押すと、日報が まだ無い日（数字が 1つも 入っていない日）の 売上伝票・日計の 写真を AI が 読んで 1日ずつ 作ります（届いた 写真だけ。書いてある日は さわりません。日付の 無い 写真は 伝票の 日付を 読んで その日に 入れます）。作った日は 🤖 の 印。顧問先が 確かめて 保存すると 消えます', '書きこむ道具に ➜ 矢印・◯ 丸（顧問先と そろえた）。日付印は［🔴 ハンコ］。ハンコの色は ハンコを選んでから 上の色（赤・黒・青…・🎨）で、大きさは ハンコの帯の 左の「大きさ 小・中・大・特大」で 押す前に選べます（この端末が覚える。押したハンコを選んで 変えても よい）。登録した画像のハンコは［🎨 画像のハンコも この色で］を入れると 選んだ色で塗って押せます（もう一度押すと 元の色）。最後に使った道具と色は 次に［書きこむ］を押したとき そのまま選んであります（置いたら外れるのは これまでどおり）。別ウィンドウの「🔎 名前・中の文字で探す」で 名前・メモ・下書き・写真や PDF の字（Google ドライブの 無料の文字起こし。マイナンバーは 読まない）から 絞れます。札の下の 丸を押すと 色のラベル（要確認・あとで・済み）を付けて 色で絞れます（顧問先の画面にも 同じ色が出ます）。PDF の札には 本当のページ数', '書きこみは［↶ 元に戻す］［↷ やり直す］（Ctrl＋Z／Ctrl＋Y）。［✍ ペン］で なぞったとおりの 手書きの線（顧問先と そろえた）。［📋 書いたもの］で 一覧（押すと そこへ飛んで 選ぶ）。別ウィンドウで 大きく見ると 左に ページの一覧（押すと そのページ・つかんで 順番）。［✂ このページを外す］［🗑 このページだけ］［↻ 回す］も。別ウィンドウで 札を選んで［🔴 選んだ書類に 受付印］を押すと まとめて押せます。別ウィンドウの 名前・まとめる・バラす も Ctrl＋Z で 元に戻せます', '🗒 付箋（FX クラウドの 付箋と 同じ）… 札の 左上の［🗒］を 押すと 小窓が 出るので メモを 書いて［OK］（Ctrl＋Enter でも）。付箋の ある 札は［🗒］が 青くなり、マウスを 乗せると 中身と 付けた人・日時が ふきだしで 出ます（札の 下にも 1行）。直す・消すは もう一度 押して 書き直すか［はがす］。📎 まとめた書類は 見出しの［🗒］で 書類に 1つ。選んで 下の帯の［🗒 付箋］（右クリックの［🗒 付箋を貼る］でも）で まとめて 同じ 付箋。箱の 札に「🗒 付箋 3」、箱の 中の 上の［🗒 付箋のある書類だけ］で 絞れます。大きく見る・［↗ 別ウィンドウ］・仕訳化の 伝票にも 出て、エージェントにも 渡ります。写真には 何も 書かず、事務所の中だけの メモです（顧問先の画面には 出ません）', '名前を付ける … 1枚ずつの 資料は 札の下の 名前を 押して 書き換え Enter。📎 まとめた書類（何枚かで1つ）は 上の札の 横の［🏷 名前を付ける］（右クリックの［🏷 書類に名前を付ける］・大きく見るの 上の帯・［↗ 別ウィンドウ］の 札の「📎 ◯枚」でも）。札が「📎 名前（6枚）」になり、顧問先の画面にも 同じ名前が出て、PDF 切り出しの ファイル名にもなる（40字まで。空にすると消える）', 'キーボード（DocuWorks と同じ）：Shift＋押す＝前に押した札から まとめて選ぶ／Ctrl＋A＝全部選ぶ／F2＝選んだ1つの名前を書き換え／Esc＝選ぶのをやめる。大きく見るでは PageUp・PageDown・Home（最初）・End（最後）。札の大きさは 下の「札の大きさ」か Ctrl＋ホイール', '届いた 日で さがす … 上の［📅 届いた日］に 日を 入れると（から・まで。片方だけでも よい）、その 間に 届いた ものだけを すべての 箱・月分を またいで 並べます。［✕ 日で しぼるのを やめる］で 元に。', '移したのに 見当たらない とき … ［🕘 最近 移したもの・破棄したもの］で、いつ・誰が・どこから どこへ 移したか（破棄・対象外も）と「いま」ある 場所が 分かります。［見る］で その写真を 大きく 見ます（2026年12月11日からの 記録）。', '破棄したものは［破棄したもの］から戻せます。消す前に 写真を 押すか［🔍 大きく見る］で 中身を 確かめられます（ホイール・［🔍＋］［🔍－］で 拡大、つかんで 動かす、← → で 前後、Esc で 閉じる。PDF は そのまま 拡大できる）。そこから［戻す］［ドライブから完全に消す］も できます。選ぶのは 札の 右上の ○（Ctrl・Shift＋押す でも）', '写真を 大きく見ている ときに 上の帯の［⊘ 対象外］で その写真を 対象外に（もう一度 押すと 対象に戻す。次へは 行かない。テンキーの 1 は 対象外にして 次へ）', '先に届いた 写真と 同じに 見えるものは 札の下と 大きく見る の 上の帯に［⚠ 二重では？］（大きく見る では 押すと 先に届いた ほうを 開く）。届いた 写真の 字は ひとりでに 読んでおくので、撮り直した 写真にも 数分で 付きます', '［✏ 書きこむ］で 文字・線・枠・ハンコ（事務所だけ）', '文字の 背景・枠線（DocuWorks と同じ）… 書きこむ帯の［背景 ▾］［枠線 ▾］で 色（16色・なし・その他の色で 自由に）と 枠線の 太さ（1〜13pt）。選んでいる文字に効き、これから書く文字にも 続けて付きます（この端末が覚える。外すときは［なし］）', '回す … 書いたものを 押して選ぶと 上に 丸い つまみ。つかんで ぐるっと 回せます（Shift を押しながら＝15°ずつ。0・45・90° の近くは 吸いつく）。選んだときの 帯の［↺］［↻］で 15°ずつ（Shift＋押す＝1°）、角度の欄に 数字を打って Enter でも。下線・矢印は 両端が回る。印刷・PDF にも その向きで 入ります', '書きこむ途中でも［🔍＋］［🔍－］・ホイール（PDF は Ctrl＋ホイール）で 拡大・縮小。拡大中に 道具を選んでいなければ つかんで動かす。別ウィンドウで書きこむときも［🔍＋］［🔍－］［元の大きさ］'] },
     In: { t: '仕訳化', pic: 'g_oin', lead: '届いた資料を エージェントに渡して 仕訳を作り、元帳で 確かめて 確定する タブです（AI 下書きは 止めました）。',
       steps: ['上の 札で 月分（「◯月分（一括）」で その月分を まとめて）と 箱・小箱を 選ぶ（いくつでも。［全部の箱］で 戻す）', '帯の［🤖 新規に渡す］（まだ 仕訳の ない 月）か［🧪 答え合わせ付きで渡す］（もう 仕訳の ある 月・研究）。その場で zip が できる（マイナンバーの書類は 入りません）', '直すのは［📗 元帳で確かめる・直す］から 手で（T／F2 で 訂正）。辞書で 仕訳する 画面は しまってあります（［📇 辞書の画面を開く］で 出せる）', '確定したものは［取込ファイル］タブへ', '［🤖 エージェントに渡す（zip）］で できた zip は 帯の 右上の［⬇ ダウンロード］で その場で 保存（30MB を 超えるときは 1／2・2／2 に 分かれるので 両方 落として 同じ フォルダに 展開）', 'エージェントは 上の帯で：［🤖 エージェントに渡す（zip）］→ 自分の Claude Code に 渡す → できあがりの zip を［⬆ できあがりを戻す］か 帯へ ドラッグ → ［📥 結果と学び］［📗 元帳で確かめる］（TKC と 同じ 伝票の形・Enter で ✓ して 次へ。写真は 先に 読んでおくので 速く 押しても 追いつきます）'],
       tips: ['スマホの［📗 元帳で確かめる］は 上から 下（上に 科目・下に 元帳／上に 写真・下に 伝票）。下の［✓ 次へ］［‹ 前］［✎ 訂正］［案1］［案2］［↩ 戻る］で 進みます', 'その顧問先だけの 決まりは［AIの考え方］へ'] },
     Tb: { t: '試算表', lead: '仕訳化で 確かめた 仕訳から 試算表（TKC の 勘定科目残高と 同じ 形）を 作る タブです。途中でも 作れます。',
-      steps: ['グラフの 表示期間 … グラフの 上の 選びで「当期」「前期」「選んだ 月分までの 12か月」を 選ぶ。どれも その 前の 12か月と くらべる（その パソコンで 覚える）', '★ 2026-11-30 貸借対照表の 推移表・グラフは 月末残高（グラフは［月末残高］［月の 増減］）。科目を ダブルクリック（スマホは ダブルタップ）で グラフ。▸ の 付いた 科目は 1回目で 口座ごとの 行が 開き（▸／▾ を 1回 押しても 開く・閉じる）、口座を ダブルクリックで その 口座の グラフ。スマホで 横に スライドしても 科目の 列は 左に 止まる', '自計化先・過去の 試算表 …［AIの考え方］の 3つの 入れ口（過去の仕訳・期首の 試算表・新しい 月の 仕訳帳）で 入れる（試算表の［📥 会計システムの データを 入れる（自計化先・期首・前年）］からは 入れない）。期首は いくつでも、仕訳は 月ごとに 入れ替え', '仕訳から 試算表・推移表・グラフ・前年同月・口座別・元帳まで ぜんぶ 出る（推移表の CSV は 要りません）。前の 期の 仕訳を 入れれば 経営助言の 予算の［📥 前年の 実績から 入れる］も 入る', '★ 2026-12-09 口座別の 残高は FX の PDF で …［AIの考え方］の「✍ 口座別の 残高を 分ける」に、FX の［勘定科目残高］を 内訳表示（口座・取引先）で 出した 貸借対照表の PDF を ドラッグ（［PDF を 選ぶ］でも）。口座ごとの 残高が 黄色の 欄に 入るので 確かめて［口座別の 期首を 保存］（土台より 後の 月末の PDF なら 仕訳帳から 期首に 戻す）。口座は 番号（01・03）で 合わせ、名前が ちがえば PDF の 名前を 添える。期首（または 期中）の 試算表を 入れる口に 貸借対照表・損益計算書・製造原価報告書の PDF を まとめて 入れても 科目の 残高と 口座別が 一度に 入る', '口座別の 期首（手で 入れる とき）… 同じ ところの「口座別の 期首」で 入れる。口座が 1つの 科目は 科目の 期首を その 口座へ（推測）。2つ 以上は 金額と「期首」か「◯月末の 残高（通帳）」を 選んで［口座別の 期首を 保存］。入れて いない ぶん・口座の 無い 仕訳は「口座 未入力の 残り」（口座の 合計は いつも 科目と 合う）。推移表だけの 顧問先は 推移表の 最後の 月の 残高が 土台（FX の 口座別残高の 月末の 数字を 入れると その 口座は FX と 同じ）', 'その月を 確定すると 顧問先の スマホにも 試算表が 出る（企業防衛の 数字にも 使える）。同じ 枠で 仕訳・元帳・キャッシュフロー計算書 などを 月と 種類を 選んで 預けられる（［帳票の ファイルを 選ぶ］）', '残高推移表・グラフは 選んだ 月分より 後でも、同じ 期の 中で データが ある 月まで（今月 まで）出る。勘定科目残高の 表は 選んだ 月分', '月分を 選ぶと 前月末 ＋ 当月の 増減（仕訳化で 確定した 仕訳・元帳で ✓ した 伝票）＝ 当月末。✓ 前の 伝票は 黄色の「仮」', '［勘定科目残高］［残高推移表］［グラフ］と［貸借対照表］［損益計算書］［製造原価報告書］を 切り替える（建設業の 先は［未成工事支出金］も。材料費・労務費・外注費・経費の 明細と 小計）。［内訳表示（口座・取引先）］［0円行を表示］', '［税込］［税抜］… 税抜は 課税の 取引の 消費税を 仮払消費税等・仮受消費税等へ 分けて 出す（FX の 税抜経理と 同じ。FX の 仕訳帳に 書いて ある 消費税額を そのまま 使う ので、インボイスの 経過措置 80%・50% も FX と 合う。前に 入れた 月は 仕訳帳を 入れ直すと 効く。売上の 端数は 切り捨て）。選んだ ほうを その パソコンで 覚える（元帳で確かめると 同じ）。確定するときは 選んでいる ほうで 顧問先の 画面に 出る。FX の 仕訳帳が 入っている 月は それだけで 作る（エージェントの 元帳は 足さない）', '科目を ダブルクリック → 口座別 → もう一度 ダブルクリックで 元帳（元帳は 表の いちばん 下に 出る。上の 知らせの「↓ 元帳へ 移る」で そこへ。FX の 推移表を 入れた 月でも 過去仕訳の 明細が 出る）→［伝票を開く］で 元帳で確かめるの その伝票（写真つき・［✎ 訂正］で 直せる）。仕訳化で 確定した 仕訳は［✎ 仕訳を 直す］で 仕訳化の その 1件へ', '［選んだ 箱だけ（途中の 試算表）］… 回収資料・仕訳化の 札で 選んだ 箱の ぶんだけで 当月を 出す（全部 そろっていなくても 作れる）', '［📣 この月を 確定して 顧問先に 表示する］… 仮が 無ければ 確定できる。確定した 月が 顧問先の 画面の「📊 試算表」に 出て、経営助言の「📥 確定した 試算表から 入れる」の 材料にも なる', '★ 2026-12-14［📅 月を 選んで まとめて 確定］… はじめて 顧問先に 出す ときなど、何か月ぶんも 1回で 確定する。期の 月が 札で 並ぶ（当期の まだ 確定して いない 月に はじめから ✓）→［✓ 選んだ 月を まとめて 確定して 顧問先に 表示する］を 2回 押す。1か月ずつ 順に 確定し、仮が ある 月は とばして 理由を 出す', '［🖨 印刷・PDF（A4）］… TKC の 紙と 同じ 形で 印刷', '★ 2026-12-02 TKC と 合わない とき …［🔍 FX と 照合］に FX の 推移表（か 勘定科目残高）の CSV を ドラッグ → 科目 × 月で 差・ずれが 始まった 月・その 月の もと（FX 仕訳帳／仕訳化・元帳 ✓・仮）が 出る（保存しない）。FX の CSV に 仮払消費税等・仮受消費税等が あれば 税抜経理と みて、画面が［税込］でも 税抜で くらべる。資産と 負債・純資産が 合わないと 上に 赤で 差額・合わない 月・片側だけの 行（科目コードが 空・読めない）が 出る。推移表の 月の 上の「もと」が オレンジの 月は FX の 仕訳帳が 入って いない 月（エージェントの 元帳で 作って いる）', '★ 2026-12-14 照合は 入れた ファイルを ぜんぶ くらべる（前期と 当期の 推移表・月ごとの 勘定科目残高を いくつでも）。結果の 上の「月ごとの 結果」に ✓ 合っている／✕ ずれ の 札。合って いる 月には はじめから ✓ が 付くので［✓ 選んだ 月を まとめて 確定して 顧問先に 表示する］を 2回 押せば まとめて 確定（くらべた 税込／税抜で）', '照合で ずれが 出たら 直す 手順 … ① FX の［勘定科目残高推移表］（期首〜今の 月）を 照合に ドラッグ ② 上の 表の「ずれが 始まった 月」と「その 月の もと」を 見る ③ もとが「仕訳 なし・元帳 ✓・仮」なら その 月の FX の 仕訳帳を［AIの考え方］の「過去の仕訳を入れる口」へ（同じ 月は 入れ替え）④「FX 仕訳帳」なら まず その 月の 仕訳帳を 出し直して 入れ直す。それでも 合わなければ 科目を ダブルクリック → 口座別 → 元帳 と FX の 同じ 月の 元帳を 見くらべ、「その 月の ずれ」と 同じ 金額の 取引（アプリだけに ある＝2回／FX だけに ある＝抜け）を 探して 事務所の 担当に 知らせる ⑤ もう一度 照合して「✓ ぜんぶ 合っています」なら［✓ この月を 確定］し直す。※ FX の 複合仕訳（1行目の 借方と 貸方の 金額が ちがう）は 片側ずつ 読む（2026-12-02 から。前に 入れた 月は 仕訳帳を 入れ直すと 直る）', '［↩ さっき 入れた ものを 取り消す］…［📥 会計システムの データを 入れる］の 中。月を 選びまちがえて 勘定科目残高・推移表を 入れたら 2回 押して 入れる 前の 数字に 戻す（勘定科目残高の CSV には 月が 書いて いないので、上の［月分］を その CSV の 月に してから 入れる）'],
+      steps: ['グラフの 表示期間 … グラフの 上の 選びで「当期」「前期」「選んだ 月分までの 12か月」を 選ぶ。どれも その 前の 12か月と くらべる（その パソコンで 覚える）', '★ 2026-11-30 貸借対照表の 推移表・グラフは 月末残高（グラフは［月末残高］［月の 増減］）。科目を ダブルクリック（スマホは ダブルタップ）で グラフ。▸ の 付いた 科目は 1回目で 口座ごとの 行が 開き（▸／▾ を 1回 押しても 開く・閉じる）、口座を ダブルクリックで その 口座の グラフ。スマホで 横に スライドしても 科目の 列は 左に 止まる', '自計化先・過去の 試算表 …［AIの考え方］の 3つの 入れ口（過去の仕訳・期首の 試算表・新しい 月の 仕訳帳）で 入れる（試算表の［📥 会計システムの データを 入れる（自計化先・期首・前年）］からは 入れない）。期首は いくつでも、仕訳は 月ごとに 入れ替え', '仕訳から 試算表・推移表・グラフ・前年同月・口座別・元帳まで ぜんぶ 出る（推移表の CSV は 要りません）。前の 期の 仕訳を 入れれば 経営助言の 予算の［📥 前年の 実績から 入れる］も 入る', '★ 2026-12-09 口座別の 残高は FX の PDF で …［AIの考え方］の「✍ 口座別の 残高を 分ける」に、FX の［勘定科目残高］を 内訳表示（口座・取引先）で 出した 貸借対照表の PDF を ドラッグ（［PDF を 選ぶ］でも）。口座ごとの 残高が 黄色の 欄に 入るので 確かめて［口座別の 期首を 保存］（土台より 後の 月末の PDF なら 仕訳帳から 期首に 戻す）。口座は 番号（01・03）で 合わせ、名前が ちがえば PDF の 名前を 添える。期首（または 期中）の 試算表を 入れる口に 貸借対照表・損益計算書・製造原価報告書の PDF を まとめて 入れても 科目の 残高と 口座別が 一度に 入る', '口座別の 期首（手で 入れる とき）… 同じ ところの「口座別の 期首」で 入れる。口座が 1つの 科目は 科目の 期首を その 口座へ（推測）。2つ 以上は 金額と「期首」か「◯月末の 残高（通帳）」を 選んで［口座別の 期首を 保存］。入れて いない ぶん・口座の 無い 仕訳は「口座 未入力の 残り」（口座の 合計は いつも 科目と 合う）。推移表だけの 顧問先は 推移表の 最後の 月の 残高が 土台（FX の 口座別残高の 月末の 数字を 入れると その 口座は FX と 同じ）', 'その月を 確定すると 顧問先の スマホにも 試算表が 出る（企業防衛の 数字にも 使える）。同じ 枠で 仕訳・元帳・キャッシュフロー計算書 などを 月と 種類を 選んで 預けられる（［帳票の ファイルを 選ぶ］）', '残高推移表・グラフは 選んだ 月分より 後でも、同じ 期の 中で データが ある 月まで（今月 まで）出る。勘定科目残高の 表は 選んだ 月分', '月分を 選ぶと 前月末 ＋ 当月の 増減（仕訳化で 確定した 仕訳・元帳で ✓ した 伝票）＝ 当月末。✓ 前の 伝票は 黄色の「仮」', '［勘定科目残高］［残高推移表］［グラフ］と［貸借対照表］［損益計算書］［製造原価報告書］を 切り替える（建設業の 先は［未成工事支出金］も。材料費・労務費・外注費・経費の 明細と 小計）。［内訳表示（口座・取引先）］［0円行を表示］', '［税込］［税抜］… 税抜は 課税の 取引の 消費税を 仮払消費税等・仮受消費税等へ 分けて 出す（FX の 税抜経理と 同じ。FX の 仕訳帳に 書いて ある 消費税額を そのまま 使う ので、インボイスの 経過措置 80%・50% も FX と 合う。前に 入れた 月は 仕訳帳を 入れ直すと 効く。売上の 端数は 切り捨て）。選んだ ほうを その パソコンで 覚える（元帳で確かめると 同じ）。確定するときは 選んでいる ほうで 顧問先の 画面に 出る。FX の 仕訳帳が 入っている 月は それだけで 作る（エージェントの 元帳は 足さない）', '科目を ダブルクリック → 口座別 → もう一度 ダブルクリックで 元帳（元帳は 表の いちばん 下に 出る。上の 知らせの「↓ 元帳へ 移る」で そこへ。FX の 推移表を 入れた 月でも 過去仕訳の 明細が 出る）→［伝票を開く］で 元帳で確かめるの その伝票（写真つき・［✎ 訂正］で 直せる）。仕訳化で 確定した 仕訳は［✎ 仕訳を 直す］で 仕訳化の その 1件へ', '［選んだ 箱だけ（途中の 試算表）］… 回収資料・仕訳化の 札で 選んだ 箱の ぶんだけで 当月を 出す（全部 そろっていなくても 作れる）', '［📣 この月を 確定して 顧問先に 表示する］… 仮が 無ければ 確定できる。確定した 月が 顧問先の 画面の「📊 試算表」に 出て、経営助言の「📥 確定した 試算表から 入れる」の 材料にも なる', '★ 2026-12-14［📅 月を 選んで まとめて 確定］… はじめて 顧問先に 出す ときなど、何か月ぶんも 1回で 確定する。期の 月が 札で 並ぶ（当期の まだ 確定して いない 月に はじめから ✓）→［✓ 選んだ 月を まとめて 確定して 顧問先に 表示する］を 2回 押す。1か月ずつ 順に 確定し、仮が ある 月は とばして 理由を 出す', '［🖨 印刷・PDF（A4）］… TKC の 紙と 同じ 形で 印刷', '★ 2026-12-02 TKC と 合わない とき …［🔍 FX と 照合］に FX の 推移表（か 勘定科目残高）の CSV を ドラッグ → 科目 × 月で 差・ずれが 始まった 月・その 月の もと（FX 仕訳帳／仕訳化・元帳 ✓・仮）が 出る（保存しない）。FX の CSV に 仮払消費税等・仮受消費税等が あれば 税抜経理と みて、画面が［税込］でも 税抜で くらべる。どの 月にも 無ければ 税込経理と みて、画面が［税抜］でも 税込で くらべる。資産と 負債・純資産が 合わないと 上に 赤で 差額・合わない 月・片側だけの 行（科目コードが 空・読めない）が 出る。推移表の 月の 上の「もと」が オレンジの 月は FX の 仕訳帳が 入って いない 月（エージェントの 元帳で 作って いる）', '★ 2026-12-14 照合は 入れた ファイルを ぜんぶ くらべる（前期と 当期の 推移表・月ごとの 勘定科目残高を いくつでも）。結果の 上の「月ごとの 結果」に ✓ 合っている／✕ ずれ の 札。合って いる 月には はじめから ✓ が 付くので［✓ 選んだ 月を まとめて 確定して 顧問先に 表示する］を 2回 押せば まとめて 確定（くらべた 税込／税抜で）', '照合で ずれが 出たら 直す 手順 … ① FX の［勘定科目残高推移表］（期首〜今の 月）を 照合に ドラッグ ② 上の 表の「ずれが 始まった 月」と「その 月の もと」を 見る ③ もとが「仕訳 なし・元帳 ✓・仮」なら その 月の FX の 仕訳帳を［AIの考え方］の「過去の仕訳を入れる口」へ（同じ 月は 入れ替え）④「FX 仕訳帳」なら まず その 月の 仕訳帳を 出し直して 入れ直す。それでも 合わなければ 科目を ダブルクリック → 口座別 → 元帳 と FX の 同じ 月の 元帳を 見くらべ、「その 月の ずれ」と 同じ 金額の 取引（アプリだけに ある＝2回／FX だけに ある＝抜け）を 探して 事務所の 担当に 知らせる ⑤ もう一度 照合して「✓ ぜんぶ 合っています」なら［✓ この月を 確定］し直す。※ FX の 複合仕訳（1行目の 借方と 貸方の 金額が ちがう）は 片側ずつ 読む（2026-12-02 から。前に 入れた 月は 仕訳帳を 入れ直すと 直る）', '［↩ さっき 入れた ものを 取り消す］…［📥 会計システムの データを 入れる］の 中。月を 選びまちがえて 勘定科目残高・推移表を 入れたら 2回 押して 入れる 前の 数字に 戻す（勘定科目残高の CSV には 月が 書いて いないので、上の［月分］を その CSV の 月に してから 入れる）'],
       tips: ['［予実対比］… 経営助言タブの ① 予算で 決めた 予算と 実績を 当月・期首からの 累計で 比べる（差・達成率・期首からの 累計の 折れ線（緑＝実績・橙＝予算））。売上高が マイナスの 月が 出たら 推移表が「当月」の まま 入って いるので、もう一度 貼る（累計に 直して 入る）。顧問先の 画面にも 出ます', '当月の 借方・貸方（計上額）も FX と 同じに 出したいときは、上の 月分で その月を 選んで、FX の［勘定科目残高］の CSV も［📥 会計システムの データを 入れる（自計化先・期首・前年）］から 入れる（前月末・前年同月も 入ります）。CSV に「2026年09月30日現在」などが あれば その 月で 入る。月を まちがえて 入れたら 正しい 月分を 選んで 入れ直す（同じ 月は 上書き）', '途中の 月でも 推移表と グラフは 出ます（確定しなくても 見られる）', 'エージェントが 作った 試算表は 使いません。仕訳化で 確かめた ものだけが 積み上がります'] },
     Out: { t: '取込ファイル', pic: 'g_oout', lead: '確定した仕訳を 会計ソフト（FX）へ 取り込むファイルにする タブです。',
       steps: ['処理済ボックス（月分・箱）を選ぶ', 'ファイルにして 保存する', 'FX で 取り込む'], tips: [] },
@@ -11584,7 +11627,7 @@
       tips: ['進み具合は 物差しで 測りにくいので「目標に 向かって チャレンジ して いるか」で 見ます。途中経過を 自分で 書く ことが 自分への 言い聞かせに なります', 'アプリから AI は 呼ばないので 費用は かかりません（相談は 自分の Claude で）', '入った ときに 今週・今月の 目標が まだ だったり 振り返り 待ちが あると、下に 帯が 出ます（1日 1回）', '前の［🧩 事務所の アプリ］の「🎯 わたしの 目標と 評価の 流れ」と 同じ 中身です'] },
     Clients: { t: '顧問先', pic: 'g_oclients', lead: '顧問先の登録・箱（資料の入れもの）・URL・公式LINE などを決めるタブです。',
       steps: ['［🎁 紹介・お試し］… お試しの 方が 決算書の 診断を すると、その 方の 行に 格付の 目安・強み・気を つける ところ・助言が 出る（担当者に 知らせが 届く。決算書は 30日で ひとりでに 消える。月 5,000円まで）', '［🎁 紹介・お試し］の 中の 箱 … 見える化（月ごと）・けさの 一枚（先に 見せる 顧問先・同業の 指標）・社長どうし（✓ して 出す）・週の 読みもの（ハヤトの 下書き → 確かめて コピー）。お試しの 方の 相談の 予約も その 方の 行に 出ます。顧問先に なったら その 行の ボタンで 印を 付けます', '［🎁 紹介・お試し］の いちばん 上「🧪 見本の 会社（デモ）」… 架空の 顧問先を 選んで［見本に する］と、だれでも 登録なしで その 画面を 触れる URL（?demo=1）が 出る。触っても 保存は されない（中身は 事務所の 画面から ふだんどおり 入れる・同意は 先に 済ませる）', '［🎁 紹介・お試し］… 顧問先の 紹介 URL から お試しを はじめた 方（名前・連絡先・だれの 紹介か）と 質問。答えを 直して［送る］。「✉ やりとり」で お問い合わせを 読み、［担当者から 送る］で 一言 返す（お試しの 方の 画面に 出る）', '［＋ 新しい顧問先］で 登録', '［＋ 箱を足す］で 資料の箱を決める（並べ替え・中の箱も）', '顧問先に渡す URL は ここ（［URLを作り直す］で 前の URL は 使えなくなります）', '担当・補助担当・決算月を 入れる', '顧問先の画面のパスワード … 「ID・パスワード（30日 覚える）」を 選び、ID（日本語・空白も 使える。代表者の 氏名など。30文字以内）と パスワード（半角の 英数字・記号で 20けた以内）を 入れて［ID・パスワードを保存］（ボタンの となりに「✓ 保存しました」が出れば 保存できた）。顧問先には ID・パスワード・端末の鍵（顧問先コード）の 3つを 伝える。忘れたら ここに 書いて あります。なくした 端末は［外す］'],
-      tips: ['★★★ 2026-12-14「🔐 顧問先の 入り方と 人ごとの 設定」：パスワード・使う人・一覧・リッチメニューの 設定を 1つの 島に まとめました。① 入り方は「4けた」「ID・パスワード（全員 同じ）」「人ごとに 決める」の 3つ（上の 2つは 見て よい 人と だめな 人を 分ける だけ・人ごとに 出す ものを 変えるなら「人ごとに 決める」＝代表の ID・パスワードの 上に 人ごとの ID を 足す 形。いまの ID・パスワードは そのまま）。② 人を 足す・直す（はじめての 人は ID と パスワードを 両方）→［人の 設定を 保存］。③ 一覧は その 顧問先 だけ（人・公式LINE の 名前・LINE 用の 呼び名・ID／パスワード・アプリで 出す もの・リッチメニューで 出す もの）。黄色の 行は まだ だれの ものか 決めて いない LINE で、その 行の「この LINE は だれ？」で 人を 選ぶと ひもづく。④ リッチメニューの 設定は 一覧の すぐ 下（決めると 一覧も 変わる）', '★★★ 2026-12-14 一覧で 直す・消す：「つながり（いつ・だれが）」に つないだ 日と 本人／事務所。LINE 用の 呼び名は 一覧で 打ち替えると その場で 残る。［ひもづけを 外す］・［LINE を 外す］（その 1人だけ この 顧問先から 外す。2回 押す・もう一度 つなげば 戻る）・［✏ 直す］（② の その 人の 欄へ）・［🗑 人を 消す］（2回 押す）', '★★★ 2026-12-14「③ いまの 設定の 一覧」（前の「👥 人と つながり」）：だれが どの ID・パスワードで 入るか（パスワードは［見る］で 出る）・アプリで 出さない ところ・公式LINE を つないで いるか（公式LINE の 名前・つないだ 日・本人か 事務所か）・いま LINE に 出て いる メニューと その もと（その 人の 設定／使う人の 設定／これから つなぐ 人の 設定）を 1つの 表で 見る。読むだけ。直すのは 下の「使う人」と「リッチメニューの 設定」。黄色の 行は 使う人に ひもづいて いない 公式LINE（リッチメニューの 設定の その 行で「アプリの 使う人」を 選ぶ）。公式LINE の 管理画面で 付けた 呼び名は LINE の 仕組みで 読めないので、LINE の 本人の 名前が 出る', '★★★ 2026-12-14 顧問先の 画面を ID・パスワードに した 先は、顧問先が ホーム画面に 追加した アイコンから 開いても もう一度 聞きません（Safari で 入った ときに 1回 かぎり・7日 までの 引き継ぎの 印を アイコンに 入れ、はじめて 開いた 1回で その 端末を 覚える。覚えた 端末の 一覧には「ホーム画面」と 出る）。アプリの 名前は どこでも Ism agent（ホーム画面の アイコンの 名前を「資料回収」に して いた 先も Ism agent に なる。iPhone に もう 置いて ある アイコンの 名前は 置き直すと 変わる）', '★★★ 2026-12-14 公式LINE の 下の 段の ボタンは 上から 緑・グレー・黒の 横の 帯に なりました。押すと すぐ 押した ボタンの 名前が トークに 出て、返事を 作る 間は「…」が 出ます。返事は 一度 作ると 覚えて おくので 2回めからは すぐ 出ます（出す ものを 変えると 作り直す）。今の 顧問先の メニューを 新しい 色に するには［💾 決めて メニューに 出す］を もう一度 押す（押す までは 今の メニューの まま 動く）', '★★★ 2026-12-14「顧問先の 使う人と 見せる ところ」の 人ごとの 行に「📲 アプリ」と「📱 公式LINE」が 並びます。アプリで その 人に 出さない ところは LINE にも 出ません（今月の 数字・試算表 → 📊 最新の数字／経営助言 → 🏦 FAS・💡 経営助言）。LINE に 出す ボタンも ここで ✓ して［保存］すると、アプリと LINE の メニューが いっしょに そろいます（並べ方は 下の リッチメニューの 設定の 見本で）。1人社長なら 何も 決めなくて よい', '★★★ 2026-12-13 ホーム画面の アイコンの 名前と 色・専用アプリ・顧問先メール・代表者・決算月・法人／個人・スキャナ保存・画面の 色は、変えた その場で ひとりでに 残ります（欄の 下に「✓ 残しました」。いちばん 下の［保存］を 押さなくても 戻りません）。箱・担当者・顧問先名などは これまでどおり［保存］', '★★★ 2026-12-13 リッチメニューは 先回りして 用意して おく もの。アプリの 使う人（社長・経理 など）ごとに「👤 社長（アプリの 使う人）」の 見本が 出て、LINE を つなぐ 前から メニューを 決めて おける（その 方が アプリの［💬公式LINEへ］から つなぐと ひとりでに その 方の メニュー）。もう つないで いる LINE は「アプリの 使う人：」で どの 方かを 選ぶ。下の 段の ボタンは いくつでも（4つまでは 1段・5〜6は 2段・7〜9は 3段。10 以上は 9つめが［➕ ほかのボタン］に なり、押すと 残りが 出る）。まだ 決めて いない ときは 使える ボタンを 全部 並べて 待つ（できる サービスは はじめから オープン）。中身が まだの ものは「準備中」と 出て、担当者への 相談に つなぐ', '★★★ 2026-12-13 公式LINE を 使って いるのに リッチメニューの 設定に 出て こない 方（経理の 方 など）は、設定の 中の「🔗 公式LINE を 使って いる 方を この 顧問先に つなぐ」から つなぐ（公式LINE に 送って きた 方が 1年 さかのぼって 並ぶ。2回 押すと つながる。ほかの 顧問先に まちがって つながって いる 方は 付け替え も できる）。出て こない ときは その 方に 公式LINE へ 何か 1つ（スタンプでも）送って もらう', '★★★ 2026-12-13 まだ だれも 公式LINE を つないで いない 顧問先でも、リッチメニューの 設定の「🆕 これから つなぐ 人（はじめの メニュー）」で 先に メニューを 決めて おける。自分の 設定が ない 人には つないだ その 時から これが 出る（人ごとに 変えたい ときは その 人の 見本で 直す）', '★★★ 2026-12-13 公式LINE は「押したくなる・聞きたくなる 相談役」：新しい ものを 出すと その 人の メニューの その ボタンに NEW（押すと 消える）。どの 返事の 下にも［🤔 なぜ そう なった？］［💡 どう すれば いい？］［🙋 担当に 相談したい］が 出て、押されると 担当者の 助言の チャンス（公式LINE の ご相談）に 届く。社長が 新しい ものを 見た ことも 助言の チャンス（公式LINE で 見た）に 届く。最新の数字には 前の 月・前年との ひと言、FAS には 次の 段まで あと どれだけ、まだ 出して いない 経営助言の 種類は「御社の 場合は」と 相談へ。「🗓 もうすぐの予定」の ボタン（3か月の 申告・納付の 日付だけ）も 足せる。返事は 担当者の 名前で 届く', '★★★ 2026-12-13 リッチメニューの 設定の 人ごとに「📣 数字が 出たら 知らせる」→［💾 決めて メニューに 出す］。試算表を［顧問先に 出す］に すると 下に「📣「◯年◯月の 数字が できました」を 送る」の ボタンが 出て、押すと その 人の LINE に「◯月の 数字が できました」と［📊 最新の数字を 見る］が 届く（スマホに 通知が 出る。1人 1通・月 200通まで 無料の 枠。同じ 月分は 二度 送らない）', '★ 2026-12-07 箱の 木の 箱の 名前を 押して 名前を 変え［保存］すると、その 箱の 写真・補助簿・仕訳辞書も 新しい 名前の 箱へ いっしょに 移ります（前は 写真が 前の 名前の まま 見えなく なっていた）。下の 箱の 一覧の 文字を 直に 書き換えた ときは 移りません', '「リッチメニューの 設定」（箱の すぐ 下）：公式LINE を つないで いる 人ごとに（何人でも）、その 人の LINE に 出る 画面の 見本が 出ます。見本が そのまま 設定の 画面で、下の 段の ＋ で ボタンを 足し（いまは ✉ 社長への手紙・📊 最新の数字・🏦 FAS・💡 経営助言〔押すと 企業防衛・資産防衛（準備中）など 種類ごとの 小さな ボタンも 出る〕・📷 足りない 資料）、つかんで 動かすと 順番が 変わり（‹ › でも）、✕ で 外します。📷 の 帯を 押すと［写真を撮る］を 出す・出さないが 切り替わります。ボタンを 押すと 押した ときに 出る 返事（LINE で 返す 文と 同じ）が 吹き出しで 出ます。決めたら［💾 決めて メニューに 出す］（見本と 同じ 並びで 出ます）。返事は 押した 人だけ・事務所から 送らない', '「顧問先の 使う人と 見せる ところ」の 人ごとの ID・パスワード：顧問先の 画面の パスワードが「ID・パスワード（30日 覚える）」の とき、人ごとに ID と パスワードを 入れて［保存］。その ID で 入った 人は その 人の 画面に 決まり（切り替え できない）、隠した ところは サーバも 返さない。端末の 鍵（顧問先コード）は これまでどおり。これまでの ID（代表）は そのまま 全部 見える。今 使って いる 顧問先には 影響しない（人ごとの ID を 入れた ときだけ）', '「顧問先の 使う人と 見せる ところ」：社長と 経理担当が 分かれて いる 会社は［＋ 人を 足す］で 名前を 入れ、その 人に 出さない ところ（今月の 数字・試算表・経営助言）の ✓ を 外して［保存］。2人 以上 入れると 顧問先の 端末で はじめに「どなたが 使いますか」が 出る（端末が 覚える・画面の 上の「👤 ◯◯（切り替え）」で 替えられる）。1人社長なら 入れなくて よい', '利用規約の同意は［同意の画面を出す］を押すまで 顧問先には出ません（今までどおり使えます）。導入に行くときに 代表者の役職・氏名・説明担当者を入れて［保存］し、その場で押します。会社名・役職・代表者氏名・控えのメールは 同意の画面に 先に印字されます（顧問先が直せます）。説明担当者は ここで入れたものが 同意ログに残ります', 'QRコードは 顧問先のスマホのカメラで読み込むと ブラウザで開きます（LINE などから開いたときも ふだんのブラウザで開き直します）。あとは 画面の案内どおり「ホーム画面に追加」で終わりです', '顧問先の画面に 出納帳などの帳簿を出すのも ここで 箱ごとに決めます'] },
+      tips: ['★★★ 2026-12-14「🔐 顧問先の 入り方と 人ごとの 設定」：パスワード・使う人・一覧・リッチメニューの 設定を 1つの 島に まとめました。① 入り方は「4けた」「ID・パスワード（全員 同じ）」「人ごとに 決める」の 3つ（上の 2つは 見て よい 人と だめな 人を 分ける だけ・人ごとに 出す ものを 変えるなら「人ごとに 決める」＝代表の ID・パスワードの 上に 人ごとの ID を 足す 形。いまの ID・パスワードは そのまま）。② 人を 足す・直す（はじめての 人は ID と パスワードを 両方）→［人の 設定を 保存］。③ 一覧は その 顧問先 だけ（人・公式LINE の 名前・LINE 用の 呼び名・ID／パスワード・アプリで 出す もの・リッチメニューで 出す もの）。黄色の 行は まだ だれの ものか 決めて いない LINE で、その 行の「この LINE は だれ？」で 人を 選ぶと ひもづく。④ リッチメニューの 設定は 一覧の すぐ 下（決めると 一覧も 変わる）', '★★★ 2026-12-14 一覧で 直す・消す：「つながり（いつ・だれが）」に つないだ 日と 本人／事務所。LINE 用の 呼び名は 一覧で 打ち替えると その場で 残る。［ひもづけを 外す］・［LINE を 外す］（その 1人だけ この 顧問先から 外す。2回 押す・もう一度 つなげば 戻る）・［✏ 直す］（② の その 人の 欄へ）・［🗑 人を 消す］（2回 押す）', '★★★ 2026-12-14「③ いまの 設定の 一覧」（前の「👥 人と つながり」）：だれが どの ID・パスワードで 入るか（パスワードは［見る］で 出る）・アプリで 出さない ところ・公式LINE を つないで いるか（公式LINE の 名前・つないだ 日・本人か 事務所か）・いま LINE に 出て いる メニューと その もと（その 人の 設定／使う人の 設定／これから つなぐ 人の 設定）を 1つの 表で 見る。読むだけ。直すのは 下の「使う人」と「リッチメニューの 設定」。黄色の 行は 使う人に ひもづいて いない 公式LINE（リッチメニューの 設定の その 行で「アプリの 使う人」を 選ぶ）。公式LINE の 管理画面で 付けた 呼び名は LINE の 仕組みで 読めないので、LINE の 本人の 名前が 出る', '★★★ 2026-12-14 顧問先の 画面を ID・パスワードに した 先は、顧問先が ホーム画面に 追加した アイコンから 開いても もう一度 聞きません（Safari で 入った ときに 1回 かぎり・7日 までの 引き継ぎの 印を アイコンに 入れ、はじめて 開いた 1回で その 端末を 覚える。覚えた 端末の 一覧には「ホーム画面」と 出る）。アプリの 名前は どこでも Ism agent（ホーム画面の アイコンの 名前を「資料回収」に して いた 先も Ism agent に なる。iPhone に もう 置いて ある アイコンの 名前は 置き直すと 変わる）', '★★★ 2026-12-14 公式LINE の 下の 段の ボタンは 上から 緑・グレー・黒の 横の 帯に なりました。押すと すぐ 押した ボタンの 名前が トークに 出て、返事を 作る 間は「…」が 出ます。返事は 一度 作ると 覚えて おくので 2回めからは すぐ 出ます（出す ものを 変えると 作り直す）。今の 顧問先の メニューを 新しい 色に するには［💾 決めて メニューに 出す］を もう一度 押す（押す までは 今の メニューの まま 動く）', '★★★ 2026-12-14「顧問先の 使う人と 見せる ところ」の 人ごとの 行に「📲 アプリ」と「📱 公式LINE」が 並びます。アプリで その 人に 出さない ところは LINE にも 出ません（今月の 数字・試算表 → 📊 最新の数字／経営助言 → 🏦 FAS・💡 経営助言）。LINE に 出す ボタンも ここで ✓ して［保存］すると、アプリと LINE の メニューが いっしょに そろいます（並べ方は 下の リッチメニューの 設定の 見本で）。1人社長なら 何も 決めなくて よい', '★★★ 2026-12-13 ホーム画面の アイコンの 名前と 色・専用アプリ・顧問先メール・代表者・決算月・法人／個人・スキャナ保存・画面の 色は、変えた その場で ひとりでに 残ります（欄の 下に「✓ 残しました」。いちばん 下の［保存］を 押さなくても 戻りません）。箱・担当者・顧問先名などは これまでどおり［保存］', '★★★ 2026-12-13 リッチメニューは 先回りして 用意して おく もの。アプリの 使う人（社長・経理 など）ごとに「👤 社長（アプリの 使う人）」の 見本が 出て、LINE を つなぐ 前から メニューを 決めて おける（その 方が アプリの［💬公式LINEへ］から つなぐと ひとりでに その 方の メニュー）。もう つないで いる LINE は「アプリの 使う人：」で どの 方かを 選ぶ。下の 段の ボタンは いくつでも（4つまでは 1段・5〜6は 2段・7〜9は 3段。10 以上は 9つめが［➕ ほかのボタン］に なり、押すと 残りが 出る）。まだ 決めて いない ときは 使える ボタンを 全部 並べて 待つ（できる サービスは はじめから オープン）。中身が まだの ものは「準備中」と 出て、担当者への 相談に つなぐ', '★★★ 2026-12-13 公式LINE を 使って いるのに リッチメニューの 設定に 出て こない 方（経理の 方 など）は、設定の 中の「🔗 公式LINE を 使って いる 方を この 顧問先に つなぐ」から つなぐ（公式LINE に 送って きた 方が 1年 さかのぼって 並ぶ。2回 押すと つながる。ほかの 顧問先に まちがって つながって いる 方は 付け替え も できる）。出て こない ときは その 方に 公式LINE へ 何か 1つ（スタンプでも）送って もらう', '★★★ 2026-12-13 まだ だれも 公式LINE を つないで いない 顧問先でも、リッチメニューの 設定の「🆕 これから つなぐ 人（はじめの メニュー）」で 先に メニューを 決めて おける。自分の 設定が ない 人には つないだ その 時から これが 出る（人ごとに 変えたい ときは その 人の 見本で 直す）', '★★★ 2026-12-13 公式LINE は「押したくなる・聞きたくなる 相談役」：新しい ものを 出すと その 人の メニューの その ボタンに NEW（押すと 消える）。どの 返事の 下にも［🤔 なぜ そう なった？］［💡 どう すれば いい？］［🙋 担当に 相談したい］が 出て、押されると 担当者の 助言の チャンス（公式LINE の ご相談）に 届く。社長が 新しい ものを 見た ことも 助言の チャンス（公式LINE で 見た）に 届く。最新の数字には 前の 月・前年との ひと言、FAS には 次の 段まで あと どれだけ、まだ 出して いない 経営助言の 種類は「御社の 場合は」と 相談へ。「🗓 もうすぐの予定」の ボタン（3か月の 申告・納付の 日付だけ）も 足せる。返事は 担当者の 名前で 届く', '★★★ 2026-12-13 リッチメニューの 設定の 人ごとに「📣 数字が 出たら 知らせる」→［💾 決めて メニューに 出す］。試算表を［顧問先に 出す］に すると 下に「📣「◯年◯月の 数字が できました」を 送る」の ボタンが 出て、押すと その 人の LINE に「◯月の 数字が できました」と［📊 最新の数字を 見る］が 届く（スマホに 通知が 出る。1人 1通・月 200通まで 無料の 枠。同じ 月分は 二度 送らない）', '★ 2026-12-07 箱の 木の 箱の 名前を 押して 名前を 変え［保存］すると、その 箱の 写真・補助簿・仕訳辞書も 新しい 名前の 箱へ いっしょに 移ります（前は 写真が 前の 名前の まま 見えなく なっていた）。下の 箱の 一覧の 文字を 直に 書き換えた ときは 移りません', '「リッチメニューの 設定」（箱の すぐ 下）：公式LINE を つないで いる 人ごとに（何人でも）、その 人の LINE に 出る 画面の 見本が 出ます。見本が そのまま 設定の 画面で、下の 段の ＋ で ボタンを 足し（いまは ✉ 社長への手紙・📊 最新の数字・🏦 FAS・💡 経営助言〔押すと 企業防衛・資産防衛（準備中）など 種類ごとの 小さな ボタンも 出る〕・📷 足りない 資料）、つかんで 動かすと 順番が 変わり（‹ › でも）、✕ で 外します。📷 の 帯を 押すと［写真を撮る］を 出す・出さないが 切り替わります。ボタンを 押すと 押した ときに 出る 返事（LINE で 返す 文と 同じ）が 吹き出しで 出ます。決めたら［💾 決めて メニューに 出す］（見本と 同じ 並びで 出ます。押すと すぐ 下に 緑の 枠で「✓ 顧問先の 公式LINE の リッチメニューに 表示しました」と 出した 人の 名前が 出ます。出せなかった 人は オレンジの 枠）。返事は 押した 人だけ・事務所から 送らない', '「顧問先の 使う人と 見せる ところ」の 人ごとの ID・パスワード：顧問先の 画面の パスワードが「ID・パスワード（30日 覚える）」の とき、人ごとに ID と パスワードを 入れて［保存］。その ID で 入った 人は その 人の 画面に 決まり（切り替え できない）、隠した ところは サーバも 返さない。端末の 鍵（顧問先コード）は これまでどおり。これまでの ID（代表）は そのまま 全部 見える。今 使って いる 顧問先には 影響しない（人ごとの ID を 入れた ときだけ）', '「顧問先の 使う人と 見せる ところ」：社長と 経理担当が 分かれて いる 会社は［＋ 人を 足す］で 名前を 入れ、その 人に 出さない ところ（今月の 数字・試算表・経営助言）の ✓ を 外して［保存］。2人 以上 入れると 顧問先の 端末で はじめに「どなたが 使いますか」が 出る（端末が 覚える・画面の 上の「👤 ◯◯（切り替え）」で 替えられる）。1人社長なら 入れなくて よい', '利用規約の同意は［同意の画面を出す］を押すまで 顧問先には出ません（今までどおり使えます）。導入に行くときに 代表者の役職・氏名・説明担当者を入れて［保存］し、その場で押します。会社名・役職・代表者氏名・控えのメールは 同意の画面に 先に印字されます（顧問先が直せます）。説明担当者は ここで入れたものが 同意ログに残ります', 'QRコードは 顧問先のスマホのカメラで読み込むと ブラウザで開きます（LINE などから開いたときも ふだんのブラウザで開き直します）。あとは 画面の案内どおり「ホーム画面に追加」で終わりです', '顧問先の画面に 出納帳などの帳簿を出すのも ここで 箱ごとに決めます'] },
     Dict: { t: '仕訳辞書', pic: 'g_odict', lead: '取引先・摘要ごとの 決まった仕訳を 登録しておく タブです。AI の下書きにも 効きます。',
       steps: ['［＋ 辞書を登録］で 取引先・科目・税区分を 入れる', 'まちがえたものは 直す・［この辞書を消す］'], tips: ['同じ辞書を いくつかの回収ボックスで使うときは、「回収ボックス」の下の「ほかの箱でも使う」で その箱に ✓（どの箱にも出すなら「共通」）', 'いくつもの辞書に まとめて箱を足すときは［☑ まとめて箱を付ける・移す］→ 辞書に ✓ → 箱を選んで［＋ この箱でも使う］（外すときは［－ この箱から外す］）', 'ほかの回収ボックスへ まとめて移すときは［☑ まとめて箱を付ける・移す］→ 辞書に ✓（Shift＋クリックで あいだを ぜんぶ・［全部選ぶ］）→ 箱を選んで［→ この箱へ移す］。移した辞書は 移す先の いちばん下に並びます'] },
     Prog: { t: '進捗', lead: '顧問先 × 月分で いま どの 工程まで 来ているかを 見る タブです（担当先だけ・上の 👥 で 選ぶ）。',
@@ -12248,18 +12291,20 @@
       box.appendChild(grid);
       const bb = el('div', 'hobar'), sv = el('button', 'btn sm', '💾 決めて メニューに 出す'); sv.type = 'button'; sv.id = 'lnBossSave';
       const msg = el('span', 'note'); msg.id = 'lnBossMsg';
-      const doSave = function () { sv.disabled = true; msg.textContent = 'メニューを 出して います…';
+      /* ★ S1215-林-02（林「押しても ちゃんと 出たか 分からない」）：押した あと ボタンの すぐ 下に 緑の 枠で「◯◯さんの 公式LINE の リッチメニューに 表示しました」 */
+      const done = el('div', 'lnbdone'); done.id = 'lnBossDone'; done.hidden = true; done.setAttribute('role', 'status');
+      const doSave = function () { sv.disabled = true; done.hidden = true; done.textContent = ''; msg.textContent = 'メニューを 出して います…';
         const sets = {}; Object.keys(st).forEach(function (u) { if (st[u].items.length) sets[(st[u].cam ? 'c' : 'n') + ':' + st[u].items.join(',')] = st[u]; });
         const ks = [], imgs = {}; Object.keys(sets).forEach(function (k) { ks.push([k, '']); sets[k].items.forEach(function (it) { ks.push([k, it]); }); });   /* ★★★ S1213-01 NEW 印の 絵も（ボタンごとに 1枚） */
         return ks.reduce(function (pr, kv) { return pr.then(function () { return lnBossDraw(sets[kv[0]].items, r.all, sets[kv[0]].cam, kv[1]).then(function (o) { imgs[kv[0] + (kv[1] ? '#' + kv[1] : '')] = o.url; }); }); }, Promise.resolve())
           .then(function () { const ps = {}, pids = {}, ties = {}, tied = {}; /* S1213-07 */ Object.keys(st).forEach(function (u) { if (u === '*' || /^p:/.test(u)) return; const q = st[u]; if (q.tie !== q._tie0) ties[u] = q.tie; if (q.tie) tied[q.tie] = 1; if (q.tie || (q._def && q._o === JSON.stringify([q.nick, q.items, q.cam, q.notice]))) { if (q.nick) ps[u] = q; return; } ps[u] = q; });
             Object.keys(st).forEach(function (u) { if (!/^p:/.test(u)) return; const q = st[u], k = u.slice(2); if (q._set || tied[k] || q._o !== JSON.stringify([q.items, q.cam, q.notice])) pids[k] = q; });
             return gsKeep('lineBossSave', [code, { people: ps, pids: pids, ties: ties, def: st['*'], imgs: imgs }], { onWait: function () { msg.textContent = '通信が 途切れました。画面に 戻ると そのまま 続けます（入れ直す 必要は ありません）…'; } }); }).then(function (r2) {
-            sv.disabled = false; msg.textContent = (r2.people.length ? r2.people.length + '人の メニューを 決めました（トークを 開き直すと 出ます）。' : '') + '「これから つなぐ 人」の メニューも 決めました（つないだ その 時から 出ます）。'; r2.people.forEach(function (p) { saved[p.uid] = p.notice === true; }); numPaint(); try { aWhoLoad(code); } catch (q) {} },
+            sv.disabled = false; msg.textContent = ''; lnBossDone(done, r2); r2.people.forEach(function (p) { saved[p.uid] = p.notice === true; }); numPaint(); try { aWhoLoad(code); } catch (q) {} },
             function (e) { sv.disabled = false; msg.textContent = e.message; throw e; }); };
       sv.addEventListener('click', function () { doSave().catch(function () {}); });
       LNB = { code: code, st: st, save: doSave };   /* ★★★ S1213-08 顧問先タブの「使う人」から 同じ 保存を 呼ぶ */
-      bb.appendChild(sv); bb.appendChild(msg); box.appendChild(bb);
+      bb.appendChild(sv); bb.appendChild(msg); box.appendChild(bb); box.appendChild(done);
       /* ★★★ S1212-17 最新の 数字の 知らせ（事務所から 送るのは これだけ。1人 1通・月 200通まで 無料の 枠に 入る） */
       const saved = {}; r.people.forEach(function (p) { saved[p.uid] = p.notice === true; });
       const nb = el('div', 'lnnum'); nb.id = 'lnNumBox'; nb.appendChild(el('b', null, '📣 最新の 数字の 知らせ'));
@@ -12284,6 +12329,18 @@
       nbar.appendChild(nsend); nbar.appendChild(nmsg); nb.appendChild(ninfo); nb.appendChild(nprev); nb.appendChild(nbar); box.appendChild(nb);
       numPaint();
     }, function (e) { if (code === A.cur) box.textContent = e.message; });
+  }
+  /* ★ S1215-林-02：［💾 決めて メニューに 出す］の 結果を はっきり 出す（だれの メニューに 出たか・出せなかった 人・まだ だれも つないで いない とき） */
+  function lnBossDone(box, r2) {
+    const sh = (r2 && r2.shown) || { ok: (r2 && r2.people || []).map(function (p) { return p.nick || p.name; }), ng: [] }, at = new Date();
+    const hm = ('0' + at.getHours()).slice(-2) + ':' + ('0' + at.getMinutes()).slice(-2);
+    box.textContent = ''; box.classList.toggle('ng', !!sh.ng.length);
+    box.appendChild(el('b', null, sh.ok.length ? '✓ 顧問先の 公式LINE の リッチメニューに 表示しました（' + hm + '）' : '✓ メニューを 決めました（' + hm + '）'));
+    if (sh.ok.length) box.appendChild(el('p', null, '出した 人：' + sh.ok.join('・') + '（' + sh.ok.length + '人）。LINE の トークを 開き直すと 新しい メニューが 出ます。'));
+    else if (!sh.ng.length) box.appendChild(el('p', null, 'この 顧問先は まだ 公式LINE を つないで いる 人が いないので、いま 表示して いる 人は いません。つないだ その 時から この メニューが 出ます（「これから つなぐ 人」の メニューも 決めました）。'));
+    if (sh.ng.length) box.appendChild(el('p', null, '⚠ 出せなかった 人：' + sh.ng.join('・') + '。少し 待って もう一度［💾 決めて メニューに 出す］を 押して ください（続く ときは 石井さんへ）。'));
+    if (sh.ok.length) box.appendChild(el('p', 'note', '「これから つなぐ 人」の メニューも 決めました（つないだ その 時から 出ます）。'));
+    box.hidden = false; try { box.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } catch (e) {}
   }
   $('lnMenu').addEventListener('click', function () {
     const b = $('lnMenu'); b.disabled = true; sdMsg('公式LINE のメニューを作っています…');
@@ -13369,21 +13426,77 @@
     });
     return b;
   }
+  /* ★★ S1215-林-07（2026-12-15 林「確認済に したものが 次々と 外れていく。最後まで 確認したのに 77件が 未確認に 戻った」）：
+       前は 1枚 押すごとに 保存を 同時に 送って いた。Enter で 続けて 押すと 何十件も 同時に 走り、サーバの 順番待ち（30秒）で あふれた 分が しくじり →
+       画面が「元に 戻す」で 確認済を 外して いた。15秒ごとの 読み直しも 保存の 前の 古い 姿で 上書きして いた。
+       いまは ① 押したら その場で 確認済（画面）② 保存は 顧問先ごとに 並べて 1本ずつ・まとめて 送る（kmQueue と 同じ 形）③ 通信・順番待ちの しくじりは ひとりでに 送り直す
+       ④ 保存中・保存した ばかりの 印は「しるし（CHKQ.pin）」で 覚え、その あとに 届いた 古い 一覧（workList・clientBundle・端末の 控え）に 重ねる（chkPinApply）。
+       ⑤ 何度 送り直しても だめな ときだけ 元に 戻し、何枚 戻したかを はっきり 言う。**1枚ずつ 同時に 送る 形に 戻さない** */
+  const CHKQ = { pend: {}, busy: {}, pin: {}, left: {}, back: {} };   /* back … 戻した 枚数（並びが 空に なるまで 足して いく） */
+  function chkPinApply(code, items, t0) {
+    if (!code || !Array.isArray(items)) return; const now = Date.now();
+    items.forEach(function (x) { if (!x || !x.id) return; const p = CHKQ.pin[code + '|' + x.id]; if (!p) return;
+      if (p.at === Infinity || t0 < p.at + 3000) x.chk = p.v;   /* 保存中か、保存が 済む 前に 読み始めた 一覧 → 画面の 印が 正 */
+      else if (now - p.at > 600000) delete CHKQ.pin[code + '|' + x.id]; });
+  }
+  function chkLeftMsg(code) {
+    if (code !== S.code) return; const n = CHKQ.left[code] || 0;
+    if (n) dcMsg('確認済を 保存して います…（あと ' + n + '枚。続けて 押せます）');
+  }
+  function chkBackMsg(code, why) { if (why) CHKQ.why = why; dcMsg('確認済の 保存が できず、' + CHKQ.back[code] + '枚を 元に 戻しました。' + (CHKQ.why || '') + '（もう一度 押して ください）', true); }
   function docsCheck(list, on, all) {
     const ids = {}; list.forEach(function (x) {
       if (all && x.set && x.setOf > 1) (S.docs || []).forEach(function (y) { if (y.set === x.set) ids[y.id] = 1; });
       ids[x.id] = 1;
     });
     const keys = Object.keys(ids); if (!keys.length) return;
-    const was = {}; keys.forEach(function (id) { const d = docOf(id); if (d) { was[id] = d.chk || ''; d.chk = on ? '…' : ''; } });
-    dChkPaint(keys);
-    gs('workCheck', S.code, keys, !!on).then(function (r) {
-      const m = (r && r.chk) || {}; keys.forEach(function (id) { const d = docOf(id); if (d) d.chk = id in m ? m[id] : (on ? d.chk : ''); });
-      dChkPaint(keys);
-      dcMsg(on ? keys.length + '枚を 確認済にしました。' : keys.length + '枚の 確認済を外しました。');
+    const code = S.code, pend = CHKQ.pend[code] || (CHKQ.pend[code] = {});
+    if (!CHKQ.busy[code] && !CHKQ.left[code]) CHKQ.back[code] = 0;
+    keys.forEach(function (id) {
+      const d = docOf(id), k = code + '|' + id, p = CHKQ.pin[k];
+      const was = p && p.at === Infinity ? p.was : (d ? d.chk || '' : '');
+      const v = on ? (d && d.chk && d.chk !== '…' ? d.chk : '…') : '';
+      if (d) d.chk = v;
+      if (!(id in pend)) CHKQ.left[code] = (CHKQ.left[code] || 0) + 1;
+      CHKQ.pin[k] = { on: !!on, v: v, at: Infinity, was: was }; pend[id] = !!on;
+    });
+    dChkPaint(keys); chkLeftMsg(code);
+    chkPump(code);
+  }
+  function chkPump(code) {
+    if (CHKQ.busy[code]) return;
+    const p = CHKQ.pend[code] || {}, ids = Object.keys(p); if (!ids.length) return;
+    CHKQ.busy[code] = 1; CHKQ.pend[code] = {};
+    const onL = ids.filter(function (id) { return p[id]; }), offL = ids.filter(function (id) { return !p[id]; });
+    const fin = function () { CHKQ.busy[code] = 0; if (Object.keys(CHKQ.pend[code] || {}).length) chkPump(code); };
+    chkSend(code, onL, true, 0).then(function () { return chkSend(code, offL, false, 0); }).then(fin, fin);
+  }
+  function chkSend(code, ids, on, n) {
+    if (!ids.length) return Promise.resolve();
+    const later = function (id) { return id in (CHKQ.pend[code] || {}); };   /* 送って いる 間に また 押された → あとの ほうが 正 */
+    const done = function () { CHKQ.left[code] = Math.max(0, (CHKQ.left[code] || 0) - 1); };   /* 送った 1件ずつ 数を 減らす（また 押された 分は 別に 数えて ある） */
+    return gsKeep('workCheck', [code, ids.slice(0, 1000), on]).then(function (r) {
+      const m = (r && r.chk) || {}, now = Date.now();
+      ids.forEach(function (id) {
+        const k = code + '|' + id, p = CHKQ.pin[k]; done(id);
+        if (!p || later(id) || p.on !== on) return;
+        p.v = id in m ? m[id] : (on ? p.v : ''); p.at = now;
+        if (code === S.code) { const d = docOf(id); if (d) d.chk = p.v; }
+      });
+      if (code === S.code) { dChkPaint(ids.filter(docOf)); if (CHKQ.left[code]) chkLeftMsg(code); else if (CHKQ.back[code]) chkBackMsg(code, ''); else dcMsg('確認済を 保存しました。'); }
     }, function (e) {
-      keys.forEach(function (id) { const d = docOf(id); if (d) d.chk = was[id]; }); dChkPaint(keys);
-      dcMsg('確認済の印を付けられませんでした。' + e.message, true);
+      if (n < 4 && !/事務所の人|ログイン|権限|見つかりません/.test(e.message)) {   /* 順番待ち（ロック）・同時に 走りすぎ などは 少し 待って 送り直す */
+        return new Promise(function (ok) { setTimeout(ok, 3000 * (n + 1)); }).then(function () { ids.filter(later).forEach(done); return chkSend(code, ids.filter(function (id) { return !later(id); }), on, n + 1); });
+      }
+      let back = 0;
+      ids.forEach(function (id) {
+        const k = code + '|' + id, p = CHKQ.pin[k]; done(id);
+        if (!p || later(id) || p.on !== on) return;
+        delete CHKQ.pin[k]; back++;
+        if (code === S.code) { const d = docOf(id); if (d) d.chk = p.was; }
+      });
+      CHKQ.back[code] = (CHKQ.back[code] || 0) + back;
+      if (code === S.code) { dChkPaint(ids.filter(docOf)); chkBackMsg(code, e.message); }
     });
   }
   /* ★ 対象外（2026-10-28）：仕訳化・AI下書きの対象から外す／対象に戻す。回収資料には残し、印刷・PDF にも入る。
