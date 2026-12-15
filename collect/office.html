@@ -18,7 +18,7 @@
 <meta name="apple-mobile-web-app-title" content="Ism agent 事務所">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#0F6E5C">
-<script>window.__PAGE_VER=1797293684;</script>
+<script>window.__PAGE_VER=1797296541;</script>
 <!-- ==================================================================
      事務所の画面（パソコン・スマホ）。1枚で2つの開き方をする：
        アプリ … https://ishii-office.github.io/apps/collect/office.html
@@ -18559,7 +18559,7 @@
         const cs = COLS.filter(function (k) { return hd[k] != null; });
         const out = [], subs = {}, seen = {}; let acc = null;
         rows.forEach(function (a) {
-          const m0 = a[0].s.match(/^\((\d{1,6})\)\s*(.*)$/); if (!m0 || a[0].x > 60) return;
+          const m0 = a[0].s.match(/^\(\s*(\d{1,6}|[A-Z]{1,3})\s*\)\s*(.*)$/); if (!m0 || a[0].x > 60) return;   /* S1215-細谷-01 口座の 印は 数字（01）でも 英字（A・Z）でも */
           const nums = {}, nm = [m0[2]];
           a.slice(1).forEach(function (x) { if (NUM.test(x.s) && x.x + x.w > hd['前月末'] - 40) { const r = x.x + x.w - off; let best = '', bd = 1e9; cs.forEach(function (k) { const dd = Math.abs(hd[k] - r); if (dd < bd) { bd = dd; best = k; } }); if (bd < 30 && !(best in nums)) nums[best] = Number(x.s.replace(/,/g, '')); } else if (!NUM.test(x.s)) nm.push(x.s); });
           const name = nm.join(' ').replace(/\(\s*△\s*\)/g, '').replace(/\s+/g, ' ').trim();
@@ -18601,7 +18601,7 @@
         if (!hd) throw new Error('FX の 勘定科目残高推移表の PDF の 月の 見出しが 読めません');
         const AMT = /^-?[\d,]+$/, out = [], subs = {}, seen = {}, kv = {}; let acc = null;
         rows.forEach(function (a) {
-          const m0 = a[0].s.match(/^\((\d{1,6})\)\s*(.*)$/); if (!m0 || a[0].x > 60) return;
+          const m0 = a[0].s.match(/^\(\s*(\d{1,6}|[A-Z]{1,3})\s*\)\s*(.*)$/); if (!m0 || a[0].x > 60) return;   /* S1215-細谷-01 口座の 印は 数字（01）でも 英字（A・Z）でも */
           const v = {}, nm = [m0[2]];
           a.slice(1).forEach(function (x) { if (AMT.test(x.s)) { const r = x.x + x.w - 16; let best = -1, bd = 1e9; hd.forEach(function (h, i) { const d = Math.abs(h.c - r); if (d < bd) { bd = d; best = i; } }); if (bd < 41 && !(hd[best].ym in v)) v[hd[best].ym] = Number(x.s.replace(/,/g, '')); } else if (!/^-?[\d,]*\.\d*$/.test(x.s)) nm.push(x.s); });
           const name = nm.join(' ').replace(/\(\s*△\s*\)/g, '').replace(/\s+/g, ' ').trim();
