@@ -18,7 +18,7 @@
 <meta name="apple-mobile-web-app-title" content="Ism agent 事務所">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#0F6E5C">
-<script>window.__PAGE_VER=1797384355;</script>
+<script>window.__PAGE_VER=1797387581;</script>
 <!-- ==================================================================
      事務所の画面（パソコン・スマホ）。1枚で2つの開き方をする：
        アプリ … https://ishii-office.github.io/apps/collect/office.html
@@ -24790,6 +24790,15 @@ function mapStaffToEmps(staff){
        *   FX の 複合仕訳は 1行目に 借方（長期借入金 157,000）と 貸方の 合計（普通預金 407,076）が 並ぶ。前は 1行目を 借方の 金額で 両側に 読み、
        *   普通預金の 貸方が 157,000 しか 入らず 差の 250,076 が 普通預金に 残って いた。借方と 貸方の 金額が ちがう 行は 片側ずつ 2行に 分ける */
       const da = num(g(r, C.dr.a)), ca = num(g(r, C.cr.a));
+      /* ★★★ S1216-林-02（2026-12-16 林「さっきまで 合っていた ものが 全て ズレた」・606 の 2025年7〜9月の 仕訳帳）：
+       *   FX の 複合仕訳の 2行め 以降に「借方 2117 2,042／貸方 1113 0円」の ように、相手の 科目コードは あるのに 金額が 0円 の 行が ある。
+       *   前は 0円の 側も 借方の 金額で 数え、貸方に 2,042円 多く 入って 資産と 負債・純資産が 合わなく なって いた。0円の 側は 入れない（片側だけの 行に する） */
+      if (C.dr.a >= 0 && C.cr.a >= 0 && o.drCode && o.crCode && !Math.round(da) !== !Math.round(ca)) {
+        const v = Math.round(da) ? da : ca, q = Object.assign({}, o, { amount: Math.abs(v) });
+        if (Math.round(da)) { q.crCode = ''; q.cr = ''; q.crSub = ''; q.crTax = ''; } else { q.drCode = ''; q.dr = ''; q.drSub = ''; q.drTax = ''; }
+        if (v < 0) [['drCode', 'crCode'], ['dr', 'cr'], ['drSub', 'crSub'], ['drTax', 'crTax']].forEach(function (p) { const t = q[p[0]]; q[p[0]] = q[p[1]]; q[p[1]] = t; });
+        out.push(q); return;
+      }
       if (C.dr.a >= 0 && C.cr.a >= 0 && da && ca && Math.round(da) !== Math.round(ca) && o.drCode && o.crCode) {
         const one = function (side, v) {
           const q = Object.assign({}, o, { amount: Math.abs(v) });
