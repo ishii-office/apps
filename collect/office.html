@@ -18,7 +18,7 @@
 <meta name="apple-mobile-web-app-title" content="Ism agent 事務所">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#0F6E5C">
-<script>window.__PAGE_VER=1797392905;</script>
+<script>window.__PAGE_VER=1797410520;</script>
 <!-- ==================================================================
      事務所の画面（パソコン・スマホ）。1枚で2つの開き方をする：
        アプリ … https://ishii-office.github.io/apps/collect/office.html
@@ -2158,6 +2158,7 @@
   @media (max-width: 700px) { .awscrl { display: none; } } @container (max-width: 520px) { .awscrl { display: none; } }
   @container (max-width: 520px) { .awtbl { table-layout: auto; min-width: 0; } .awtbl thead { display: none; } .awtbl tr { display: block; border: 1px solid #B9C6BF; border-radius: 10px; margin: 0 0 8px; overflow: hidden; } .awtbl td { display: block; border: 0; border-bottom: 1px solid #DCE3DF; padding: 5px 10px; position: static; } .awtbl td:last-child { border-bottom: 0; } .awtbl td::before { content: attr(data-h) '：'; font-size: 12px; color: #6B675C; display: block; } .awtbl td:first-child { background: #EEF3F0; } .awtbl td:first-child::before { display: none; } .awops { flex-direction: row; flex-wrap: wrap; } }
   .soprp { display: inline-block; margin: 1px 3px 1px 0; border-radius: 6px; padding: 1px 6px; font-size: 12px; background: #F3E7E4; color: #8A3B2E; white-space: nowrap; } .soprp.on { background: #DDF1E6; color: #1E6B45; }
+  .soacc { font-weight: 700; } .soacc.ok { color: #1E8E5A; } .soacc.ng { color: #B3261E; }
   .sotag { display: inline-block; border-radius: 999px; padding: 2px 10px; font-size: 12.5px; font-weight: 700; } .sotag.grad { background: #1E8E5A; color: #fff; } .sotag.near { background: #FFF1CC; color: #7A5200; } .sotag.yet { background: #E4E9E7; color: #44524E; } .sotag.late { background: #B3261E; color: #fff; } .sotag.pub { background: #1E8E5A; color: #fff; } .sotag.draft, .sotag.saved { background: #FFF1CC; color: #7A5200; } .sotag.none { background: #E4E9E7; color: #44524E; }
   .sotbl tr.lbed td { background: #F7FBFA; white-space: normal; padding: 10px; } .lbed input, .lbed textarea { display: block; width: 100%; box-sizing: border-box; font: inherit; padding: 8px 10px; border: 1px solid #B5C7C1; border-radius: 8px; } .lbed textarea { min-height: 15em; line-height: 1.7; margin: 6px 0; }
   #pgView { flex-wrap: wrap; max-width: 100%; } @media (max-width: 560px) { #pgView button { font-size: 13px; padding: 6px 8px; } .sosum > div { padding: 6px 10px; } .sosum > div b { font-size: 18px; } }
@@ -3833,7 +3834,7 @@
     </div>
     <p class="note">顧問先から聞いたこと・事務所で気づいたことを 1件ずつ書いてください。マスターが確かめて AI（Claude Code）に渡し、直ったら 書いた人に知らせます。<b>AI はこの文だけを読んで直します</b>。「どこで・何をしたら・どうなって・どうなってほしいか」をそのまま書いてください（右の例文を見ながら）。</p>
     <div id="kzNamesTop"></div>
-    <details class="kzstats" id="kzBoss" hidden><summary>🤖 エージェントからの［所長］の学び（事務所の考え方を 変える案）</summary><div id="kzBossBody" class="note">読み込み中…</div></details>
+    <details class="kzstats" id="kzBoss" hidden><summary>🤖 エージェントからの 事務所の 標準の 候補・［所長］の学び（事務所の考え方を 変える案）</summary><div id="kzBossBody" class="note">読み込み中…</div></details>
     <details class="kzstats" id="kzStats" open><summary>📊 改善と効率化の集計（直近30日・勤務評定の目安）</summary><div id="kzStatsBody" class="note">読み込み中…</div></details>
     <div class="kzmine" id="kzMine" hidden></div>
     <details class="kzstats" id="kzdBox" hidden><summary>🎙 会話に 出た 改善要望の 下書き（議事録から）</summary><div id="kzdList"></div></details>
@@ -12022,14 +12023,17 @@
   /* ★ ロードマップ 6（2026-12-14）任せる 準備：仕訳の 決まり（辞書・AI ルール・手順書）・取引先の 辞書・資料の 集め方（必要資料）。そろった ものは 緑 */
   function soPrep(p) { p = p || {}; const t = function (on, lab, tip) { return '<span class="soprp' + (on ? ' on' : '') + '" title="' + esc(tip) + '">' + (on ? '✓' : '・') + lab + '</span>'; };
     return t(p.kimari, '決まり', '仕訳の 決まり ' + (p.kimari || 0) + '（仕訳辞書・AI ルール・処理手順書' + (p.tejun ? 'あり' : 'なし') + '）') + t(p.jisho, '辞書', '取引先の 辞書 ' + (p.jisho || 0) + '件') + t(p.atsume, '集め方', '資料の 集め方（必要資料）' + (p.atsume || 0) + '件'); }
+  /* ★ 2026-12-16 エージェントの 正確さ（そのまま 通った 割合・直近 3か月）。数えた 伝票が 無ければ —（読むだけ） */
+  function accTip(a) { return '伝票 ' + a.n + '枚：そのまま ' + a.pass + '・直した ' + a.edited + '・消した ' + a.deleted + (a.added ? '・FX に だけ ある ' + a.added : '') + (a.fx ? '（FX と くらべた 月 ' + a.fx + '）' : '（元帳チェックで くらべた）'); }
+  function soAcc(a) { if (!a || a.rate == null) return '<span title="エージェントの 伝票が まだ ありません">—</span>'; return '<span class="soacc' + (a.rate >= 98 ? ' ok' : a.rate < 80 ? ' ng' : '') + '" title="' + esc(accTip(a)) + '">' + a.rate + '%</span>'; }
   function soDraw() { const r = SO.r, w = $('soOut'), cl = pgClients(); if (!r) return; const rows = r.rows.filter(function (x) { return !cl[x.code] || mineOk(cl[x.code]); }), c = { grad: 0, near: 0, yet: 0, late: 0, noDue: 0, min: 0 };
     rows.forEach(function (x) { c[x.st]++; if (x.late) c.late++; if (x.st !== 'grad' && !x.due) c.noDue++; c.min += (x.ms[0] || {}).min || 0; if (x.prep && x.prep.n === 3) c.prep = (c.prep || 0) + 1; });
     const box = function (cls, n, t) { return '<div' + (cls ? ' class="' + cls + '"' : '') + '><b>' + n + '</b>' + t + '</div>'; };
     $('soSum').innerHTML = box('', rows.length + '社', '記帳代行の 先') + box('ok', c.grad + '社', '🎓 卒業') + box('', c.near + '社', 'あと少し') + box('', c.yet + '社', 'これから') + box(c.prep === rows.length ? 'ok' : '', (c.prep || 0) + '社', '任せる 準備が そろった') + (c.late ? box('ng', c.late + '社', '期限を 過ぎた') : '') + (c.noDue ? box('ng', c.noDue + '社', '期限が まだ') : '') + box('', (Math.round(c.min / 6) / 10).toLocaleString('ja-JP') + '時間', mLab(r.sum.months[0]) + 'の 記帳の 時間');
     if (!rows.length) { w.innerHTML = '<div class="note">記帳代行の 先は ありません（マスターの 顧問先区分が「記帳代行」の 先が 並びます' + (r.sum.unset ? '。区分が 空の 先が ' + r.sum.unset + '社 あります' : '') + '）。</div>'; return; }
     const opts = function (cur) { const o = ['<option value="">（決める）</option>'], d = new Date(); let hit = !cur; for (let k = 0; k < 13; k++) { const t = new Date(d.getFullYear(), d.getMonth() + k, 1), v = t.getFullYear() + '-' + ('0' + (t.getMonth() + 1)).slice(-2); if (v === cur) hit = true; o.push('<option value="' + v + '"' + (v === cur ? ' selected' : '') + '>' + t.getFullYear() + '年' + (t.getMonth() + 1) + '月まで</option>'); } if (!hit) o.push('<option value="' + esc(cur) + '" selected>' + esc(cur.replace('-', '年')) + '月まで</option>'); return o.join(''); };
-    w.innerHTML = '<table class="sotbl"><thead><tr><th>顧問先</th><th>担当</th><th title="仕訳の 決まり・取引先の 辞書・資料の 集め方。そろうと 記帳を 仕組みに 任せられる">任せる 準備</th><th>仕組みで 回った 月</th><th class="num">記帳の 時間（月）</th><th class="num">月の 顧問料</th><th class="num">1時間あたり</th><th>卒業の 期限</th><th>いま</th></tr></thead><tbody>' + rows.map(function (x) {
-      return '<tr class="' + (x.st === 'grad' ? 'grad' : x.late ? 'late' : '') + '" data-so="' + esc(x.code) + '"><td class="nm"><button type="button" class="linkb" data-sogo="' + esc(x.code) + '" title="押すと この 先の 仕訳化へ">' + esc(x.code + ' ' + x.name) + '</button></td><td>' + esc(x.tanto || '—') + '</td><td class="soprep">' + soPrep(x.prep) + '</td><td>' + x.ms.slice().reverse().map(function (m) { return '<span class="sodot' + (m.ran ? ' on' : '') + '" title="' + (m.ran ? '元帳チェックまで 済み' : 'まだ') + '・記帳 ' + m.min + '分">' + mLab(m.ym) + '</span>'; }).join('') + '</td><td class="num">' + x.min + '分</td><td class="num">' + (x.fee ? soYen(x.fee) + '円' : '—') + '</td><td class="num">' + (x.perHour != null ? soYen(x.perHour) + '円' : '—') + '</td><td>' + (x.st === 'grad' ? '—' : '<select data-sodue="' + esc(x.code) + '" aria-label="卒業の 期限">' + opts(x.due) + '</select>') + '</td><td><span class="sotag ' + (x.late ? 'late' : x.st) + '">' + (x.st === 'grad' ? '🎓 卒業' : x.late ? '期限を 過ぎた（見直しの 候補）' : x.st === 'near' ? 'あと少し' : 'これから') + '</span></td></tr>'; }).join('') + '</tbody></table>';
+    w.innerHTML = '<table class="sotbl"><thead><tr><th>顧問先</th><th>担当</th><th title="仕訳の 決まり・取引先の 辞書・資料の 集め方。そろうと 記帳を 仕組みに 任せられる">任せる 準備</th><th>仕組みで 回った 月</th><th class="num" title="エージェントの 仕訳が そのまま 通った 割合（直近 3か月）。FX の 仕訳帳が 入った 月は FX と、まだの 月は 元帳チェックの 直しと くらべる。100% が 続けば 卒業に 近い（卒業の 判定には 使わない）">エージェントの 正確さ（直近3か月）</th><th class="num">記帳の 時間（月）</th><th class="num">月の 顧問料</th><th class="num">1時間あたり</th><th>卒業の 期限</th><th>いま</th></tr></thead><tbody>' + rows.map(function (x) {
+      return '<tr class="' + (x.st === 'grad' ? 'grad' : x.late ? 'late' : '') + '" data-so="' + esc(x.code) + '"><td class="nm"><button type="button" class="linkb" data-sogo="' + esc(x.code) + '" title="押すと この 先の 仕訳化へ">' + esc(x.code + ' ' + x.name) + '</button></td><td>' + esc(x.tanto || '—') + '</td><td class="soprep">' + soPrep(x.prep) + '</td><td>' + x.ms.slice().reverse().map(function (m) { return '<span class="sodot' + (m.ran ? ' on' : '') + '" title="' + (m.ran ? '元帳チェックまで 済み' : 'まだ') + '・記帳 ' + m.min + '分">' + mLab(m.ym) + '</span>'; }).join('') + '</td><td class="num">' + soAcc(x.acc) + '</td><td class="num">' + x.min + '分</td><td class="num">' + (x.fee ? soYen(x.fee) + '円' : '—') + '</td><td class="num">' + (x.perHour != null ? soYen(x.perHour) + '円' : '—') + '</td><td>' + (x.st === 'grad' ? '—' : '<select data-sodue="' + esc(x.code) + '" aria-label="卒業の 期限">' + opts(x.due) + '</select>') + '</td><td><span class="sotag ' + (x.late ? 'late' : x.st) + '">' + (x.st === 'grad' ? '🎓 卒業' : x.late ? '期限を 過ぎた（見直しの 候補）' : x.st === 'near' ? 'あと少し' : 'これから') + '</span></td></tr>'; }).join('') + '</tbody></table>';
     w.querySelectorAll('[data-sodue]').forEach(function (sel) { sel.onchange = function () { if (!sel.value) return; const code = sel.dataset.sodue; mtMsg('soMsg', '保存して います…'); gs('sotsuDue', code, sel.value).then(function (q) { SO.r = q; SO.at = Date.now(); try { lsSet('collect_sotsu_v1', JSON.stringify(q)); } catch (e) {} soDraw(); mtMsg('soMsg', '✓ 期限を 決めました'); }, function (e) { mtMsg('soMsg', e.message, 'err'); }); }; });
     w.querySelectorAll('[data-sogo]').forEach(function (b) { b.onclick = function () { if (setCode(b.dataset.sogo)) selectTab('In'); }; }); }
   $('soRe').addEventListener('click', function () { mtMsg('soMsg', '読み直して います…'); gs('sotsuBoard', true).then(function (r) { SO.r = r; SO.at = Date.now(); soDraw(); mtMsg('soMsg', '✓ ' + r.at + ' 時点'); }, function (e) { mtMsg('soMsg', e.message, 'err'); }); });
@@ -12733,6 +12737,7 @@
   /* ★ 結果と学び（2026-11-19・ロードマップ1・2）：学びは［はい］で 顧問先カルテへ（次の zip から エージェントに 渡る） */
   function agResDraw(r) {
     const w = $('agResBox'); w.textContent = '';
+    if ((r.acc || []).some(function (m) { return m.n; })) { const a0 = el('div', 'note agacc'); a0.textContent = '🎯 エージェントの 正確さ（そのまま 通った 割合）：' + r.acc.filter(function (m) { return m.n; }).map(function (m) { return Number(m.ym.slice(5)) + '月 ' + m.rate + '%（' + (m.src === 'fx' ? 'FX と' : '元帳チェック') + '・直した ' + m.edited + (m.deleted ? '・消した ' + m.deleted : '') + '／' + m.n + '枚）'; }).join('　'); a0.title = '直した 中身は FX の 仕訳帳を 取り込むと 次の zip の 過去の仕訳.csv に 入り、エージェントの 材料に なります'; w.appendChild(a0); }
     if (!(r.list || []).length) { w.appendChild(el('div', 'note', 'まだ 戻した結果が ありません。［⬆ できあがりを戻す］で zip を 戻すと ここに 出ます。')); return; }
     r.list.forEach(function (x, i) {
       const d = el('details'); if (i === 0) d.open = true;
@@ -12762,6 +12767,7 @@
         if (items.length) lw.appendChild(ok);
         d.appendChild(lw);
       }
+      agStdDraw(d, x);   /* ★★★ 2026-12-16 新しい取引の 先回り提案・残高合わせ・今月の学び・標準の候補 */
       if (x.karte) {
         sec(x.kartePending ? '📘 カルテの案（担当者の 承認待ち・承認するまで カルテには 入りません）' : '📘 カルテの案', x.karte);
         if (x.kartePending) {
@@ -12783,6 +12789,57 @@
       [['risk', x.risk, '🛡 標準保障額の下書き'], ['rating', x.rating, '🏦 格付けの下書き']].forEach(function (k) { if (!k[1]) return; sec(k[2], k[1]); const fb = el('button', 'dmon-b', '経営助言に入れる（' + k[2].slice(2, -4) + '）'); fb.type = 'button'; fb.title = '下書きを 経営助言の マスに 写します（直してから 入れる）'; fb.addEventListener('click', function () { kyFill(k[0], k[1]); }); d.appendChild(fb); }); sec('質問一覧', x.q); sec('カルテの案（AI の考え方タブで 貼って保存できます）', x.karte); sec('集計', x.sum);
       w.appendChild(d);
     });
+  }
+  /* ★★★ 2026-12-16（石井）：エージェントの 先回り提案。担当者は 案を 選ぶ（別の答え・理由 一言）→ 顧問先カルテに 残り 次の zip へ */
+  function agStdDraw(d, x) {
+    const box = function (t) { const b = el('div'); b.style.cssText = 'margin:8px 0;padding:8px;border:1px solid #cad8d0;border-radius:8px;background:#fafcfb'; b.appendChild(el('div', 'k', t)); d.appendChild(b); return b; };
+    const tx = x.newtx || [];
+    if (tx.length) {
+      const b = box('🆕 新しい取引の 提案（' + tx.length + '件・案を 選ぶと 顧問先カルテに 残り、次の zip から エージェントが 使います）');
+      tx.forEach(function (t, i) {
+        const pk = (x.picks || {})[String(i)], c = el('div'); c.style.cssText = 'margin:6px 0;padding:6px 8px;border-left:4px solid ' + (pk ? '#1f6a4c' : '#c8a24a') + ';background:#fff';
+        c.appendChild(el('div', null, (t.date ? t.date + '　' : '') + (t.desc || '') + (t.amount ? '　' + Number(t.amount).toLocaleString() + '円' : '') + (t.sure ? '　確からしさ ' + t.sure + '%' : '')));
+        if (t.ishii) { const w = el('div', null, '⚖ 税理士 石井の 確認が 要る'); w.style.cssText = 'color:#a11;font-weight:bold;font-size:13px'; c.appendChild(w); }
+        const nm = 'agtx_' + String(x.fid).slice(-8) + '_' + i;
+        (t.options || []).forEach(function (o, k) {
+          const lb = el('label', 'agrow'); lb.style.cssText = 'display:flex;gap:6px;align-items:flex-start;margin:3px 0';
+          const r = el('input'); r.type = 'radio'; r.name = nm; r.value = String(k); r.checked = pk ? (!pk.other && pk.journal === o.journal) : k === t.rec;
+          const tt = el('div'); tt.appendChild(el('div', null, (k === t.rec ? '★ おすすめ　' : '') + o.journal));
+          if (o.good || o.care) tt.appendChild(el('div', 'note', (o.good ? '良い：' + o.good : '') + (o.care ? '　注意：' + o.care : '')));
+          lb.appendChild(r); lb.appendChild(tt); c.appendChild(lb);
+        });
+        const lo = el('label', 'agrow'); lo.style.cssText = 'display:flex;gap:6px;align-items:center;margin:3px 0';
+        const ro = el('input'); ro.type = 'radio'; ro.name = nm; ro.value = '-1'; ro.checked = !!(pk && pk.other) || !(t.options || []).length;
+        const ot = el('input'); ot.placeholder = '別の 答え（例 借方 消耗品費 ／ 貸方 現金）'; ot.style.cssText = 'flex:1;min-width:12em'; if (pk && pk.other) ot.value = pk.journal;
+        ot.addEventListener('input', function () { if (ot.value.trim()) ro.checked = true; });
+        lo.appendChild(ro); lo.appendChild(ot); c.appendChild(lo);
+        if (t.why) c.appendChild(el('div', 'note', '理由：' + t.why));
+        (t.law || []).forEach(function (l) { const ln = el('div', 'note'); if (l.url) { const a = el('a', null, '📖 ' + (l.title || l.url)); a.href = l.url; a.target = '_blank'; a.rel = 'noopener'; ln.appendChild(a); } else ln.appendChild(document.createTextNode('📖 ' + l.title)); if (l.asof || l.point) ln.appendChild(document.createTextNode((l.asof ? '（' + l.asof + '時点）' : '') + (l.point ? '　' + l.point : ''))); c.appendChild(ln); });
+        const wy = el('input'); wy.placeholder = '理由を 一言（空でも よい）'; wy.style.cssText = 'width:100%;margin:4px 0'; if (pk) wy.value = pk.why || '';
+        c.appendChild(wy);
+        const ok = el('button', 'dmon-b', pk ? '選び直す' : 'この案に 決める'); ok.type = 'button';
+        const st = el('span', 'note', pk ? '　✓ 決めました（' + pk.who + '・' + pk.at + '）' : '');
+        ok.addEventListener('click', function () {
+          const sel = c.querySelector('input[name="' + nm + '"]:checked'); const ch = sel ? Number(sel.value) : -1;
+          if (ch < 0 && !ot.value.trim()) { dcMsg('案を 選ぶか、別の 答えを 書いてください。', true); return; }
+          ok.disabled = true; st.textContent = '　⟳ 保存中…';
+          gs('agentNewTxPick', S.code, x.fid, i, ch, ot.value.trim(), wy.value.trim()).then(function (rr) { x.picks = rr.picks || x.picks; ok.disabled = false; ok.textContent = '選び直す'; c.style.borderLeftColor = '#1f6a4c'; st.textContent = '　✓ 決めました（顧問先カルテに 残し、次の zip から 渡ります）'; }, function (e) { ok.disabled = false; st.textContent = '　✕ ' + e.message; st.style.color = '#a11'; });
+        });
+        const bw = el('div'); bw.appendChild(ok); bw.appendChild(st); c.appendChild(bw);
+        b.appendChild(c);
+      });
+    }
+    const bl = x.bal || [];
+    if (bl.length) {
+      const nd = bl.filter(function (r) { return r.diff && !r.fixed; }).length;
+      const b = box('⚖ 残高合わせ（' + (nd ? '差が ある 科目 ' + nd + '件' : 'ぜんぶ 合っています') + '）');
+      const tw = el('div'); tw.style.overflowX = 'auto'; const tb = el('table', 'stdt'); const h = el('tr'); ['科目', 'アプリの 残高', '証憑の 残高', '証憑', '差', ''].forEach(function (t) { h.appendChild(el('th', null, t)); }); tb.appendChild(h);
+      const yen = function (v) { return v == null ? '—' : Number(v).toLocaleString(); };
+      bl.forEach(function (r) { const tr = el('tr'); const bad = r.diff && !r.fixed; [r.acct, yen(r.ours), yen(r.proof), r.src || '', yen(r.diff), r.fixed ? '直した' : (bad ? '差あり' : '✓')].forEach(function (v) { const td = el('td', null, String(v)); if (bad) td.style.cssText = 'color:#a11;font-weight:bold'; tr.appendChild(td); }); tb.appendChild(tr); });
+      tw.appendChild(tb); b.appendChild(tw);
+    }
+    if (x.month) { const b = box('📚 今月の学び（教えの カードにも 入りました）'); const pre = el('pre'); pre.style.cssText = 'white-space:pre-wrap;font:inherit;font-size:13px;margin:4px 0;max-height:320px;overflow:auto'; pre.textContent = x.month; b.appendChild(pre); }
+    if ((x.stdc || []).length) box('🏛 事務所の 標準の 候補 ' + x.stdc.length + '件を 所長に 上げました（所長が［標準にする］を 押すと 全顧問先の エージェントに 効きます）');
   }
   function agResOpen() { if (window.drawHold_ && window.drawHold_('agResOpen', this, arguments, agResOpen)) return;   /* HOLD_DRAW */
     const w = $('agResBox'); w.hidden = false; $('dAgentRes').hidden = false; w.textContent = '読み込み中…';
@@ -12938,7 +12995,7 @@
   function ledStat() {
     const s = LED.d.stat, n = LED.d.slips.length, ok = LED.d.slips.filter(function (x) { return x.ok; }).length;
     $('ledTitle').textContent = '　' + S.code + '　' + LED.d.ym.replace('-', '年') + '月分';
-    $('ledStat').textContent = n ? '　✓ ' + ok + '／' + n + '枚・直した ' + s.edited + '枚・一致率 ' + s.match + '%' : '　エージェントの 伝票は まだ ありません（過去の 元帳だけ 見られます）';
+    $('ledStat').textContent = n ? '　✓ ' + ok + '／' + n + '枚・直した ' + s.edited + '枚・一致率 ' + s.match + '%' + (s.acc && s.acc.rate != null && s.acc.src === 'fx' ? '・FX と くらべて そのまま 通った ' + s.acc.rate + '%（直した ' + s.acc.edited + '・消した ' + s.acc.deleted + (s.acc.added ? '・FX に だけ ' + s.acc.added : '') + '）' : '') : '　エージェントの 伝票は まだ ありません（過去の 元帳だけ 見られます）';
     $('ledExp').disabled = !(n && ok === n);
   }
   function ledCr() {
@@ -15631,7 +15688,26 @@
   /* ★ 141（2026-11-19）：エージェントが［所長］と付けた学び。所長が 考え方の文書へ 入れるか 決める */
   function kzBossDraw(r) {
     const w = $('kzBossBody'); w.textContent = '';
-    if (!(r.list || []).length) { w.appendChild(el('div', 'note', 'いまは ありません。')); return; }
+    /* ★★★ 2026-12-16 事務所の 標準の 候補（所長は 確かめて 押すだけ。押した ものだけ 全顧問先の エージェントに 効く） */
+    const sd = r.std || [];
+    if (sd.length || r.stdN) {
+      w.appendChild(el('div', 'k', '🏛 事務所の 標準の 候補（' + sd.length + '件・いま 標準 ' + (r.stdN || 0) + '件）'));
+      sd.forEach(function (x) {
+        const c = el('div'); c.style.cssText = 'margin:6px 0;padding:6px 8px;border-left:4px solid #c8a24a;background:#fff';
+        c.appendChild(el('div', 'note', x.at + '・' + x.code + '・' + x.ym + '分・' + x.who + (x.from ? '・もと：' + x.from : '')));
+        const ti = el('input'); ti.value = x.title; ti.style.cssText = 'width:100%;font-weight:bold'; c.appendChild(ti);
+        const ru = el('textarea'); ru.value = x.rule; ru.rows = 3; ru.style.cssText = 'width:100%'; c.appendChild(ru);
+        if (x.why) c.appendChild(el('div', 'note', '理由：' + x.why));
+        [['標準にする', 1], ['しない', 0]].forEach(function (b) {
+          const bt = el('button', b[1] ? 'dmon-b' : 'dmon-b ghost', b[0]); bt.type = 'button';
+          bt.addEventListener('click', function () { bt.disabled = true; gs('agentStdDecide', x.k, b[1], ti.value.trim(), ru.value.trim()).then(kzBossDraw, function (e) { bt.disabled = false; c.appendChild(el('div', 'note', e.message)); }); });
+          c.appendChild(bt);
+        });
+        w.appendChild(c);
+      });
+      if (!sd.length) w.appendChild(el('div', 'note', 'いまは 候補は ありません。'));
+    }
+    if (!(r.list || []).length) { w.appendChild(el('div', 'note', '［所長］の学びは いまは ありません。')); return; }
     w.appendChild(el('div', 'note', '入れるなら Claude Code で「事務所の考え方（docs/仕訳エージェント_事務所の考え方.md）に ◯◯ を足して」と頼み、［考え方に入れた］を押す。入れないものは［入れない］。'));
     r.list.forEach(function (x) {
       const row = el('div', 'agrow');
