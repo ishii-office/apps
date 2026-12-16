@@ -18,7 +18,7 @@
 <meta name="apple-mobile-web-app-title" content="Ism agent 事務所">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#0F6E5C">
-<script>window.__PAGE_VER=1797387581;</script>
+<script>window.__PAGE_VER=1797392905;</script>
 <!-- ==================================================================
      事務所の画面（パソコン・スマホ）。1枚で2つの開き方をする：
        アプリ … https://ishii-office.github.io/apps/collect/office.html
@@ -20979,6 +20979,11 @@
     if (g.ng) return { bad: true, t: '⚠ 字に できませんでした（' + (g.at || '') + '）：' + g.ng + '。下の［🎧 もう一度 字に する（Gemini）］を 押して ください。' };
     if (g.lost) return { bad: false, t: '字に なって いません。見回り（10分おき）が 見つけて Gemini に 頼み直します（押さなくて よい。急ぐ ときは 下の［🎧 もう一度 字に する（Gemini）］）。' };   /* ★ S1214-15 もれは 見回りが 拾う */
     if (g.nokey) return { bad: true, t: '⚠ Gemini の 鍵が 入って いないので、字に できません（所長が 受け口の 枠で 入れます）。録音は 残って います。' };
+    /* ★★★ 2026-12-16（石井「きのう 入れた 録音が 昼に なっても『字に しています』の まま」）：長く 待って いる ときは 理由と 次の 一手 */
+    const now = Date.now(), hm = function (ms) { const d = new Date(ms); return (d.getMonth() + 1) + '/' + d.getDate() + ' ' + d.getHours() + ':' + ('0' + d.getMinutes()).slice(-2); };
+    if (g.q && g.beat && now - g.beat > 40 * 60000) return { bad: true, t: '⚠ 見回り（文字起こし）が 止まって いる ようです（最後に 動いたのは ' + hm(g.beat) + '）。下の［🎧 字に して います（もう一度 頼む）］を 押すと、見回りを 待たずに いま Gemini に 送ります。' };
+    if (g.q && now - g.q > 40 * 60000) return { bad: false, t: 'まだ Gemini に 送る 順番を 待って います（' + hm(g.q) + ' から）。下の［🎧 字に して います（もう一度 頼む）］で いま 送れます。' };
+    if (g.sent && now - g.sent > 2 * 3600e3) return { bad: false, t: 'Gemini に 頼んで（' + hm(g.sent) + '）まだ 返って きません' + (g.st ? '（Gemini の ようす：' + String(g.st).replace(/^(JOB_STATE_|BATCH_STATE_)/, '') + '）' : '') + '。Gemini の 混み具合で 遅れる ことが あります（ふつうは 翌朝まで）。26時間 たっても 返らなければ 見回りが ひとりでに 頼み直します（押さなくて よい）。' };
     return { bad: false, t: '録音を 字に しています（Gemini。数分〜翌朝）。' };
   }
   function mnvOpenItem(x) { MNV_SEL = x.id; if (MN_R) mnvDraw(MN_R); const t = ($('mnvDraft') && $('mnvDraft').firstChild) ? $('mnvDraft') : $('mnvNotes'); if (t) t.scrollIntoView({ block: 'start' }); }
