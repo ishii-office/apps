@@ -18,7 +18,7 @@
 <meta name="apple-mobile-web-app-title" content="Ism agent 事務所">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#0F6E5C">
-<script>window.__PAGE_VER=1797480563;</script>
+<script>window.__PAGE_VER=1797490659;</script>
 <!-- ==================================================================
      事務所の画面（パソコン・スマホ）。1枚で2つの開き方をする：
        アプリ … https://ishii-office.github.io/apps/collect/office.html
@@ -8530,7 +8530,13 @@
   function tbYmNext(m) { const d = new Date(Number(m.slice(0, 4)), Number(m.slice(5)), 1); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2); }
   $('tbImpB').addEventListener('click', function () { if (!$('tbImp').hidden) tbSrcLoad(); });
   /* ★★★ 2026-11-29（石井）③ 口座別の 期首 */
+  /* ★★ S1217-柳田-01（2026-12-17 柳田「5月分末の 口座別を 入れたら 一瞬 黄色に なって すぐ 期首の 空の 欄に 戻った」）：
+   *   裏の 読み直し（顧問先の データ・タブを 開いた とき）が 保存 前の 黄色の 値・保存の 最中を 描き直して 消して いた。
+   *   読み直しは 返事が 来た ときに 見て、保存中・まだ 保存して いない 値（黄色・手で 打った）が あれば 描き直さない（顧問先が 変われば 描く） */
+  const TBSUB = { code: '', dirty: false, busy: false };
+  function tbSubReload(code) { gs('tbSubOpenGet', code).then(function (r) { if (code !== S.code) return; if (TBSUB.code === code && (TBSUB.busy || TBSUB.dirty) && !TBSUB_PEND) return; tbSubDraw(r); }, function (e) { $('tbSubMsg').textContent = e.message; }); }
   function tbSubDraw(r) {
+    TBSUB.code = S.code; TBSUB.dirty = false;
     const w = $('tbSubList'); w.textContent = '';
     if (!r.open) { w.appendChild(el('div', 'note', '先に 期首の 試算表（か 推移表）を 入れてください。')); return; }
     if (!r.list.length) { w.appendChild(el('div', 'note', '口座（補助）の ある 科目は まだ ありません（過去の仕訳を 入れると 出ます）。')); return; }
@@ -8541,7 +8547,9 @@
         const row = el('div', 'bar'); row.dataset.key = x.key;
         row.appendChild(el('span', 'note', x.sub + ' ' + x.name));
         const inp = el('input'); inp.inputMode = 'numeric'; inp.style.width = '10em'; inp.placeholder = x.auto ? '（口座 1つ：科目の 期首）' : '金額'; inp.value = x.in != null ? x.in : ''; row.appendChild(inp);
-        const sel = document.createElement('select'); sel.innerHTML = opt; sel.value = x.ym || ''; row.appendChild(sel);
+        const sel = document.createElement('select'); sel.innerHTML = opt;
+        if (x.ym && !sel.querySelector('option[value="' + x.ym + '"]')) { const o = document.createElement('option'); o.value = x.ym; o.textContent = perLabel(x.ym) + '末の 残高'; sel.appendChild(o); }   /* ★ S1217-柳田-01 保存した 月末が 選びに 無くても 期首に 見せない */
+        sel.value = x.ym || ''; row.appendChild(sel);
         if (x.v != null) row.appendChild(el('span', 'note', '→ 期首 ' + x.v.toLocaleString() + '円'));
         d.appendChild(row);
       });
@@ -8570,7 +8578,7 @@
         const inp = row.querySelector('input'), sel = row.querySelector('select');
         inp.value = String(v); inp.classList.add('fxfill');
         if (ym && !sel.querySelector('option[value="' + ym + '"]')) { const o = document.createElement('option'); o.value = ym; o.textContent = perLabel(ym) + '末の 残高'; sel.appendChild(o); }
-        sel.value = ym; n++;
+        sel.value = ym; n++; TBSUB.dirty = true;
         const nm = hit ? String(hit.name).replace(/\s/g, '') : '', an = String(x.name).replace(/\s/g, '');
         if (hit && nm && nm !== an && an.indexOf(nm) !== 0) {   /* 推移表は 名前が 途中で 切れる（はじめが 同じなら 同じ 口座） */ let sp = row.querySelector('.fxname'); if (!sp) { sp = el('span', 'note fxname'); row.appendChild(sp); } sp.textContent = '（PDF の 名前：' + hit.name + '）'; }
       });
@@ -8599,11 +8607,13 @@
     }).catch(function (e) { fxSt($('tbSubDrop'), '⚠ ' + e.message, 'err'); $('tbSubMsg').textContent = e.message; });
   }
   /* 箱を 開くと（toggle で）読み直して 欄に 入れる。開いて いれば 読み直すだけ（2回 描くと 入れた 値が 消える） */
-  function tbSubShow(P) { TBSUB_PEND = P; const b = $('tbSubBox'); if (!b.open) { b.open = true; return; } gs('tbSubOpenGet', S.code).then(tbSubDraw, function (e) { $('tbSubMsg').textContent = e.message; }); }
+  function tbSubShow(P) { TBSUB_PEND = P; const b = $('tbSubBox'); if (!b.open) { b.open = true; return; } const code = S.code; gs('tbSubOpenGet', code).then(function (r) { if (code === S.code && TBSUB_PEND === P) tbSubDraw(r); }, function (e) { $('tbSubMsg').textContent = e.message; }); }
+  $('tbSubList').addEventListener('input', function () { TBSUB.dirty = true; });   /* 手で 打った 値も 読み直しで 消さない */
+  $('tbSubList').addEventListener('change', function () { TBSUB.dirty = true; });
   fxZone($('tbSubDrop'), tbSubPdf);
   $('tbSubIn').addEventListener('change', function () { const fs = Array.prototype.slice.call(this.files || []); this.value = ''; if (fs.length) tbSubPdf(fs); });
   window.tbSubPdf = tbSubPdf;
-  window.tbSubLoad = function () { if (S.code) gs('tbSubOpenGet', S.code).then(tbSubDraw, function (e) { $('tbSubMsg').textContent = e.message; }); };   /* ★ S1216-細谷-04 */
+  window.tbSubLoad = function () { if (S.code) tbSubReload(S.code); };   /* ★ S1216-細谷-04 */
   /* ★★ S1209-柳田-12（2026-12-09 柳田「FX の PDF 取込方法 ボタンを 作って、推移表の PDF の 出し方も 確認 できるように」）：
    *   FX の［勘定科目残高等の印刷］の 出し方を 1か所（FXPDF_HOW）に。期首の 入れ口・口座別の 欄の［📄 FX の PDF 取込方法］で 開く */
   const FXPDF_HOW = '<div class="fxmock" aria-hidden="true"><div class="fxbar"><span>☰ ホーム ＞ 勘定科目残高等の印刷</span><span class="fxic"><i>PDF</i><i>印刷</i></span></div><div class="fxsub">［勘定科目残高］［勘定科目残高推移表］の タブ</div></div>' +
@@ -8615,12 +8625,12 @@
     '<table><tr><td>タブ</td><td class="on">［勘定科目残高推移表］</td></tr><tr><td>出力帳表</td><td class="on">勘定科目残高推移表(内訳方式)</td></tr><tr><td>出力科目</td><td>☑ 貸借対照表　☑ 損益計算書　☑ 製造原価報告書</td></tr><tr><td>出力期間</td><td>期首の 月 〜 いまの 月（例 2025年09月 〜 2026年08月）</td></tr><tr><td>0円行の印刷</td><td>しない</td></tr><tr><td>集計方法</td><td>累計残高</td></tr><tr><td>対比項目</td><td>前年比</td></tr><tr><td>内訳表示科目</td><td class="on">☑ 口座別管理</td></tr><tr><td>印刷形式</td><td class="on">12か月推移(A3)</td></tr><tr><td>出し方</td><td>右下の［PDF］</td></tr></table>' +
     '<p>入れる 先：<b>「✍ 口座別の 残高を 分ける」</b> に 貸借対照表の PDF（12か月の うち 土台の 月末が あれば その 月、無ければ いちばん 新しい 月末を 使う）。<b>試算表の［🔍 FX と 照合］</b> に 3つ まとめて 入れれば 12か月を 科目 × 月で くらべる。※ 推移表は 期首の 入れ口には 入れません（そこは ① の 勘定科目残高）</p>';
   document.querySelectorAll('.fxpdfb').forEach(function (b) { b.addEventListener('click', function () { const bx = b.closest('.fxdrop, .bar').nextElementSibling; if (!bx || !bx.classList.contains('fxpdfhow')) return; if (!bx.innerHTML) bx.innerHTML = FXPDF_HOW; bx.hidden = !bx.hidden; b.setAttribute('aria-expanded', String(!bx.hidden)); }); });
-  $('tbSubBox').addEventListener('toggle', function () { if (this.open && S.code) gs('tbSubOpenGet', S.code).then(tbSubDraw, function (e) { $('tbSubMsg').textContent = e.message; }); });
+  $('tbSubBox').addEventListener('toggle', function () { if (this.open && S.code) tbSubReload(S.code); });
   $('tbSubB').addEventListener('click', function () {
     if (!S.code) return; const list = [];
     $('tbSubList').querySelectorAll('[data-key]').forEach(function (r) { list.push({ key: r.dataset.key, v: r.querySelector('input').value, ym: r.querySelector('select').value }); });
-    const b = this; b.disabled = true; $('tbSubMsg').textContent = '保存しています…';
-    gs('tbSubOpenSave', S.code, list).then(function (r) { b.disabled = false; tbSubDraw(r); const au = TBSUB_AUTO; TBSUB_AUTO = 0; $('tbSubMsg').textContent = au ? '✓ 口座の 合計が 科目と ぜんぶ 合ったので、口座 ' + au + '件を そのまま 保存しました。試算表の 口座別に 入ります（確かめる 所は ありません）。' : '保存しました。試算表の 口座別に 入ります。'; if (au) fxSt($('tbSubDrop'), $('tbSubMsg').textContent, 'ok'); try { tbLoad(); } catch (e) {} }, function (e) { b.disabled = false; TBSUB_AUTO = 0; $('tbSubMsg').textContent = e.message; });
+    const b = this, code = S.code; b.disabled = true; TBSUB.busy = true; $('tbSubMsg').textContent = '保存しています…'; if (TBSUB_AUTO) fxSt($('tbSubDrop'), '⟳ 口座の 合計が 科目と ぜんぶ 合ったので 保存して います…（そのまま お待ち ください）');
+    gs('tbSubOpenSave', code, list).then(function (r) { b.disabled = false; TBSUB.busy = false; if (code !== S.code) { TBSUB_AUTO = 0; return; } tbSubDraw(r); const au = TBSUB_AUTO; TBSUB_AUTO = 0; $('tbSubMsg').textContent = au ? '✓ 口座の 合計が 科目と ぜんぶ 合ったので、口座 ' + au + '件を そのまま 保存しました。試算表の 口座別に 入ります（確かめる 所は ありません）。' : '保存しました。試算表の 口座別に 入ります。'; if (au) fxSt($('tbSubDrop'), $('tbSubMsg').textContent, 'ok'); try { tbLoad(); } catch (e) {} try { if (window.tbSrcLoad) window.tbSrcLoad(); } catch (e) {} }, function (e) { b.disabled = false; TBSUB.busy = false; TBSUB_AUTO = 0; $('tbSubMsg').textContent = '⚠ 保存できませんでした：' + e.message + '（黄色の 欄は そのまま。もう一度［口座別の 期首を 保存］を 押して ください）'; fxSt($('tbSubDrop'), $('tbSubMsg').textContent, 'err'); });
   });
   $('tbOpenPick').addEventListener('click', function () { $('tbOpenF').click(); });
   /* ★★★ 2026-11-29（石井）期首の 試算表は いくつでも（2期前・1期前）。ドラッグでも。CSV に 月が あれば それ、無ければ 左の 月 */
