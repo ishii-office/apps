@@ -18,7 +18,7 @@
 <meta name="apple-mobile-web-app-title" content="Ism agent 事務所">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#0F6E5C">
-<script>window.__PAGE_VER=1797576897;</script>
+<script>window.__PAGE_VER=1797583718;</script>
 <!-- ==================================================================
      事務所の画面（パソコン・スマホ）。1枚で2つの開き方をする：
        アプリ … https://ishii-office.github.io/apps/collect/office.html
@@ -998,6 +998,28 @@
      （汎用の .chk { display:flex } が効いて 絵が横に潰れていたので 打ち消す） */
   .dtile.chk { display: block; font-weight: inherit !important; }
   .dtile { position: relative; }
+  /* ★ S1218-細谷（2026-12-18）：落とした その場で 出す「読み込み中」の 札と 箱の 上の 帯 */
+  .dtile.dpend { border: 2px dashed #0F6E56; border-radius: 10px; background: #f1faf5; padding: 6px; display: flex; flex-direction: column; gap: 4px; min-height: 150px; }
+  .dpend-im { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; text-align: center; color: #0b4f3e; font-size: 14px; min-height: 110px; }
+  .dpend-im b { font-size: 15px; }
+  .dpend-im small { color: #3d5a50; font-size: 12px; }
+  .dpspin { width: 28px; height: 28px; border: 3px solid #0F6E56; border-right-color: transparent; border-radius: 50%; animation: gsspin .8s linear infinite; }
+  .dpend-nm { font-size: 12px; word-break: break-all; color: #333; line-height: 1.3; }
+  .dtile.dpend.ok { border-style: solid; }
+  .dtile.dpend.ng { border: 2px solid #c0392b; background: #fdf0ee; }
+  .dtile.dpend.ng .dpend-im { color: #a12a1e; }
+  .dpend-bt { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; }
+  .dpend-bt button { font-size: 13px; padding: 4px 10px; border-radius: 8px; border: 1px solid #a12a1e; background: #fff; color: #a12a1e; cursor: pointer; }
+  .dinz { display: flex; align-items: stretch; gap: 8px; margin: 6px 8px 8px; flex-wrap: wrap; }
+  .dinz-per { display: flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 700; color: #0b4f3e; }
+  .dinz-per select { font-size: 15px; padding: 6px 8px; border-radius: 8px; border: 1px solid #0F6E56; background: #fff; }
+  .dinz-drop { flex: 1 1 240px; min-height: 52px; border: 2px dashed #0F6E56; border-radius: 10px; background: #f6fbf8; color: #0b4f3e; font-size: 15px; font-weight: 700; cursor: pointer; }
+  .dinz-drop:hover, .dbox.fin .dinz-drop { background: #dff3e8; }
+  .dpendrow { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; padding: 6px 8px; }
+  .dpendbar { margin: 6px 8px; padding: 8px 12px; border-radius: 10px; background: #0F6E56; color: #fff; font-size: 15px; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+  .dpendbar .dpspin { width: 16px; height: 16px; border-width: 2px; border-color: #fff; border-right-color: transparent; }
+  .dpendbar.done { background: #e3f4ea; color: #0b4f3e; }
+  .dpendbar.ng { background: #fdf0ee; color: #a12a1e; }
   .alock { border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; background: #fff; }
   .alock .st { margin: 0 0 8px; font-weight: 700; }
   .alock .st.ok { color: var(--accent, #0F6E56); }
@@ -1153,6 +1175,9 @@
   .dghost { position: fixed; z-index: 60; width: 80px; height: 106px; border-radius: 8px; overflow: hidden; pointer-events: none; box-shadow: 0 8px 24px rgba(0,0,0,.35); background: #fff; border: 2px solid var(--accent); font-size: 11px; }
   .dghost img { width: 100%; height: 100%; object-fit: cover; }
   .dimg img { -webkit-touch-callout: none; user-select: none; -webkit-user-select: none; }
+  /* ★ S1218-細谷-11（細谷「エラー：書きこむ ときに 写真 全体が 青く なる」）：写真・PDF・書きこみの 層は 文字のように 選ばれない（青い 選んだ 色を 出さない） */
+  #dview #dvBody img, #dview #dvBody canvas, #dview #dvBody svg, #dview .pdfpages, .zstage img, .zstage canvas, .mksvg { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+  #dview #dvBody img::selection, #dview #dvBody::selection, .zstage img::selection { background: transparent; }
   .dmove { position: fixed; inset: 0; z-index: 70; background: rgba(0,0,0,.45); display: flex; align-items: flex-end; justify-content: center; }
   .dmove-s { width: 100%; max-width: 480px; background: #fff; border-radius: 16px 16px 0 0; padding: 16px 16px calc(18px + env(safe-area-inset-bottom, 0)); }
   .dmove-s h3 { margin: 0 0 6px; }
@@ -1180,6 +1205,7 @@
   .dimg { position: relative; display: block; width: 100%; aspect-ratio: 3 / 4; padding: 0; border: 0; background: #F4F2EC; overflow: hidden; border-radius: 6px; }
   .dimg img { width: 100%; height: 100%; object-fit: cover; display: block; }
   .dimg .pdf { position: absolute; left: 4px; bottom: 4px; background: #B3261E; color: #fff; font-size: 11px; font-weight: 800; padding: 0 5px; border-radius: 3px; }
+  .dimg .pdf .pdfn { margin-left: 4px; padding: 0 4px; border-radius: 3px; background: #fff; color: #B3261E; font-weight: 900; }   /* ★ 2026-12-18（細谷）：1つの PDF に 何枚 */
   /* ★ 電子帳簿保存法の印 */
   .dimg .dscan { position: absolute; left: 4px; top: 4px; font-size: 10.5px; font-weight: 800; padding: 1px 5px; border-radius: 4px; background: var(--ok); color: #fff; }
   .dimg .dscan.paper { background: #B26A00; }
@@ -1409,6 +1435,14 @@
   .dsr-out th, .dsr-out td { border-bottom: 1px solid var(--line); padding: 5px 6px; text-align: left; white-space: nowrap; }
   .dsr-out td.amt { text-align: right; font-variant-numeric: tabular-nums; }
   .dsr-note { font-size: 12px; color: var(--sub); padding: 0 12px 10px; }
+  /* ★ 2026-12-18（細谷）：絵が 来るまで「⟳ 読み込み中…」・取れなければ［↻ もう一度］（真っ白に しない） */
+  .dimg .dthst { display: none; position: absolute; left: 0; right: 0; top: 38%; flex-direction: column; align-items: center; gap: 4px; padding: 0 4px; font-size: 12px; color: #6B6B6B; text-align: center; pointer-events: none; }
+  .dimg img.dthumb:not([src]) ~ .dthst { display: flex; }
+  .dimg .dthst .dthld { animation: dthblink 1.4s ease-in-out infinite; }
+  @keyframes dthblink { 50% { opacity: .45; } }
+  .dimg .dthst.ng { color: #B3261E; font-weight: 700; }
+  .dimg .dthst .dthre { pointer-events: auto; font: inherit; font-size: 12px; font-weight: 800; padding: 3px 10px; border-radius: 999px; border: 1px solid #B3261E; background: #fff; color: #B3261E; cursor: pointer; }
+  .dswrow .dimg .dthst { display: none !important; }
   .dimg .stt { position: absolute; left: 0; right: 0; bottom: 0; border-radius: 0; text-align: center; padding: 2px 3px; font-size: 11.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .dimg .stt .dread { margin-left: 4px; padding: 0 4px; border-radius: 4px; background: #E6F4EA; color: #1E7E34; font-weight: 800; font-size: .92em; }   /* ★ S1211-柳田-01：既読 */
   .dimg .stt .dnew { color: #D0021B; font-weight: 900; margin-right: 4px; letter-spacing: .02em; }   /* ★ S1125-柳田-03：前に開いたあとに 届いた資料 */
@@ -1498,6 +1532,7 @@
   .dview .dvnav.prev { left: 8px; } .dview .dvnav.next { right: 8px; }
   .dview .dvnav[hidden] { display: none; }
   .dview .dvpg { border-color: #8A6100; color: #8A6100; }
+  .dview .dvpdfpg { border-color: #B3261E; color: #B3261E; }   /* ★ 2026-12-18（細谷）：PDF の 中の 何ページ目か */
   .dview #dvSplit[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #fff; }
   .dview .dvside { flex: 0 0 50%; max-width: 50%; overflow: auto; background: #E9EEF0; padding: 10px; display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; align-content: start; }
   .dview .dvside[hidden] { display: none; }
@@ -1825,6 +1860,14 @@
   .arrpop .arr-row .nm { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   /* ★ S1214-林-02：🔔 お知らせは 1行の まま。横の［▶］で 下に 全文 */
   .arrpop .bell-item { border-top: 1px solid #eef1f0; }
+  /* ★ S1218-細谷：顧問先で 絞る 札（折り返す・多い ときは その 中で 縦に 送る） */
+  .arrpop .bell-chips { display: flex; flex-wrap: wrap; gap: 5px; margin: 0 0 6px; max-height: 92px; overflow-y: auto; }
+  .arrpop .bell-chip { display: inline-flex; align-items: center; gap: 4px; border: 1.5px solid #c9d3d0; background: #fff; color: #23332d; border-radius: 999px; padding: 3px 10px; font-size: 13px; line-height: 1.4; cursor: pointer; white-space: nowrap; }
+  .arrpop .bell-chip:hover { background: #F3F8F6; }
+  .arrpop .bell-chip.on { background: #1f6a4c; border-color: #1f6a4c; color: #fff; font-weight: 700; }
+  .arrpop .bell-chip.cur { border-style: dashed; border-color: #2E7D5B; color: #2E7D5B; }
+  .arrpop .bell-chip.iscur:not(.on) { border-color: #2E7D5B; }
+  .arrpop .bell-chip .bc-n { background: #D0201A; color: #fff; border-radius: 999px; min-width: 18px; padding: 0 5px; font-size: 11px; line-height: 17px; text-align: center; }
   .arrpop .bell-item.unread { background: #FFF6F5; }
   .arrpop .bell-line { display: flex; align-items: stretch; }
   .arrpop .bell-line .bell-row { flex: 1 1 auto; min-width: 0; border-top: 0; background: transparent; }
@@ -4213,6 +4256,7 @@
     <button type="button" class="btn ghost sm" id="dvZout" title="縮小（－・Ctrl＋ホイール）" aria-label="縮小">🔍－</button><button type="button" class="btn ghost sm" id="dvZin" title="拡大（＋・Ctrl＋ホイール）" aria-label="拡大">🔍＋</button><button type="button" class="btn ghost sm dvgrip" id="dvGrip" draggable="true" title="つかんで パソコンのフォルダ・DocuWorks へ落とす（拡大していても つかめます）">⇲ つかむ</button>
     <span class="dvpos" id="dvPos" title="この箱の中で 左上から何番目か"></span>
     <span class="dvpos dvpg" id="dvPg" hidden title="この書類（まとめた書類）の 何ページ目か"></span>
+    <span class="dvpos dvpdfpg" id="dvPdfPg" hidden title="この PDF の 何ページ目か（1つの PDF に 何枚も 入って いる とき。下へ ずらすと 変わる）"></span>
     <button type="button" class="btn ghost sm" id="dvSplit" hidden aria-pressed="false" title="左に この書類のページの一覧・右に 選んだページを大きく（DocuWorks と同じ見え方）">▥ 並べて見る</button>
     <span class="dvbr" aria-hidden="true"></span>
     <span class="dvkey" title="テンキーで サクサク確認（最後の1枚のあとは 一覧に戻る）">Enter 確認済→次／1 対象外→次／Delete・BS 破棄→次／0 戻して元通り</span>
@@ -4234,7 +4278,7 @@
     <button type="button" class="btn ghost sm" id="mkUndo" title="Ctrl＋Z">↶ 元に戻す</button><button type="button" class="btn ghost sm" id="mkRedo" title="Ctrl＋Y">↷ やり直す</button>
     <button type="button" class="btn ghost sm" id="mkListBtn" aria-expanded="false" title="書いたものの一覧（押すと そこへ飛んで 選ぶ）">📋 書いたもの</button><span class="mk-list" id="mkListPop" hidden></span>
     <button type="button" class="btn ghost sm" id="mkClear">全部消す</button>
-    <button type="button" class="btn sm primary" id="mkSave" title="Ctrl＋S でも">保存して終わる</button>
+    <button type="button" class="btn sm primary" id="mkSave" title="保存して 書きこむ 道具を 閉じる（Ctrl＋S は 保存だけ・道具は 出した まま）">保存して終わる</button>
     <button type="button" class="btn ghost sm" id="mkCancel">やめる</button>
     <label class="mk-auto" title="この端末で 写真を開くたびに 書きこむ帯を はじめから出す（［✏ 書きこむ］を押さなくてよい）。Enter・1・2・0・← → も そのまま使える"><input type="checkbox" id="mkAuto"> 開いたら いつも書きこむ</label>
     <span class="mk-msg" id="mkMsg"></span>
@@ -4792,15 +4836,24 @@
     const pop = $('bellPop'); if (pop.hidden) return;
     pop.textContent = '';
     const top = el('div', 'bell-top'); top.appendChild(el('h4', null, '🔔 お知らせ（直近30日）'));
-    if (n) { const ab = el('button', 'btn ghost sm', 'すべて既読にする'); ab.type = 'button'; ab.addEventListener('click', function () { BELL.items.forEach(function (x) { x.unread = false; }); BELL.unread = 0; bellDraw(); gs('arriveRead', '*').then(bellLoad, function () { bellLoad(); }); }); top.appendChild(ab); }
+    /* ★ S1218-細谷（細谷「お知らせを 顧問先ごとに 絞りたい」）：顧問先で 絞って いる ときは その 顧問先の 未読の 行 だけを 既読に（サーバへは その 行の key だけ。'*' は 送らない） */
+    const bf = bellFilt(), fit = bf ? BELL.items.filter(function (x) { return x.code === bf; }) : BELL.items;
+    const fn = bf ? fit.filter(function (x) { return x.unread; }).length : n;
+    if (fn) { const ab = el('button', 'btn ghost sm', bf ? 'この 顧問先を 既読にする' : 'すべて既読にする'); ab.type = 'button'; ab.addEventListener('click', function () {
+      if (!bf) { BELL.items.forEach(function (x) { x.unread = false; }); BELL.unread = 0; bellDraw(); gs('arriveRead', '*').then(bellLoad, function () { bellLoad(); }); return; }
+      const ks = []; fit.forEach(function (x) { if (x.unread) { x.unread = false; ks.push(x.key); } });
+      BELL.unread = Math.max(0, BELL.unread - ks.length); bellDraw();
+      gs('arriveRead', ks).then(bellLoad, function () { bellLoad(); });
+    }); top.appendChild(ab); }
     const tds = BELL.items.filter(function (x) { return x.todo; });
     if (tds.length || BELL.todo) { const tb = el('button', 'btn sm' + (BELL.todo ? ' primary' : ' ghost'), BELL.todo ? '← お知らせ ぜんぶ' : '✅ やること 一覧（' + tds.length + '）'); tb.type = 'button'; tb.addEventListener('click', function () { BELL.todo = !BELL.todo; bellDraw(); }); top.insertBefore(tb, top.children[1] || null); }
     pop.appendChild(top);
     if (BELL.todo) { bellTodoDraw(pop, tds); return; }
+    bellChips(pop, bf);
     pop.appendChild(el('p', 'arr-note', '担当・補助担当の顧問先（担当者が空の顧問先も）から届いたもの。赤い丸は まだ見ていないもの。押すと 回収資料タブで その箱を開きます（見たことになります）。右の［▶］で 中身を 全部 見られます。'));
     if (!BELL.items.length) { pop.appendChild(el('p', 'arr-note', 'お知らせは ありません。')); return; }
     if (!BELL.open) BELL.open = {};
-    BELL.items.forEach(function (x) {
+    fit.forEach(function (x) {
       /* ★ S1214-林-02（林「お知らせが 途中で 切れて 内容が 分からない。▶ で 開けるように」）：一覧は 1行の まま。横の［▶］で その下に 全文を 開く（押しても 移らない）。開いた 中の［開く →］か 行を 押すと これまでどおり その場所へ */
       const txt = x.bk ? '📒 ' + x.code + '　' + x.name + ' 様が ' + x.what + 'を 保存しました（' + boxLabel(x.box) + (bkYmTxt(x.ym) ? '　' + bkYmTxt(x.ym) : '') + (x.n > 1 ? '・' + x.n + '回' : '') + '）' : x.ckz ? '💡 ' + x.code + '　' + x.name + ' 様から ' + x.box : x.cjy ? '🧭 ' + x.code + '　' + x.name + ' 様から ' + x.box : x.aiq ? '💬 ' + x.code + '　' + x.name + ' 様　' + x.box : x.minutes ? '📝 ' + x.code + '　' + x.name + ' 様　' + x.box + (x.wait2w ? '（2週間たちました）' : '') : x.red ? '🔴 ' + x.code + '　' + x.name + ' 様が「要確認」を ' + x.n + '件（' + x.box + '）' : (x.line ? '💬 ' : '📷 ') + x.code + '　' + x.name + ' 様　' + x.n + '件（' + x.box + '）';
       const markRead = function () { if (!x.unread) return; x.unread = false; BELL.unread = Math.max(0, BELL.unread - 1); gs('arriveRead', [x.key]).catch(function () {}); };
@@ -4842,6 +4895,29 @@
       line.appendChild(b2); line.appendChild(tg); wrap.appendChild(line); wrap.appendChild(full);
       pop.appendChild(wrap);
     });
+  }
+  /* ★ S1218-細谷：🔔 お知らせを 顧問先で 絞る。上に 顧問先の 札（新しく 届いた 順・赤い 数字は まだ見ていない 数）と［すべて］。
+       選んだ ものは 端末が 覚える（開き直しても そのまま）。いまの 一覧に 無い 顧問先を 覚えて いる ときは［すべて］で 出す */
+  const LS_BELLF = 'collect_office_bellf';
+  function bellFilt() { const f = lsGet(LS_BELLF); return f && BELL.items.some(function (x) { return x.code === f; }) ? f : ''; }
+  function bellShort(nm) { const t = String(nm || '').replace(/株式会社|有限会社|合同会社|一般社団法人|社会福祉法人|医療法人|[㈱㈲]|[（(](株|有|同)[）)]|\s|　/g, ''); return t.length > 8 ? t.slice(0, 8) + '…' : t; }
+  function bellChips(pop, bf) {
+    const by = {}, order = [];
+    BELL.items.forEach(function (x) { let c = by[x.code]; if (!c) { c = by[x.code] = { code: x.code, name: x.name, at: 0, un: 0, n: 0 }; order.push(c); } c.n++; if (x.unread) c.un++; if ((x.at || 0) > c.at) c.at = x.at || 0; });
+    if (order.length < 2 && !bf) return;
+    order.sort(function (a, b) { return b.at - a.at; });
+    const row = el('div', 'bell-chips'); row.setAttribute('role', 'group'); row.setAttribute('aria-label', '顧問先で 絞る');
+    const pick = function (v) { lsSet(LS_BELLF, v); bellDraw(); };
+    const chip = function (cls, label, cnt, on, title, v) {
+      const b = el('button', 'bell-chip' + (cls ? ' ' + cls : '') + (on ? ' on' : ''), label); b.type = 'button'; b.title = title; b.setAttribute('aria-pressed', on ? 'true' : 'false');
+      if (cnt) b.appendChild(el('b', 'bc-n', String(cnt)));
+      b.addEventListener('click', function () { pick(v); }); row.appendChild(b); return b;
+    };
+    chip('all', 'すべて', BELL.unread, !bf, 'すべての 顧問先の お知らせを 出す', '');
+    const cur = S.code && by[S.code];
+    if (cur && bf !== S.code) chip('cur', '📍 いまの 顧問先', cur.un, false, 'いま 上で 開いて いる 顧問先（' + cur.code + '　' + cur.name + '）だけ', cur.code);
+    order.forEach(function (c) { chip(c.code === S.code ? 'iscur' : '', c.code + ' ' + bellShort(c.name), c.un, bf === c.code, c.code + '　' + c.name + '（' + c.n + '件・まだ見ていない ' + c.un + '件）', c.code); });
+    pop.appendChild(row);
   }
   /* ★ S1214-柳田-02（2026-12-14 柳田「やることは お知らせに カーソルを 合わせて 読むしか ない。一覧で 確かめたい」）：
        🔔 の 中の［✅ やること 一覧］＝自分の やること（まだの もの）を 全文・期限・顧問先で 1つに。
@@ -7906,17 +7982,19 @@
   }
   /* 取り寄せ中の絵（同じ絵を 2か所から同時に頼まない。仕訳化の先読みと 回収資料が 同じ絵を2回頼んでいた） */
   const THIN = {};
-  let DTH_RUN = false;
+  /* ★★ 2026-12-18（細谷）：走って いる 間に 来た 新しい 資料（端末の 控えの あとに 届いた 写真）を 捨てて いた → 同じ 列に 足す */
+  let DTH_RUN = false, DTH_Q = [];
   function docsThumbs(items) {
     try { docsPreFull(); } catch (e) {}
-    if (DTH_RUN && DTH_RUN === S.code) return;
-    const need = (items || []).map(function (it) { return it.id; }).filter(function (id) { return !(id in THUMB) && !THIN[id]; });
-    if (!need.length) return;
+    const code = S.code;
+    if (DTH_RUN !== code) DTH_Q = [];
+    (items || []).forEach(function (it) { const id = it.id; if (!(id in THUMB) && !THIN[id] && DTH_Q.indexOf(id) < 0) DTH_Q.push(id); });
+    if (DTH_RUN === code || !DTH_Q.length) return;
     /* ★ 総点検：顧問先ごとに走らせる（前の顧問先の取り寄せが終わるまで 新しい顧問先の絵が出なかった） */
-    const code = S.code; DTH_RUN = code;
-    (function next() { if (code !== S.code) { if (DTH_RUN === code) DTH_RUN = false; return; } const b = need.splice(0, 40); if (!b.length) { if (DTH_RUN === code) DTH_RUN = false; return; }
+    DTH_RUN = code; const q = DTH_Q;
+    (function next() { if (code !== S.code || DTH_Q !== q) { if (DTH_RUN === code && DTH_Q === q) DTH_RUN = false; return; } const b = q.splice(0, 40).filter(function (id) { return !(id in THUMB) && !THIN[id]; }); if (!b.length) { if (q.length) { next(); return; } DTH_RUN = false; return; }
       b.forEach(function (id) { THIN[id] = 1; }); const un = function () { b.forEach(function (id) { delete THIN[id]; }); };
-      thumbsGet(b).then(function (t) { un(); b.forEach(function (id) { THUMB[id] = t[id] || null; }); $('dBody').querySelectorAll('img.dthumb[data-id]').forEach(function (im) { if (!im.src && THUMB[im.dataset.id]) im.src = THUMB[im.dataset.id]; }); next(); }, function () { un(); next(); }); })();
+      thumbsGet(b).then(function (t) { un(); b.forEach(function (id) { THUMB[id] = t[id] || THUMB[id] || null; if (!THUMB[id] && IMG[id]) thAfterImg(id); }); $('dBody').querySelectorAll('img.dthumb[data-id]').forEach(function (im) { if (!im.getAttribute('src') && THUMB[im.dataset.id]) im.src = THUMB[im.dataset.id]; }); next(); }, function () { un(); b.forEach(function (id) { if (!THUMB[id] && IMG[id]) thAfterImg(id); }); next(); }); })();
   }
   /* ★ 顧問先の画面と同じ見え方（2026-10-06）：箱 → 月分の小箱 → 写真が並ぶ。押すと すぐ大きく。
        事務所だけのもの … PDF切り出し・破棄・選ぶ・別の月分へ移す（月分を整理する）・仕訳化へ */
@@ -8975,6 +9053,7 @@
   }
   let DNM_LATER = false;   /* ★ S1203-林-03：名前を 打っている あいだは 描き直さない（8秒おきの 見回りで 欄が 消えていた）。打ち終わったら 描き直す */
   function docsDraw() { if (window.drawHold_ && window.drawHold_('docsDraw', this, arguments, docsDraw)) return;   /* HOLD_DRAW */
+    try { if (DPEND.length) queueMicrotask(dPendPaint); } catch (e) {}   /* ★ S1218-細谷：入れて いる 途中の 札は 描き直しの あとも 出す */
     const ae0 = document.activeElement;
     if (ae0 && ae0.classList && ae0.classList.contains('dnm-in') && $('dBody').contains(ae0)) { DNM_LATER = true; return; }
     try { if (!AGP.r && !AGP.once) { AGP.once = 1; agpLine(false); } else agpLine(true); } catch (e) {}   /* はじめの 1回だけ 進み具合を 読む（戻す ボタンを 出すため） */
@@ -9058,7 +9137,13 @@
       kw.appendChild(kg); body.appendChild(kw);
       if (!both.length) return;
     }
-    if (!both.length) { body.appendChild(el('div', 'cbox muted', 'この箱には まだ資料は届いていません。')); return; }
+    if (!both.length) {   /* ★ S1218-細谷：空の 箱にも 落とせる 所と 月分の 選び */
+      const es = el('section', 'dbox'); es.dataset.box = S.dvBox;
+      const eh = el('div', 'dbox-h'); eh.innerHTML = D_ICON; eh.appendChild(el('h3', null, bxDisp(S.dvBox.split('/').pop()))); eh.appendChild(el('span', 'dbox-c', '0件')); es.appendChild(eh);
+      es.appendChild(dInZone(es, S.dvBox, S.dvBox === LINE_BOX || dSpot(cc0, S.dvBox)));
+      es.appendChild(el('div', 'cbox muted', 'この箱には まだ資料は届いていません。'));
+      body.appendChild(es); return;
+    }
     /* 箱の並び：顧問先の箱（親 → 中の箱）＋ 資料にだけある箱（前の名前など） */
     const order = (S.dBoxes || S.boxes || []).slice();
     both.forEach(function (it) {
@@ -9100,6 +9185,7 @@
         }
       }
       sec.appendChild(hd);
+      if (bx === S.dvBox && !S.dcpick) sec.appendChild(dInZone(sec, bx, noPer));   /* ★ S1218-細谷：開いた 箱の 上に 落とす 所と 月分の 選び（まだ 札の 無い 月分も） */
       const bIn = blist.filter(function (x) { return x.box === bx; });
       if (bIn.length) sec.appendChild(backSection(bx, bIn));
       const pers = [];
@@ -9310,6 +9396,9 @@
       /* ★ 2026-11-13（柳田）：回した向き（img.dataset.rot）でも出す。縦横が入れ替わる向きは 収まる大きさも 入れ替える */
       const rr = Number(img.dataset.rot) || 0, side = rr % 180 !== 0;
       img.style.maxWidth = side && stage.clientHeight ? stage.clientHeight + 'px' : ''; img.style.maxHeight = side && stage.clientWidth ? stage.clientWidth + 'px' : '';
+      /* ★ S1218（細谷）：測った 大きさは 下の 帯が できる 前・窓の 大きさを 変える 前の もので、回した A3 の 上下（元の 左右）が 切れていた。
+           置き場所の 大きさ（cqh・cqw）で 決めて いつも 収める（使えない ブラウザは 上の 測った 大きさの まま） */
+      if (side) { img.style.maxWidth = '100cqh'; img.style.maxHeight = '100cqw'; }
       img.style.transform = (st.s === 1 ? '' : 'translate(' + st.x + 'px,' + st.y + 'px) scale(' + st.s + ')') + (rr ? ' rotate(' + rr + 'deg)' : '');
       stage.classList.toggle('zin', st.s > 1);
       if (pct) pct.textContent = Math.round(st.s * 100) + '%';
@@ -9408,21 +9497,22 @@
       '.wc.m-trash{border-style:dashed}.wc.m-trash .im img{filter:grayscale(1);opacity:.45}.wc.m-chk{border-color:#1E8E3E}' +
       '.wc .ac .wpart,#wzr .wpart{align-self:center;color:#1E8E3E;font-weight:700;font-size:12px}.wc .ac{display:flex;flex-wrap:wrap;gap:4px}.wc .ac button{font:inherit;font-size:12px;padding:3px 9px;border-radius:999px;border:1px solid #9aa6b2;background:#fff;color:#1d2733;cursor:pointer}.wc .ac .ok{border-color:#1E8E3E;color:#1E8E3E;font-weight:700}.wc .ac .ng{border-color:#D0201A;color:#D0201A}' +
       '.wday{display:inline-flex;align-items:center;gap:6px;padding:3px 5px 3px 10px;border-radius:10px;background:#fff;color:#1F4E8C;border:2px solid #9DB6D8;font-size:15px;font-weight:800}.wday.none{color:#C0392B;border-color:#E8A49C}.wday input{font:inherit;font-size:13px;font-weight:600;padding:2px 4px;border:1px solid #9DB6D8;border-radius:6px;background:#fff;color:#222}' +
-      '.wzr{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px;padding:8px 10px 0;cursor:default}.wzr button{font:inherit;font-size:14px;font-weight:700;color:#fff;background:rgba(255,255,255,.16);border:1.5px solid rgba(255,255,255,.5);border-radius:10px;padding:5px 12px;cursor:pointer}.wzr button:disabled{opacity:.35;cursor:default}.wzr .on{background:#1E8E3E;border-color:#1E8E3E}.wzr .blk{background:#111;border-color:#fff}.wzr .ng{border-color:#ff9a90}.wzr .pos{color:#fff;font-weight:800;font-size:14px}.wzr .key{color:#aaa;font-size:12px;width:100%;text-align:center}' +
+      '.wzr{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px;padding:8px 10px 0;cursor:default}.wzr button{font:inherit;font-size:14px;font-weight:700;color:#fff;background:rgba(255,255,255,.16);border:1.5px solid rgba(255,255,255,.5);border-radius:10px;padding:5px 12px;cursor:pointer}.wzr button:disabled{opacity:.35;cursor:default}.wzr .on{background:#1E8E3E;border-color:#1E8E3E}.wzr .blk{background:#111;border-color:#fff}.wzr .ng{border-color:#ff9a90}.wzr .pos{color:#fff;font-weight:800;font-size:14px}.wzr .pdfpg{background:#B3261E;border-radius:999px;padding:2px 10px}.wzr .key{color:#aaa;font-size:12px;width:100%;text-align:center}' +
       '.wzpg{position:absolute;left:8px;top:56px;bottom:70px;width:92px;overflow:auto;display:flex;flex-direction:column;gap:6px;z-index:3;cursor:default}.wzpg[hidden]{display:none}.wzpg .zp{position:relative;flex:none}.wzpg img{display:block;width:100%;min-height:40px;background:#fff;border:3px solid transparent;border-radius:4px;cursor:pointer}.wzpg .zp.on img{border-color:#F2B800}.wzpg .zp b{position:absolute;left:4px;bottom:4px;background:#000a;color:#fff;font-size:11px;padding:0 5px;border-radius:999px}.wzpg .zp.zt img{border-top-color:#4FC3F7}.wzpg .zp.zb img{border-bottom-color:#4FC3F7}.wzv{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.92);display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:zoom-out}.wzv[hidden]{display:none}' +
-      '.zstage{flex:1 1 auto;min-height:0;width:100%;display:flex;align-items:center;justify-content:center;overflow:hidden;touch-action:none}.zstage img{max-width:100%;max-height:100%;object-fit:contain;transform-origin:50% 50%;user-select:none;background:#fff}.zstage.zin{cursor:grab}.zstage.zgrab{cursor:grabbing}' +
+      '.zstage{flex:1 1 auto;min-height:0;width:100%;container-type:size;display:flex;align-items:center;justify-content:center;overflow:hidden;touch-action:none}.zstage img{max-width:100%;max-height:100%;object-fit:contain;transform-origin:50% 50%;user-select:none;background:#fff}.zstage.zin{cursor:grab}.zstage.zgrab{cursor:grabbing}' +
       '.zbar{display:flex;align-items:center;justify-content:center;gap:6px;margin-top:8px;cursor:default}.zbar button{font:inherit;font-size:16px;font-weight:800;color:#fff;background:rgba(255,255,255,.16);border:1.5px solid rgba(255,255,255,.5);border-radius:10px;padding:6px 12px;cursor:pointer;min-width:44px}.zbar button:disabled{opacity:.35;cursor:default}.zbar .zpct{color:#fff;font-weight:800;font-size:14px;min-width:54px;text-align:center}' +
       '.wzc{color:#fff;font-size:15px;font-weight:700;padding:8px 16px 0;text-align:center}.wzl{color:#cfe;font-size:13px}.zhint{color:#aaa;font-size:12px;padding:4px 0 10px}.wzx{position:absolute;top:10px;right:14px;font:inherit;font-size:20px;color:#fff;background:rgba(255,255,255,.16);border:1.5px solid rgba(255,255,255,.5);border-radius:10px;padding:2px 12px;cursor:pointer;z-index:2}' +
+'.wzmv{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:6;background:#fff;color:#1d2733;border-radius:14px;padding:14px 16px;min-width:300px;max-width:min(520px,92vw);max-height:80vh;overflow:auto;box-shadow:0 6px 30px rgba(0,0,0,.5);cursor:default}.wzmh{font-weight:800;font-size:15px;margin-bottom:10px}.wzml{display:flex;flex-direction:column;gap:6px}.wzml button,.wzmc{font:inherit;font-size:14px;text-align:left;padding:8px 12px;border-radius:10px;border:1.5px solid #9DB6D8;background:#fff;color:#1F4E8C;cursor:pointer}.wzml button:hover,.wzml button:focus{background:#eef4fb}.wzmc{margin-top:10px;border-color:#c8d0d8;color:#555}.wzm{color:#9FF0D2;font-size:14px;font-weight:700;padding:4px 16px 0;text-align:center}.wzm:empty{display:none}.wzm.err{color:#ff9a90}' +   /* ★ S1218-細谷：大きく見るの［↪ 別の箱へ移す］ */
       '.wznav{position:fixed;top:50%;transform:translateY(-50%);z-index:5;width:46px;height:92px;border:0;border-radius:12px;background:rgba(255,255,255,.82);color:#1f3a5f;font:inherit;font-size:34px;font-weight:900;line-height:1;cursor:pointer;box-shadow:0 2px 10px rgba(0,0,0,.3)}.wznav:hover{background:#fff}.wznav.prev{left:8px}.wznav.next{right:8px}' +
       '.wc.sel{border-color:#b07d00;box-shadow:0 0 0 3px #b07d00}.wsmq{position:fixed;z-index:40;border:2px dashed #b07d00;background:rgba(176,125,0,.12);pointer-events:none}' +
       '</style></head><body><div id="ws"></div>' +
       '<div class="wzv" id="wzv" hidden role="dialog" aria-label="大きく見る"><button type="button" class="wzx" id="wzx" title="閉じる（Esc）">✕</button><button type="button" class="wznav prev" id="wzPrev" title="前の写真（←）" aria-label="前の写真">〈</button><button type="button" class="wznav next" id="wzNext" title="次の写真（→・右クリック）" aria-label="次の写真">〉</button><div class="wzpg" id="wzpg" hidden aria-label="ページの一覧"></div><div class="zstage" id="wzs"><img id="wzi" alt="" draggable="false"></div>' +
       '<div class="zbar" id="wzb"><button type="button" data-z="out" title="縮小（－）" aria-label="縮小">🔍－</button><span class="zpct" data-z="pct">100%</span><button type="button" data-z="in" title="拡大（＋）" aria-label="拡大">🔍＋</button><button type="button" data-z="fit" title="元の大きさ">元の大きさ</button><button type="button" id="wzg" draggable="true" style="cursor:grab" title="つかんで パソコンのフォルダ・DocuWorks へ落とす（拡大していても つかめます）">⇲ つかむ</button><button type="button" id="wzsv" title="この書類を パソコンに保存する（ダウンロード。中身は［⇲ つかむ］と同じ）">⬇ 保存</button></div>' +
-      '<div class="wzr" id="wzr"></div><div class="wzc" id="wzc"></div><div class="wzl" id="wzl" hidden>くっきりした写真を読み込み中…</div><div class="zhint" id="wzh"></div></div></body></html>');
+      '<div class="wzr" id="wzr"></div><div class="wzc" id="wzc"></div><div class="wzm" id="wzm" aria-live="polite"></div><div class="wzl" id="wzl" hidden>くっきりした写真を読み込み中…</div><div class="zhint" id="wzh"></div></div></body></html>');
     d.close(); ismWm(d);
     dwInstall(d.defaultView);   /* ★ 2026-11-11 DocuWorks へ の受け口 */
     /* ★ 別ウィンドウでも 押すと大きく（2026-10-29。サムネイルの「大きく見る」と同じキー） */
-    const zclose = function () { d.getElementById('wzv').hidden = true; d.getElementById('wzi').removeAttribute('src'); o.zkey = ''; o.ztok = null; };
+    const zclose = function () { d.getElementById('wzv').hidden = true; d.getElementById('wzi').removeAttribute('src'); o.zkey = ''; o.ztok = null; wsZMoveClose(d); const zm = d.getElementById('wzm'); if (zm) zm.textContent = ''; };
     o.zp = zpan(d.getElementById('wzs'), d.getElementById('wzi'), d.getElementById('wzb'), d.getElementById('wzh'), zclose);
     o.zclose = zclose;
     d.getElementById('wzv').addEventListener('click', zclose);
@@ -9433,9 +9523,9 @@
     d.getElementById('wzNext').addEventListener('click', function (e) { e.stopPropagation(); if (!MKW) wsZStep(key, 1); });
     /* ★ S1211-細谷-03：別ウィンドウの 大きく見る でも 右クリック＝次の写真（左クリック＝閉じて 一覧へ は これまでどおり）。最後まで 来たら 一覧へ */
     d.getElementById('wzv').addEventListener('contextmenu', function (e) {
-      if (e.target.closest && e.target.closest('button, a, input, select, textarea, label, .mkin')) return;
+      if (e.target.closest && e.target.closest('button, a, input, select, textarea, label, .mkin, .wzmv')) return;
       e.preventDefault();
-      if (MKW || d.getElementById('wzv').hidden) return;
+      if (MKW || d.getElementById('wzv').hidden || d.getElementById('wzmv')) return;
       wsZStep(key, 1, true);
     });
     /* ★ K-0020：別ウィンドウで 大きく見ている写真も（元の大きさのとき）つかんで アプリの外へ */
@@ -9740,6 +9830,7 @@
   function wsZoom(key, it) {
     const o = WS[key]; if (!o || !o.win || o.win.closed || !o.zp) return;
     const d = o.win.document, img = d.getElementById('wzi'), tok = {};
+    wsZMoveClose(d);
     if (d.getElementById('wzv').hidden || !o.zseq) o.zseq = o.seq.map(function (m) { return o.ad.key(m[0]); });
     img.dataset.rot = String(o.ad.rot ? o.ad.rot(it) || 0 : 0);   /* ★ 回した向きで（元の画面と同じ） */
     o.zkey = o.ad.key(it); o.ztok = tok; o.zpages = null; o.zpg = 0; o.zp.reset();
@@ -9755,7 +9846,7 @@
       o.ad.big(it, function (v) {
         if (o.ztok !== tok || o.win.closed) return;
         ld.hidden = true;
-        if (Array.isArray(v)) { if (v.length) { o.zpages = v; o.zpg = 0; img.dataset.rot = '0'; o.zp.reset(); img.src = v[0]; wsZBar(key); } }
+        if (Array.isArray(v)) { if (v.length) { o.zpages = v; o.zpg = 0; o.zp.reset();   /* ★ S1218（細谷）：PDF の ページも 回した 向きの まま（前は 0 に 戻して 回す 前の 向きで 出ていた） */ img.src = v[0]; wsZBar(key); } }
         else if (v) img.src = v;
       });
     }
@@ -9810,7 +9901,7 @@
     }
     if (o.zpages && o.zpages.length > 1) {
       b(null, '◀', '前のページ（PageUp）', function () { wsZPage(key, -1); }).disabled = o.zpg <= 0;
-      r.appendChild(E('span', 'pos', (o.zpg + 1) + '/' + o.zpages.length + 'ページ'));
+      r.appendChild(E('span', 'pos pdfpg', '📄 ' + (o.zpg + 1) + '/' + o.zpages.length + ' ページ'));   /* ★ 2026-12-18（細谷）：PDF の 中の 何ページ目か（書類の 番号と 見分ける） */
       b(null, '▶', '次のページ（PageDown）', function () { wsZPage(key, 1); }).disabled = o.zpg >= o.zpages.length - 1;
     }
     if (m === 'trash') { if (ad.revive) b(null, '↩ 復活', '元の箱・月分に戻す', function () { ad.revive(mem); }); }
@@ -9824,6 +9915,7 @@
       } else if (ad.check) b(m === 'chk' ? 'on' : null, m === 'chk' ? '✅ 確認済み（押すと外す）' : '□ 未確認 → 確認済にする', m === 'chk' ? 'もう 確認済みです。押すと 確認済を 外します' : 'Enter で 確認済にして次へ', function () { ad.check(mem, m !== 'chk'); });
       if (ad.skip && !lock) b(m === 'skip' ? 'blk' : null, m === 'skip' ? '↩ 対象に戻す' : '⊘ 対象外', '1 で 対象外にして次へ', function () { ad.skip(mem, m !== 'skip'); });
       if (ad.trash && !lock) b('ng', '🗑 破棄', 'Delete か Backspace で 破棄して次へ', function () { wsZAct(key, 'trash'); });
+      if (ad.zMove && ad.boxes && ad.moveTo && (ad.boxes(mem[0]) || []).length) b(null, '↪ 別の箱へ移す', 'この書類' + (mem.length > 1 ? '（' + mem.length + '枚とも）' : '') + 'を 別の箱へ 移して 次へ（移す先は この窓の中で 選ぶ）', function () { wsZMove(key); });   /* ★ S1218-細谷 */
       if (ad.canWrite && ad.canWrite(it)) b(null, '✏ 書きこむ', 'いま見ている写真に 文字・下線・枠を書きこむ（この別ウィンドウの中で）', function () { ad.write(it, key); });   /* ★ K-0145：前は 元の画面へ戻っていた。まとめた書類は いま見ている1枚に */
       if (ad.rotate && !lock && ad.rotate(it, true)) b(null, '↻ 回す', '右へ 90度 回す' + (ad.rotBurn ? '（写真そのものを回して 保存します）' : '（PDF・印刷も この向き）'), function () { ad.rotate(it, false, function () { wsRefresh(); wsZoom(key, it); }); });
     }
@@ -9846,6 +9938,35 @@
       w.addEventListener('drop', function (e) { const dg = o.zdrag; o.zdrag = null; w.classList.remove('zt', 'zb'); if (!dg || dg === x) return; e.preventDefault(); e.stopPropagation(); const r = w.getBoundingClientRect(); ad.pageOrder(dg, x, e.clientY < r.top + r.height / 2); setTimeout(function () { wsRefresh(); wsZoom(key, dg); }, 0); });
     });
     const on = st.querySelector('.zp.on'); if (on && on.scrollIntoView) try { on.scrollIntoView({ block: 'nearest' }); } catch (e) {}
+  }
+  /* ★ S1218-細谷：大きく見る でも［↪ 別の箱へ移す］。移す先は この窓の中に 出す（元の画面の 後ろに 出さない）。
+       まとめた書類は まるごと 移し、移したら 次の書類へ（破棄・対象外と 同じ）。⟳ 移しています… → ✓（しくじったら 赤と 理由） */
+  function wsZMoveClose(d) { const p = d && d.getElementById('wzmv'); if (p) p.remove(); }
+  function wsZMsg(key, t, err) { wsMsg(key, t, err); const o = WS[key]; if (!o || !o.win || o.win.closed) return; const m = o.win.document.getElementById('wzm'); if (m) { m.textContent = t || ''; m.className = 'wzm' + (err ? ' err' : ''); } }
+  function wsZMove(key) {
+    const o = WS[key]; if (!o || !o.win || o.win.closed || !o.ad.boxes || !o.ad.moveTo) return;
+    const d = o.win.document, v = d.getElementById('wzv'), i = wsZIdx(o); if (i < 0) return;
+    const mem = wsMemOf(o, o.zkey) || wsZMem(o, i); if (!mem) return;
+    const bl = o.ad.boxes(mem[0]) || [];
+    wsZMoveClose(d);
+    const E = function (t, c, x) { const e = d.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
+    const p = E('div', 'wzmv'); p.id = 'wzmv'; p.setAttribute('role', 'dialog'); p.setAttribute('aria-label', '別の箱へ移す');
+    p.addEventListener('click', function (e) { e.stopPropagation(); });
+    p.appendChild(E('div', 'wzmh', (mem.length > 1 ? 'この書類（' + mem.length + '枚）' : 'この書類') + 'を どの箱へ 移しますか？'));
+    const ls = E('div', 'wzml');
+    const go = function (bx, t) {
+      wsZMoveClose(d);
+      const nx = o.zseq[i + 1] || '';
+      wsZMsg(key, '⟳ 移しています…（' + t + '）');
+      o.ad.moveTo(mem, bx, function (tx, err) { wsZMsg(key, tx, err); });
+      if (nx) wsZGo(key, nx); else { o.zclose(); wsZMsg(key, '⟳ 移しています…（' + t + '）。この箱の 最後まで 見ました。'); }
+    };
+    bl.forEach(function (x) { const bt = E('button', null, x.t); bt.type = 'button'; bt.dataset.box = x.v; bt.addEventListener('click', function (e) { e.stopPropagation(); go(x.v, x.t); }); ls.appendChild(bt); });
+    if (!bl.length) ls.textContent = '移せる箱が ありません。';
+    p.appendChild(ls);
+    const c = E('button', 'wzmc', 'やめる（Esc）'); c.type = 'button'; c.addEventListener('click', function (e) { e.stopPropagation(); wsZMoveClose(d); }); p.appendChild(c);
+    v.appendChild(p);
+    const f = ls.querySelector('button'); if (f) try { f.focus(); } catch (e) {}
   }
   function wsZGo(key, k) {
     const o = WS[key]; if (!o) return;
@@ -9915,7 +10036,7 @@
       const q = WSPGQ.shift(), o = WS[q.key]; if (!o || WSPG[q.k]) continue;
       const pr = o.ad.pdfPages(q.x); if (!pr) { WSPG[q.k] = 1; continue; }
       WSPGRUN++;
-      pr.then(function (n) { WSPG[q.k] = Math.max(1, Number(n) || 1); wsPgSave(); }, function () {}).then(function () {
+      pr.then(function (n) { pgSeen(q.k, n); }, function () {}).then(function () {
         WSPGRUN--;
         const d = o.win && !o.win.closed ? o.win.document : null, mem = o.mems && Object.keys(o.mems).map(function (kk) { return o.mems[kk]; }).find(function (m) { return m.some(function (y) { return o.ad.key(y) === q.k; }); });
         if (d && mem) { const sp = d.querySelector('.wc[data-k="' + CSS.escape(String(o.ad.key(mem[0]))) + '"] .ft .x'); if (sp) sp.textContent = wsPgText(q.key, mem); }
@@ -9983,6 +10104,7 @@
     const o = WS[key];
     d.addEventListener('keydown', function (e) {
       if (MKW || d.getElementById('wzv').hidden || e.ctrlKey || e.metaKey || e.altKey) return;   /* K-0145：書きこみ中は 効かせない */
+      if (d.getElementById('wzmv')) { if (e.key === 'Escape') { e.preventDefault(); wsZMoveClose(d); } return; }   /* S1218-細谷：移す先を 選んでいる 間は ほかの キーを 効かせない */
       const tn = e.target && e.target.tagName; if (tn === 'INPUT' || tn === 'TEXTAREA' || tn === 'SELECT') return;
       if (e.key === 'Escape') { e.preventDefault(); o.zclose(); }
       else if (e.key === '+' || e.key === '=' || e.key === ';') { e.preventDefault(); o.zp.zoom(1.4); }
@@ -10032,6 +10154,9 @@
       split: function (it) { dSplit(it); },
       bind: function (list, say) { convertDocs(list, 'bind', say); }, bara: function (list, say) { baraDocs(list, say); },   /* ★ K-0393：束ねる・ばらす */
       splitOne: function (it, x) { dSplit(it, [x.id]); },   /* ★ 2026-11-18（ロードマップ 3）：この1枚だけ 外す */
+      /* ★ S1218-細谷：大きく見るの［↪ 別の箱へ移す］。箱の 一覧は 元の画面の［↪ 別の箱へ移す］と 同じ（S.dBoxes・K-0386）、移すのも 同じ dMove（workMoveMany）。月分は そのまま */
+      boxes: function (it) { if (!it || isT(it) || S.code !== code) return []; return (S.dBoxes || S.boxes || []).filter(function (b) { return b !== it.box; }).map(function (b) { return { v: b, t: '📦 ' + boxLabel(b) + ' へ' }; }); },
+      moveTo: function (mem, b, say) { if (S.code !== code) { if (say) say('顧問先が 変わったので 移せません。', true); return; } dMove(mem.filter(function (x) { return !isT(x); }), b, '', say); }, zMove: true,
       rotate: function (it, test, done) { const ok = !isT(it) && !fileKind(it.name); if (test || !ok) return ok; rotSet(it.id, ((S.rot[it.id] || 0) + 90) % 360); if (done) done(); return true; },
       /* ★ K-0307：伝票の日付（日ごとに並ぶ箱）。確定済みも 直せる・破棄したものは 出さない */
       day: function (it) { if (isT(it) || !dvDayOn(it)) return null; return { d: it.day || '', ai: !!it.dayAi, can: true, label: it.day ? dDayLabel(it.day) : '' }; },
@@ -10103,7 +10228,7 @@
     const need = ids.filter(function (id) { return !(id in THUMB) && !WSTH[id]; });
     for (let i = 0; i < need.length; i += 40) {
       const b = need.slice(i, i + 40); b.forEach(function (id) { WSTH[id] = 1; });
-      thumbsGet(b).then(function (t) { b.forEach(function (id) { delete WSTH[id]; THUMB[id] = (t && t[id]) || null; }); wsRefresh(); }, function () { b.forEach(function (id) { delete WSTH[id]; }); });
+      thumbsGet(b).then(function (t) { b.forEach(function (id) { delete WSTH[id]; THUMB[id] = (t && t[id]) || THUMB[id] || null; }); wsRefresh(); }, function () { b.forEach(function (id) { delete WSTH[id]; }); });
     }
     ids.forEach(function (id) { if (!THUMB[id]) PTH_VIS[id] = 1; }); pthKick();   /* ★ K-0226：別ウィンドウの PDF も 絵が無ければ描く */
   }
@@ -10113,7 +10238,7 @@
   function wsPdfPages(id, v, cb) {
     if (WSPDF[id]) { cb(WSPDF[id]); return; }
     pdfjs().then(function (lib) { return lib.getDocument(Object.assign({ data: b64bytes(v.b64) }, PDF_OPT)).promise; }).then(function (doc) {
-      const out = [], n = Math.min(doc.numPages, 30); let p = Promise.resolve();
+      const out = [], n = Math.min(doc.numPages, 30); let p = Promise.resolve(); pgSeen(id, doc.numPages);
       for (let i = 1; i <= n; i++) p = p.then(function () { return doc.getPage(i).then(function (page) {
         const vp0 = page.getViewport({ scale: 1 }), vp = page.getViewport({ scale: Math.min(6, 3200 / Math.max(vp0.width, vp0.height)) });   /* ★ K-0093：拡大しても 小さい文字が読めるように 1800 → 3200px */
         const c = document.createElement('canvas'); c.width = Math.round(vp.width); c.height = Math.round(vp.height);
@@ -12149,11 +12274,11 @@
   const GUIDE = {
     order: ['top', 'Docs', 'In', 'Tb', 'Out', 'Prog', 'Advice', 'Grt', 'Min', 'Jun', 'Clients', 'Master', 'Policy', 'Goal', 'Uri', 'Kin', 'Kog', 'Satei', 'Boss', 'Dict', 'Rule', 'Fold', 'Send', 'Kaizen', 'Staff'],
     top: { t: '🧭 全体・右上のボタン', pic: 'g_otop', lead: '上の「顧問先」で 顧問先を選び、タブで 仕事を切り替えます。右上のボタンは どのタブからでも使えます。',
-      steps: ['［👤 担当］で 自分の担当先だけにする（マイページ）', '［📊 そろい具合］… 顧問先 × 月分で 資料が そろっているか（✓／△／✕）。マスを押すと 箱ごと、足りない箱は［📩 お願いを送る］で 顧問先へ', '［📋 回覧］… 事務所の中で 回された書類（［👁 見ました］［✅ 承認］）と 自分が回したもの（誰が見たか）。回すのは 作業場で 札を選んで［📋 回覧に回す］', '［🔔 お知らせ］… 顧問先から 届いた知らせ（赤い数字は まだ見ていない数）。顧問先が「要確認」の色を付けたものも 🔴 で出ます（顧問先の一覧の 赤い枠「要確認 n」は その数）。顧問先が 帳簿（棚卸表 など）を 保存したときも 📒 で出て、押すと その月の 帳簿が 開きます。長くて 切れて いる ものは 右の［▶］で その下に 全部 出ます（押しても 移りません）', '［📥 未処理］… 届いて まだ処理していない資料。押すと その顧問先の 回収資料へ'],
+      steps: ['［👤 担当］で 自分の担当先だけにする（マイページ）', '［📊 そろい具合］… 顧問先 × 月分で 資料が そろっているか（✓／△／✕）。マスを押すと 箱ごと、足りない箱は［📩 お願いを送る］で 顧問先へ', '［📋 回覧］… 事務所の中で 回された書類（［👁 見ました］［✅ 承認］）と 自分が回したもの（誰が見たか）。回すのは 作業場で 札を選んで［📋 回覧に回す］', '［🔔 お知らせ］… 顧問先から 届いた知らせ（赤い数字は まだ見ていない数）。顧問先が「要確認」の色を付けたものも 🔴 で出ます（顧問先の一覧の 赤い枠「要確認 n」は その数）。顧問先が 帳簿（棚卸表 など）を 保存したときも 📒 で出て、押すと その月の 帳簿が 開きます。長くて 切れて いる ものは 右の［▶］で その下に 全部 出ます（押しても 移りません）', '顧問先で 絞る … 🔔 の 上の 札（新しく 届いた 順・赤い 数字は まだ見ていない 数）を 押すと その 顧問先 だけ。「📍 いまの 顧問先」で 上で 開いて いる 顧問先に。選んだ ものは 端末が 覚えます。絞って いる ときは［この 顧問先を 既読にする］で その 顧問先 だけ 既読に。［すべて］で 元に 戻ります', '［📥 未処理］… 届いて まだ処理していない資料。押すと その顧問先の 回収資料へ'],
       tips: ['★★ 2026-12-14［📷 顧問先の画面を表示］で 開いた 顧問先の 画面は、ID・パスワード（4けたの 鍵）を 聞かずに そのまま 開く（事務所の 人だけが もらえる 12時間の 合図を 付けて 開く。その 窓・タブの 間だけ。顧問先の 端末の 30日の 覚えには 入らない。顧問先が パスワードを 変えると 使えなく なる）', '入って しばらく すると 右下に「☀ ハヤト：今日の 一手」の カードが 出る（1日 1回）。期限を 過ぎた やること・放置の 助言の チャンス・記録の 無い 目標 などから 1つだけ。［開く］で その 画面へ・［あとで］で 閉じる。今週の 成功事例も ここに 届く（読んだら［読みました］）', '頭に ▸ が 付いた 1行の 説明は、押すと 全部 読めます（もう一度 押すと 1行に 戻る）', '［📖 操作ガイド］の 窓は 上の 帯を つかんで 好きな 所へ 動かせます（開いた まま ほかの 作業が できます。右下の 角で 大きさも 変えられる）。［↗ 別ウィンドウ］で 別の 窓に 出すと、画面の 横に 並べて 読めます', '［⏺ とりあえず 録りはじめる］… 急ぐ ときは これ。行き先（顧問先か 所内か）は ［⏹ 終わる］ ときに 選ぶ。画面を 開いた 直後（用意が できる 前）は 右下に［🎙 ハヤト］が 出て、押すと その場で 録りはじめる', '小窓（下から 出る 画面・まん中の 窓）が 出て いる ときは、右上に いつも「✕ 閉じる」が 出ます。押すと 閉じます。操作ガイドを 別ウィンドウで 開いた ときも、上に「✕ 閉じる」が 付いて います', '大きな タブの 中に 小タブが ある ところ（売上・売掛＝売掛帳／NSS システム収納／源泉の 納付書／FX4 の 仕訳、経営助言＝助言の チャンス／予算／企業防衛／FAS コンサル／顧問先ごとの 助言／要望・その他、勤怠）は、上の 小タブで 切り替える。下へ スクロールしても 小タブは 上に 残る。パソコンでは 上の 段と 下の 段の あいだに 線が 入る', 'タブは 3つの 棚：日々の仕事（回収資料・試算表・取込ファイル・進捗）／顧問先へ（経営助言・保証・議事録・送付物・顧問先）／事務所（見える化・売上・売掛・勤怠・小口現金。石井さんには 査定・ハヤトの部屋も）。スマホでは 査定・ハヤトの部屋が「所長」、AIの考え方・Google共有ドライブ・改善要望が「道具」の 段に 並ぶ', '［🧩 事務所の アプリ］… 自分の 目標と 評価の 流れ・工数を 手で 入れる・古い アプリ（見るだけ。合体 済み）。［⏱ 工数を 手で 入れる］… 外での 仕事（巡回・訪問・電話）の 時間を 顧問先・業務ごとに 入れる（Ism agent の 中の 時間は ひとりでに 数える）。顧問先・業務を 選んで［▶ 開始］→［■ 終了して 記録］の タイマーでも 入る（窓を とじても 端末が 覚えて いる）。顧問先に［京］［中］。月を 選んで 自分の 工数を 見る・［メモ］［分を 直す］［取り消す］。社長・人事管理者は［✅ 承認 待ちを 見る］（待ちの 件数つき）、石井さんは 年と 並びを 選んで［📊 年の 費用対効果］で 顧問先ごとの 売上・工数・人件費・粗利・時間あたり（時給が 入って いない 人は 注意が 出る）。事務所の 画面で 手を 動かした 時間は 顧問先ごとに ひとりでに 工数として 数える（開きっぱなしは 数えない）', 'ハヤトに 顧問先の ことを 聞く ときは 名前を まるごとか コードで（名字だけで 似た 顧問先が 2つ 以上 あると、ハヤトは 取り違えない ように「どちらですか」と 聞き返す。お金は かからない）。ハヤトは 契約の 台帳（いまの 顧問料・システム料・次の 変更）も 知って いて 答える', '［🎙 ハヤト］… 事務所の AI（AI ハヤト）で、議事録の 録音も ここ 1つ。押すと はじめに「👤 この 顧問先の 議事録」（開いて いる 顧問先が 選ばれて いる。プルダウンで 選び直せる）か「🏢 所内の 議事録（会議・研修・ふだんの 会話）」を 選び、そのまま 聞きはじめる（途中で 画面を 替えても 行き先は 変わらない）。話が 別の 顧問先に 移ったら、録音中の［🔀 この 議事録に 切り替える］か、はっきり「次は ◯◯さん」と 言うと とめずに 切り替わる（それまでの 分は 前の 行き先の 議事録に 入って まとまる）。［⏹ 終わる］→［✓ 議事録に 入れる］の あとは すぐ「どの 議事録？」に 戻る。聞いている あいだ「ハヤト、◯◯さんの 試算表を 出して」「ハヤト、この 判断 合ってる？」と 呼ぶと 声と 画面で 答える（顧問先の 議事録の ときは その 顧問先を 前提に 答える）。［⏹ 終わる］で 止めると「◯◯の 議事録で よかったですか？」── 種類・題を 選んで［✓ 議事録に 入れる］で 議事録に 入り、すぐ エージェントが まとめる（顧問先＝ご報告・巡回の 下書き・カルテ候補・聞くこと。所内＝決まったこと・やること・事務所の 標準の 候補・確かめる こと）。行き先は［🏢 所内に 変える］で 変えられる。［🗑 残さない］は 2回 押して 捨てる。途中で 閉じても 聞いた 文字は その 端末に 残り、次に 押すと 確かめて 入れられる。顧問先の 議事録の ときは 音声も 原本として 残る。話し手は 自動では 分からない（AI が 呼びかけから 推測して 添える）。答えごとに 絵が しぐさを する。［🎨 マイエージェント］で 名前・絵・声（男性／女性・速さ・高さ。［▶ 声を 試す］で 聞ける。Edge なら 自然な 声）を 自分用に（その 名前で 呼ぶと 答える）。録音中は 画面を 消さない。ほかの タブを 見ても・✕ を 押しても 録音は 続く（✕ は 小さく するだけ）。スマホで ほかの アプリに 切り替えた あいだは ブラウザが 聞くのを 休み、戻ると ひとりでに 聞き直す。［▣ 小さくする］で 右下に 小さく、［🔈 声で 答える］で 声の 入り切り。Chrome か Edge で 開く', 'タブを 右クリック →［新しいタブで開く］［別ウィンドウで開く］で 複数の 画面を 並べて 使えます（いまの 顧問先・月分を 引き継ぐ。Ctrl＋クリック・中ボタンでも 新しいタブ）', '紫の枠「📩」のマスは お願いを送ったのに まだ届いていない月分です', '画面が古いときは 上に「新しくなりました」が出ます。［開き直す］で 新しくなります'] },
     Docs: { t: '回収資料・仕訳化', pic: 'g_odocs', lead: '届いた資料を 箱ごとに 確かめ、そのまま エージェントに渡して 仕訳を作り、元帳で 確かめる タブです（前の 回収資料と 仕訳化を 1つに しました）。',
       steps: ['上の［🤖 エージェントに渡す］の 島：月分の 札で 月分、下の 箱の 札の［選ぶ］で 箱・小箱を 選んで［🤖 新規に渡す］（まだ 仕訳の ない 月）か［🧪 答え合わせ付きで渡す］（研究）。できた zip は 島の 中の［⬇ ダウンロード］。zip が できると ①②③④ の 段が 出る（今 やる 段に「◀ いま ここ」・済んだ 段は ✓）：① ダウンロード ②「📋 この 1行を 写す」で Claude（ローカル）に 貼る 1行を 写す ③ できあがりの zip を 段の 枠へ ドラッグ ④ 元帳で 確かめる。zip を Claude Code に 投げる だけで よい（指示は 要らない。zip の 中に Claude への 指示が 入っている。zip は 共有ドライブの 1回ぶんの フォルダ G:\\共有ドライブ\\…\\_エージェントに渡す に できている。ダウンロード 不要）。ブラウザの Claude Code は［⬇ 全部まとめてダウンロード］で 保存して 添付', 'できあがりは Claude Code が 同じ フォルダの「結果」に 置けば アプリが ひとりでに 拾う（［📂 フォルダの できあがりを 拾う］でも）。ほかに［⬆ できあがりを戻す］か 島へ ドラッグ。半年・1年・気づき・書面添付 などは［⚙ ほかの渡し方（半年・1年・気づき・書面添付 など）］', '右の［📗 元帳チェック］の 島：［📗 元帳で確かめる・直す］［📥 結果と学び］［📊 試算表へ］［📤 取込ファイルへ］。しまってある 辞書の 画面は［📇 辞書の画面を開く］', '上で 顧問先を選ぶと 箱の一覧（📦 毎月の箱／🗓 スポットの箱／📁 事務所の箱）。箱を押すと その中（年分 › 月分）。［‹ 箱の一覧へ］で 戻る。［▤ すべての箱を 並べて見る］で 箱を またいで さがす', '中に 小箱が ある 箱を 押すと 顧問先の 画面と 同じく 小箱の 札が 出る（小箱の 中で 年分 › 月分）', '📁 事務所の箱 … 返済予定表・概算減価償却の一覧表 など 通年の 参照資料を［＋ ファイルを 入れる］（顧問先からは 見えない・エージェントの zip に いつも 入る）。名前は［⚙ 事務所の箱を 決める］', 'まとまった PDF（スキャナで 何十枚も 1つに なったもの）は 大きく見るで［✂ 1ページずつに分ける］。1ページ ＝ 1つの 資料に なり、元の PDF は 破棄したものへ（戻せます）', '赤い枠の［⚠ 二重では？］… 先に届いた写真と 同じ写真・同じ日付と金額と相手・同じ字（日付・合計）。二重なら その写真を 破棄、ちがえば 2回押して「二重ではない」（顧問先には 聞かない）', '写真を押すと 大きく見る（← → で前後、Enter で 確認済にして次へ。スマホは 2本指で つまむと 拡大・縮小、拡大中は 指で 動かして 端まで 見られる。上のボタンは 折り返して 全部 並ぶ。［⬇ 保存］で その書類を パソコン・スマホに保存。［↗ 別ウィンドウ］の 大きく見る にも［⬇ 保存］）', '選んで 下の帯から［✓ 確認済］［⊘ 対象外にする］［📎 まとめる］［↪ 別の箱へ移す］［破棄］', '「顧問先が削除」の写真は［↩ 戻す］で 元に戻る（顧問先の画面にも もう一度 出る。お知らせは 出ない）。選んで まとめて戻すときは 下の帯の［↩ 顧問先の削除を戻す］。送る前に消したもの・ページに分けた／束ねた 元は 戻せない', '［PDF切り出し］［🖨 印刷］［✉ Gmailに添付］で 外へ', '［📂 フォルダへ写す］で Google共有ドライブの 好きなフォルダへ コピー', '［🤖 エージェントに渡す（zip）］で その月分の材料を zip に（自分の Claude Code に渡して 仕訳を作ってもらう）', '試算表の［📈 気づき］は 月次のあと、巡回監査の前に 1回（社長面談の 論点の下書き）。資料が多くて zip に 入りきらないときは「半年分」で 2回に 分ける', '戻した結果は［📥 結果と学び］で 見る。学びは ✓ して カルテへ（次の zip から エージェントに 渡る）。年一の先は「1年分」に ✓、試算表からの 社長面談の論点は［📈 気づき（試算表から）］', '［📚 事務所の標準体系］で 記帳の考え方・科目の標準・企業防衛の考え方を 自分の Claude Code に 入れておく（分からないことは そこで 聞く）', '［✅ 要る資料のチェック表］で その顧問先の 要る資料を そろえてから 投げる（はじめは［過去の仕訳からの案］を ✓ して 足す。毎月の ✗ は［📨 足りない資料を 顧問先に お願い］）', '月別減価償却確認表・返済予定表 などは［🤖 エージェントに渡す（zip）］→［📎 事務所の資料（通年）］に 足す（月に しばられず zip に いつも入る）', '書面添付の下書き・標準保障額・格付けは［🤖 エージェントに渡す（zip）］の［📝 書面添付の下書き］［🛡 標準保障額］［🏦 格付け］。様式・算定書・Fプラスの資料は［📎 事務所の資料（通年）］→［📚 事務所共通の資料］に 入れておく', 'Claude Code の できあがりは zip にして［🤖 エージェントに渡す（zip）］→［⬆ できあがりを戻す］で 戻す（エージェント研究 1回として 集計に 数える）', '戻したら［📗 元帳で確かめる］… TKC と同じ形（月別の残高 → 口座別 → 総勘定元帳 → 伝票）。伝票は 左に 写真（預金は 通帳の行）、右に 10行。Enter で ✓ して 次の伝票・0 で 前・T（F2）で 訂正・1・2 で エージェントの 別の案・Esc か 左上の 札（月別の残高 ＞ 口座別 ＞ 総勘定元帳）で 戻る。［閉じる］は 元帳ごと 閉じる。全部 ✓ で［📤 取り込みファイルにする］（FX の 一括読み込み。使った箱は 処理済ボックスへ）', '元帳の［損益計算書］は［税込］［税抜］を 選べる（税抜は 消費税を 四捨五入で 引く＝FX の 税抜経理と 同じ。総勘定元帳も 同じ 向き）。預金・現金の 残高は 出納帳の 前月繰越、ほかの 貸借は 取り込んだ 試算表の 月末に 合わせる'],
-      tips: ['▤ ほかの 箱も 並べる … 写真を 大きく見て いる とき、上の 帯の［▤ ほかの 箱も 並べる］で その 月分の ほかの 箱（仕入部品 など）を 別ウィンドウで 横に 開けます。いま 見て いる 書類は 閉じないので、通帳と 請求書を 見比べながら 作業できます', '✥ 補助簿の 窓を 動かす … 出納帳・売上日報 などの 補助簿の 窓は、上の 帯（題の ところ）を つかんで 動かせます。画面の 外へも 寄せられ、右下の 角を つかむと 大きさも 変わります。後ろの 回収資料も そのまま 押せるので、写真と 見比べながら 作業できます（置いた 場所と 大きさは その パソコンで 覚えます。帯を 2回 押すと 元に 戻ります。パソコンだけ）', '🎨 枠に 色を 付ける … 補助簿の 窓の［🎨 色］を 押してから 枠（セル）を 押します（なぞると 何枠でも・Shift で 足す・Ctrl で 外す）。淡い 色を 押すと その場で 塗れ、一言メモも 付けられます（色の 枠に 指を のせると 出ます）。［✕ 色を 外す］で 外す・［終わる］で ふだんの 形（行を 押して 直す）に 戻ります。枠を 右クリックしても 選べます。色は 事務所 だけの しるしで、顧問先の 画面・印刷・CSV には 出ません', '📒 出納帳 … 行を 押すと その行が オレンジに なり、下の 欄で 直せます（［この内容で直す］）。キーボードの ↑↓で オレンジの 行が 上下に 動くので、AI が 作った 出納帳を 通帳と 1行ずつ 見比べられます（直しかけの ときは 動きません）', '📦 棚卸表 … 上の「補助簿」の 帯の 📦 で 開きます。品目は 分類ごとに まとまり、まとまりの 終わりに 小計。見出しの「分類 ▼」で Excel と 同じように 昇順・降順・出す 分類（✓）を 選べます。［CSV で保存］と［🖨 印刷］（PDF にも できる）は Excel の 棚卸表と 同じ 形で、選んだ 並びの まま 出ます', '💴 賃金台帳 … 上の「補助簿」の 帯の 💴 で 顧問先が 書いた 賃金台帳を 開きます。顧問先で 1冊（人件費の 箱を 社員ごとに 分けても、どの 箱から 開いても 全員が 並ぶ。社員の 名前の 箱から 開くと その人の 1年から）。［📊 年の合計］で 月ごとの 全員の 合計と 人ごとの 年の 合計（算定基礎届・労働保険の 年度更新の 確かめに）。前に 箱ごとに 分かれて いた 台帳は、開くと 1冊に まとめて 出ます（［保存する］で 1冊に。前の 台帳は 消えません）。顧問先と 同じ 画面で［📅 月ごと］［👤 従業員別］を 切り替えて 確かめ、まちがいは その場で 直して［保存する］（最後に 直した 人は「事務所（名前）」と 残ります）。［🖨 印刷］・CSV・［📥 Excel から 取り込む］（今 お使いの Excel の 賃金台帳を 入れる）も ここから。顧問先に 付けるには［顧問先］タブの 箱の 設定で「人件費」などの 箱の 補助簿を［賃金台帳］に', '⏱ 出勤簿 … 上の「補助簿」の 帯の ⏱ で 顧問先が 書いた 出勤簿・給与を 見ます。顧問先が［✅ 確定・保存］を 押した 月は「🔒 確定」と 出て、顧問先は 直せません。直したいと 連絡が 来たら［🔓 確定を解く］（中身は そのまま・解いた 記録は 残る。直し終えたら また 確定して もらう）。前月分の 計上もれ（理由つき・給与に 足す）と 年末調整（還付は −）も 列と 下の 一言に 出ます', '📦 棚卸表 … 上の「補助簿」の 帯の 📦 で 顧問先が 書いた 棚卸表（Bar Espressa様式。分類ごとの 小計・酒類／酒以外／合計・CSV。ボトル単価の 下に 📈 単価の 記録（日付つき）。酒類か 酒以外かは 顧問先が 分類ごとに 選ぶ）。下の「この 表は いつの 棚卸ですか」で 年月を 選び、［📗 Excel・CSV から 取り込む］で 前の 棚卸表の Excel（すべての シート）か CSV を 選ぶと 品目（分類・品名・単価。数量も あれば）が 入ります。見出しの 行（品名・単価・分類か 商品コード）で 列を 読み、分類が 空の 行は 上と 同じ 分類（分類は 一覧の 言葉に そろえる：ウィスキー → ウイスキー・カサーシャ → ラム・一覧に 無い ものは その他）。選んだ 月の 棚卸表に 入り、その月を 開きます。前の 棚卸の 年月に 入れると、顧問先の 次の 棚卸に 品目と 単価が 写ります。1品目ずつ 足す ときは 下の 欄で 分類（一覧から。無ければ［＋ 新しい分類］で 名前を 書く）・品名・数量（空なら 0）・単価を 入れて［この品目で追加する］（分類・品名・単価は かならず）。窓の 上の 年月を 選ぶと その月へ 飛べます。まだ 保存されていない 月は 前の 棚卸の 数量を そのまま 出します', '顧問先から「入力しました」と 来たら … 上の「補助簿」の 帯の［🕘 最近 書いたもの］を 押すと、最近 60日に 顧問先が 書いた 補助簿が 新しい順に 並びます（いつ・どの箱・何日の分・ひとこと）。行を 押すと その月の 補助簿が 開きます', '資料を 選ぶ … ［選ぶ］を押さなくても、Ctrl（Mac は ⌘）＋押す で 1つずつ、Shift＋押す で 前に押したものから ここまで まとめて、何もない所から マウスで 囲んでも 選べます（Ctrl・Shift を押しながら 囲むと 足す。DocuWorks と 同じ）', '［🗂 束ねる］… 下の バー（［↗ 別ウィンドウ］では 上の 帯。札を Ctrl＋押す で 束ねたい順に 選ぶ）で 選んだ 書類（PDF・写真・まとめた書類）を 選んだ順に 1つの PDF に（DocuWorks と 同じ。書きこみ・ハンコも 写る。元は 破棄したもの へ・戻せる）。［✂ ばらす］… 何ページもある PDF を 1ページずつに（元の PDF は 破棄したもの へ。別ウィンドウでは 何ページもある PDF の 札にも［✂ ばらす］）。まとめた書類を 選ぶと 1枚ずつに 戻す', '補助簿の 🧾 店舗売上日報は、開くと すぐ 顧問先の 画面と 同じ 紙の形（左に その日の 売上合計レシート・右に 現金／カードの 表と 売上レポートの合計）で、まだ 確認済で ない いちばん 前の 日が 出ます。ほかの 日は 下の 一覧の 日の行を 押します。見比べて 仕訳を 入れたら［✓ 確認済にして次へ］（レシートの 写真が 確認済に なり 次の 日へ。一覧の 日付に ✓）。Enter＝確認済にして次へ／0＝1日 戻って 外す／← →＝見るだけで 前後へ', '補助簿の 🍸 売上日報は、行を 押すと 下の 欄で 直せます（AI が 作った 🤖 の日を 正しい 売上表に 合わせる など）。［この日を 保存］で 保存（現金は 1日の売上 − キャッシュレス）。🤖 の日を 直すと AI が その顧問先の 直しを 覚えて 次から 読むときに 使います（メモに 直した わけを 書くと 伝わります）', '緑の「既読」… 写真を 押して 大きく見る（［↗ 別ウィンドウ］の 大きく見る でも）で 開いた 資料の 札に 付きます。顧問先の 画面の 札にも「既読・」と 出るので、「受け取りました」と 一つずつ 返さなくても 届いて 見たことが 伝わります（日時は 出ません。まとめた書類は 1枚 開けば 全部。札を 押さずに 一覧を 見ただけでは 付きません）。事務所から 送った 送付物も、顧問先が 大きく 開くと 送付物の 札に「既読・」が 付きます', '赤い「NEW」… 前に その箱を 開いたあとに 顧問先から 届いた資料（札の 届いた日時の 前）。箱の一覧には 箱ごとに「NEW 3」。自分が その箱を 開くまで 消えません（🔔 お知らせを 押しただけ・［すべて既読にする］では 消えません）。札を 見たら 🔔 お知らせも 見たことになります。［↗ 別ウィンドウ］の 札にも 状態の 前に 赤い「NEW」。見ている あいだは NEW のまま、顧問先を 替えるか 開き直すと 消えます（自分の担当・補助担当の顧問先・直近30日。事務所が 入れたもの・確認済には 付きません）', '日ごとの箱（売上伝票など）は、日を選ばずに 届いたものも AI が 日付を読んで その日に並べます（札の左上に「🤖 10/12」。ちがう月の日付なら その月分へ移します）。別ウィンドウで 開いても 同じように 日ごとの見出しで 並びます。前から届いていて 日の無いものは 月分の見出しの［🤖 日付を読む］で 読めます（1回に 25件まで・1枚 0.03〜0.05円ほど）。手書きの日付を先に読み、夜0時すぎに出した 日計は 前の日に並べます', '日付を 人が付けた（直した）月分は、見出しの［🤖 日付の読み方を確かめる］で AI に もう一度読ませて 何件 合ったかを 数えられます（日は 書きかえません）。ちがったものは「AI → 正しい日」で 知らせ、覚えて 次から AI に 伝えます。🤖 の日を 直したときも 同じように 覚えます', '日ごとの箱の写真を 押して 大きく見ると、上の帯の左に 何月何日の伝票か（📅 10月3日（土）。🤖 は AI が読んだ日・日が無ければ 赤い「📅 日付なし」）。ちがうときは 右の欄で 正しい日を選ぶと すぐ直ります（ちがう月の日なら その月分へ移ります。確定済みでも 直せます）。［↗ 別ウィンドウ］の 大きく見る でも 同じです', 'パソコンのファイルは 箱へ ドラッグ＆ドロップで入れられます（フォルダごと落とすと 中のファイルが全部入ります）', '🍸 売上日報（現金）の 箱は 上の「補助簿」の［🤖 写真から日報］か、売上伝票の 箱を 開いたときの 見出しの［🤖 写真から 売上日報を まとめて作る］（どちらも 同じ）で 月の 小窓を 開き、［‹ 前の月］［次の月 ›］で 作る月を 選んで［🤖 写真から ◯月分の 売上日報を まとめて作る］を 押すと、日報が まだ無い日（数字が 1つも 入っていない日）の 売上伝票・日計の 写真を AI が 読んで 1日ずつ 作ります（届いた 写真だけ。書いてある日は さわりません。日付の 無い 写真は 伝票の 日付を 読んで その日に 入れます）。作った日は 🤖 の 印。顧問先が 確かめて 保存すると 消えます', '書きこむ道具に ➜ 矢印・◯ 丸（顧問先と そろえた）。日付印は［🔴 ハンコ］。ハンコの色は ハンコを選んでから 上の色（赤・黒・青…・🎨）で、大きさは ハンコの帯の 左の「大きさ 小・中・大・特大」で 押す前に選べます（この端末が覚える。押したハンコを選んで 変えても よい）。登録した画像のハンコは［🎨 画像のハンコも この色で］を入れると 選んだ色で塗って押せます（もう一度押すと 元の色）。最後に使った道具と色は 次に［書きこむ］を押したとき そのまま選んであります（置いたら外れるのは これまでどおり）。別ウィンドウの「🔎 名前・中の文字で探す」で 名前・メモ・下書き・写真や PDF の字（Google ドライブの 無料の文字起こし。マイナンバーは 読まない）から 絞れます。札の下の 丸を押すと 色のラベル（要確認・あとで・済み）を付けて 色で絞れます（顧問先の画面にも 同じ色が出ます）。PDF の札には 本当のページ数', '書きこみは［↶ 元に戻す］［↷ やり直す］（Ctrl＋Z／Ctrl＋Y）。［✍ ペン］で なぞったとおりの 手書きの線（顧問先と そろえた）。［📋 書いたもの］で 一覧（押すと そこへ飛んで 選ぶ）。別ウィンドウで 大きく見ると 左に ページの一覧（押すと そのページ・つかんで 順番）。［✂ このページを外す］［🗑 このページだけ］［↻ 回す］も。別ウィンドウで 札を選んで［🔴 選んだ書類に 受付印］を押すと まとめて押せます。別ウィンドウの 名前・まとめる・バラす も Ctrl＋Z で 元に戻せます', '🗒 付箋（FX クラウドの 付箋と 同じ）… 札の 左上の［🗒］を 押すと 小窓が 出るので メモを 書いて［OK］（Ctrl＋Enter でも）。付箋の ある 札は［🗒］が 青くなり、マウスを 乗せると 中身と 付けた人・日時が ふきだしで 出ます（札の 下にも 1行）。直す・消すは もう一度 押して 書き直すか［はがす］。📎 まとめた書類は 見出しの［🗒］で 書類に 1つ。選んで 下の帯の［🗒 付箋］（右クリックの［🗒 付箋を貼る］でも）で まとめて 同じ 付箋。箱の 札に「🗒 付箋 3」、箱の 中の 上の［🗒 付箋のある書類だけ］で 絞れます。大きく見る・［↗ 別ウィンドウ］・仕訳化の 伝票にも 出て、エージェントにも 渡ります。写真には 何も 書かず、事務所の中だけの メモです（顧問先の画面には 出ません）', '名前を付ける … 1枚ずつの 資料は 札の下の 名前を 押して 書き換え Enter。📎 まとめた書類（何枚かで1つ）は 上の札の 横の［🏷 名前を付ける］（右クリックの［🏷 書類に名前を付ける］・大きく見るの 上の帯・［↗ 別ウィンドウ］の 札の「📎 ◯枚」でも）。札が「📎 名前（6枚）」になり、顧問先の画面にも 同じ名前が出て、PDF 切り出しの ファイル名にもなる（40字まで。空にすると消える）', 'キーボード（DocuWorks と同じ）：Shift＋押す＝前に押した札から まとめて選ぶ／Ctrl＋A＝全部選ぶ／F2＝選んだ1つの名前を書き換え／Esc＝選ぶのをやめる。大きく見るでは PageUp・PageDown・Home（最初）・End（最後）。札の大きさは 下の「札の大きさ」か Ctrl＋ホイール', '日付を テンキーで … 日付・年月の 欄は テンキーの 数字で そのまま 打てます（上に「2026 / 11 / __」）。年は 4けた・月と 日は 2けたで 次へ。Enter で 年 → 月 → 日、日で Enter を 押すと 入ります。空のまま Enter は 今年・今月。Esc で やめる', '届いた 日で さがす … 上の［📅 届いた日］に 日を 入れると（から・まで。片方だけでも よい）、その 間に 届いた ものだけを すべての 箱・月分を またいで 並べます。［✕ 日で しぼるのを やめる］で 元に。', '移したのに 見当たらない とき … ［🕘 最近 移したもの・破棄したもの］で、いつ・誰が・どこから どこへ 移したか（破棄・対象外も）と「いま」ある 場所が 分かります。［見る］で その写真を 大きく 見ます（2026年12月11日からの 記録）。', '破棄したものは［破棄したもの］から戻せます。消す前に 写真を 押すか［🔍 大きく見る］で 中身を 確かめられます（ホイール・［🔍＋］［🔍－］で 拡大、つかんで 動かす、← → で 前後、Esc で 閉じる。PDF は そのまま 拡大できる）。そこから［戻す］［ドライブから完全に消す］も できます。選ぶのは 札の 右上の ○（Ctrl・Shift＋押す でも）', '写真を 大きく見ている ときに 上の帯の［⊘ 対象外］で その写真を 対象外に（もう一度 押すと 対象に戻す。次へは 行かない。テンキーの 1 は 対象外にして 次へ）', '先に届いた 写真と 同じに 見えるものは 札の下と 大きく見る の 上の帯に［⚠ 二重では？］（大きく見る では 押すと 先に届いた ほうを 開く）。届いた 写真の 字は ひとりでに 読んでおくので、撮り直した 写真にも 数分で 付きます', '［✏ 書きこむ］で 文字・線・枠・ハンコ（事務所だけ）', '文字の 背景・枠線（DocuWorks と同じ）… 書きこむ帯の［背景 ▾］［枠線 ▾］で 色（16色・なし・その他の色で 自由に）と 枠線の 太さ（1〜13pt）。選んでいる文字に効き、これから書く文字にも 続けて付きます（この端末が覚える。外すときは［なし］）', '回す … 書いたものを 押して選ぶと 四隅に 回す 所。選んだ印の 四隅の すぐ 外に マウスを 置くと 曲がった 矢印に なります。つかんで ぐるっと 回せます（Shift を押しながら＝15°ずつ。0・45・90° の近くは 吸いつく）。選んだときの 帯の［↺］［↻］で 15°ずつ（Shift＋押す＝1°）、角度の欄に 数字を打って Enter でも。下線・矢印は 両端が回る。印刷・PDF にも その向きで 入ります', '書きこむ途中でも［🔍＋］［🔍－］・ホイール（PDF は Ctrl＋ホイール）で 拡大・縮小。拡大中に 道具を選んでいなければ つかんで動かす。別ウィンドウで書きこむときも［🔍＋］［🔍－］［元の大きさ］'] },
+      tips: ['写真の 札の 絵 … 絵が 来るまでは「⟳ 読み込み中…」と 出ます（白い ままには なりません）。サーバに 小さい絵が 無い 写真は この端末で 作って 出します。どう しても 読めない ときは「写真を 読めませんでした」と［↻ もう一度］が 出るので、押すと 取り直します', '▤ ほかの 箱も 並べる … 写真を 大きく見て いる とき、上の 帯の［▤ ほかの 箱も 並べる］で その 月分の ほかの 箱（仕入部品 など）を 別ウィンドウで 横に 開けます。いま 見て いる 箱（▶）も 選べるので、同じ 箱の ほかの 書類とも 並べられます。いま 見て いる 書類は 閉じないので、通帳と 請求書を 見比べながら 作業できます', '［↗ 別ウィンドウ］の 大きく見る でも 下の ボタンの［↪ 別の箱へ移す］で、いま 見て いる 書類（まとめた 書類は まるごと）を 別の 箱へ 移せます。その 窓の 中に 箱の 一覧が 出るので 選ぶだけ（月分は そのまま）。移すと 次の 書類へ 進み、下に「✓ ［箱］へ移しました。」（しくじったら 赤と 理由）。［やめる（Esc）］で 選ばずに 閉じる', '📒 出納帳 … 行を 押すと その行が オレンジに なり、下の 欄で 直せます（［この内容で直す］）。キーボードの ↑↓で オレンジの 行が 上下に 動くので、AI が 作った 出納帳を 通帳と 1行ずつ 見比べられます（直しかけの ときは 動きません）', '📦 棚卸表 … 上の「補助簿」の 帯の 📦 で 開きます。品目は 分類ごとに まとまり、まとまりの 終わりに 小計。見出しの「分類 ▼」で Excel と 同じように 昇順・降順・出す 分類（✓）を 選べます。［CSV で保存］と［🖨 印刷］（PDF にも できる）は Excel の 棚卸表と 同じ 形で、選んだ 並びの まま 出ます', '💴 賃金台帳 … 上の「補助簿」の 帯の 💴 で 顧問先が 書いた 賃金台帳を 開きます。顧問先で 1冊（人件費の 箱を 社員ごとに 分けても、どの 箱から 開いても 全員が 並ぶ。社員の 名前の 箱から 開くと その人の 1年から）。［📊 年の合計］で 月ごとの 全員の 合計と 人ごとの 年の 合計（算定基礎届・労働保険の 年度更新の 確かめに）。前に 箱ごとに 分かれて いた 台帳は、開くと 1冊に まとめて 出ます（［保存する］で 1冊に。前の 台帳は 消えません）。顧問先と 同じ 画面で［📅 月ごと］［👤 従業員別］を 切り替えて 確かめ、まちがいは その場で 直して［保存する］（最後に 直した 人は「事務所（名前）」と 残ります）。［🖨 印刷］・CSV・［📥 Excel から 取り込む］（今 お使いの Excel の 賃金台帳を 入れる）も ここから。顧問先に 付けるには［顧問先］タブの 箱の 設定で「人件費」などの 箱の 補助簿を［賃金台帳］に', '⏱ 出勤簿 … 上の「補助簿」の 帯の ⏱ で 顧問先が 書いた 出勤簿・給与を 見ます。顧問先が［✅ 確定・保存］を 押した 月は「🔒 確定」と 出て、顧問先は 直せません。直したいと 連絡が 来たら［🔓 確定を解く］（中身は そのまま・解いた 記録は 残る。直し終えたら また 確定して もらう）。前月分の 計上もれ（理由つき・給与に 足す）と 年末調整（還付は −）も 列と 下の 一言に 出ます', '📦 棚卸表 … 上の「補助簿」の 帯の 📦 で 顧問先が 書いた 棚卸表（Bar Espressa様式。分類ごとの 小計・酒類／酒以外／合計・CSV。ボトル単価の 下に 📈 単価の 記録（日付つき）。酒類か 酒以外かは 顧問先が 分類ごとに 選ぶ）。下の「この 表は いつの 棚卸ですか」で 年月を 選び、［📗 Excel・CSV から 取り込む］で 前の 棚卸表の Excel（すべての シート）か CSV を 選ぶと 品目（分類・品名・単価。数量も あれば）が 入ります。見出しの 行（品名・単価・分類か 商品コード）で 列を 読み、分類が 空の 行は 上と 同じ 分類（分類は 一覧の 言葉に そろえる：ウィスキー → ウイスキー・カサーシャ → ラム・一覧に 無い ものは その他）。選んだ 月の 棚卸表に 入り、その月を 開きます。前の 棚卸の 年月に 入れると、顧問先の 次の 棚卸に 品目と 単価が 写ります。1品目ずつ 足す ときは 下の 欄で 分類（一覧から。無ければ［＋ 新しい分類］で 名前を 書く）・品名・数量（空なら 0）・単価を 入れて［この品目で追加する］（分類・品名・単価は かならず）。窓の 上の 年月を 選ぶと その月へ 飛べます。まだ 保存されていない 月は 前の 棚卸の 数量を そのまま 出します', '顧問先から「入力しました」と 来たら … 上の「補助簿」の 帯の［🕘 最近 書いたもの］を 押すと、最近 60日に 顧問先が 書いた 補助簿が 新しい順に 並びます（いつ・どの箱・何日の分・ひとこと）。行を 押すと その月の 補助簿が 開きます', '資料を 選ぶ … ［選ぶ］を押さなくても、Ctrl（Mac は ⌘）＋押す で 1つずつ、Shift＋押す で 前に押したものから ここまで まとめて、何もない所から マウスで 囲んでも 選べます（Ctrl・Shift を押しながら 囲むと 足す。DocuWorks と 同じ）', '［🗂 束ねる］… 下の バー（［↗ 別ウィンドウ］では 上の 帯。札を Ctrl＋押す で 束ねたい順に 選ぶ）で 選んだ 書類（PDF・写真・まとめた書類）を 選んだ順に 1つの PDF に（DocuWorks と 同じ。書きこみ・ハンコも 写る。元は 破棄したもの へ・戻せる）。［✂ ばらす］… 何ページもある PDF を 1ページずつに（元の PDF は 破棄したもの へ。別ウィンドウでは 何ページもある PDF の 札にも［✂ ばらす］）。まとめた書類を 選ぶと 1枚ずつに 戻す', '補助簿の 🧾 店舗売上日報は、開くと すぐ 顧問先の 画面と 同じ 紙の形（左に その日の 売上合計レシート・右に 現金／カードの 表と 売上レポートの合計）で、まだ 確認済で ない いちばん 前の 日が 出ます。ほかの 日は 下の 一覧の 日の行を 押します。見比べて 仕訳を 入れたら［✓ 確認済にして次へ］（レシートの 写真が 確認済に なり 次の 日へ。一覧の 日付に ✓）。Enter＝確認済にして次へ／0＝1日 戻って 外す／← →＝見るだけで 前後へ', '補助簿の 🍸 売上日報は、行を 押すと 下の 欄で 直せます（AI が 作った 🤖 の日を 正しい 売上表に 合わせる など）。［この日を 保存］で 保存（現金は 1日の売上 − キャッシュレス）。🤖 の日を 直すと AI が その顧問先の 直しを 覚えて 次から 読むときに 使います（メモに 直した わけを 書くと 伝わります）', '緑の「既読」… 写真を 押して 大きく見る（［↗ 別ウィンドウ］の 大きく見る でも）で 開いた 資料の 札に 付きます。顧問先の 画面の 札にも「既読・」と 出るので、「受け取りました」と 一つずつ 返さなくても 届いて 見たことが 伝わります（日時は 出ません。まとめた書類は 1枚 開けば 全部。札を 押さずに 一覧を 見ただけでは 付きません）。事務所から 送った 送付物も、顧問先が 大きく 開くと 送付物の 札に「既読・」が 付きます', '赤い「NEW」… 前に その箱を 開いたあとに 顧問先から 届いた資料（札の 届いた日時の 前）。箱の一覧には 箱ごとに「NEW 3」。自分が その箱を 開くまで 消えません（🔔 お知らせを 押しただけ・［すべて既読にする］では 消えません）。札を 見たら 🔔 お知らせも 見たことになります。［↗ 別ウィンドウ］の 札にも 状態の 前に 赤い「NEW」。見ている あいだは NEW のまま、顧問先を 替えるか 開き直すと 消えます（自分の担当・補助担当の顧問先・直近30日。事務所が 入れたもの・確認済には 付きません）', '日ごとの箱（売上伝票など）は、日を選ばずに 届いたものも AI が 日付を読んで その日に並べます（札の左上に「🤖 10/12」。ちがう月の日付なら その月分へ移します）。別ウィンドウで 開いても 同じように 日ごとの見出しで 並びます。前から届いていて 日の無いものは 月分の見出しの［🤖 日付を読む］で 読めます（1回に 25件まで・1枚 0.03〜0.05円ほど）。手書きの日付を先に読み、夜0時すぎに出した 日計は 前の日に並べます', '日付を 人が付けた（直した）月分は、見出しの［🤖 日付の読み方を確かめる］で AI に もう一度読ませて 何件 合ったかを 数えられます（日は 書きかえません）。ちがったものは「AI → 正しい日」で 知らせ、覚えて 次から AI に 伝えます。🤖 の日を 直したときも 同じように 覚えます', '日ごとの箱の写真を 押して 大きく見ると、上の帯の左に 何月何日の伝票か（📅 10月3日（土）。🤖 は AI が読んだ日・日が無ければ 赤い「📅 日付なし」）。ちがうときは 右の欄で 正しい日を選ぶと すぐ直ります（ちがう月の日なら その月分へ移ります。確定済みでも 直せます）。［↗ 別ウィンドウ］の 大きく見る でも 同じです', 'パソコンのファイルは 箱へ ドラッグ＆ドロップで入れられます（フォルダごと落とすと 中のファイルが全部入ります）。落とした その場で「⟳ 読み込み中…」の 札が 出ます（入ると 本物の 札に 替わります。もう一度 落とさなくて 大丈夫です）。箱を 開くと 上に「入れる 月分」と「📥 ここへ ドラッグ（押すと 選ぶ）」（空の 箱・まだ 束の 無い 月分にも 入れられます。月分の 束の 上へ 落とすと その月分）', '🍸 売上日報（現金）の 箱は 上の「補助簿」の［🤖 写真から日報］か、売上伝票の 箱を 開いたときの 見出しの［🤖 写真から 売上日報を まとめて作る］（どちらも 同じ）で 月の 小窓を 開き、［‹ 前の月］［次の月 ›］で 作る月を 選んで［🤖 写真から ◯月分の 売上日報を まとめて作る］を 押すと、日報が まだ無い日（数字が 1つも 入っていない日）の 売上伝票・日計の 写真を AI が 読んで 1日ずつ 作ります（届いた 写真だけ。書いてある日は さわりません。日付の 無い 写真は 伝票の 日付を 読んで その日に 入れます）。作った日は 🤖 の 印。顧問先が 確かめて 保存すると 消えます', '書きこむ道具に ➜ 矢印・◯ 丸（顧問先と そろえた）。日付印は［🔴 ハンコ］。ハンコの色は ハンコを選んでから 上の色（赤・黒・青…・🎨）で、大きさは ハンコの帯の 左の「大きさ 小・中・大・特大」で 押す前に選べます（この端末が覚える。押したハンコを選んで 変えても よい）。登録した画像のハンコは［🎨 画像のハンコも この色で］を入れると 選んだ色で塗って押せます（もう一度押すと 元の色）。最後に使った道具と色は 次に［書きこむ］を押したとき そのまま選んであります（置いたら外れるのは これまでどおり）。別ウィンドウの「🔎 名前・中の文字で探す」で 名前・メモ・下書き・写真や PDF の字（Google ドライブの 無料の文字起こし。マイナンバーは 読まない）から 絞れます。札の下の 丸を押すと 色のラベル（要確認・あとで・済み）を付けて 色で絞れます（顧問先の画面にも 同じ色が出ます）。PDF の札には 本当のページ数', '書きこみは［↶ 元に戻す］［↷ やり直す］（Ctrl＋Z／Ctrl＋Y）。［✍ ペン］で なぞったとおりの 手書きの線（顧問先と そろえた）。［📋 書いたもの］で 一覧（押すと そこへ飛んで 選ぶ）。別ウィンドウで 大きく見ると 左に ページの一覧（押すと そのページ・つかんで 順番）。［✂ このページを外す］［🗑 このページだけ］［↻ 回す］も。別ウィンドウで 札を選んで［🔴 選んだ書類に 受付印］を押すと まとめて押せます。別ウィンドウの 名前・まとめる・バラす も Ctrl＋Z で 元に戻せます', '🗒 付箋（FX クラウドの 付箋と 同じ）… 札の 左上の［🗒］を 押すと 小窓が 出るので メモを 書いて［OK］（Ctrl＋Enter でも）。付箋の ある 札は［🗒］が 青くなり、マウスを 乗せると 中身と 付けた人・日時が ふきだしで 出ます（札の 下にも 1行）。直す・消すは もう一度 押して 書き直すか［はがす］。📎 まとめた書類は 見出しの［🗒］で 書類に 1つ。選んで 下の帯の［🗒 付箋］（右クリックの［🗒 付箋を貼る］でも）で まとめて 同じ 付箋。箱の 札に「🗒 付箋 3」、箱の 中の 上の［🗒 付箋のある書類だけ］で 絞れます。大きく見る・［↗ 別ウィンドウ］・仕訳化の 伝票にも 出て、エージェントにも 渡ります。写真には 何も 書かず、事務所の中だけの メモです（顧問先の画面には 出ません）', '名前を付ける … 1枚ずつの 資料は 札の下の 名前を 押して 書き換え Enter。📎 まとめた書類（何枚かで1つ）は 上の札の 横の［🏷 名前を付ける］（右クリックの［🏷 書類に名前を付ける］・大きく見るの 上の帯・［↗ 別ウィンドウ］の 札の「📎 ◯枚」でも）。札が「📎 名前（6枚）」になり、顧問先の画面にも 同じ名前が出て、PDF 切り出しの ファイル名にもなる（40字まで。空にすると消える）', 'キーボード（DocuWorks と同じ）：Shift＋押す＝前に押した札から まとめて選ぶ／Ctrl＋A＝全部選ぶ／F2＝選んだ1つの名前を書き換え／Esc＝選ぶのをやめる。大きく見るでは PageUp・PageDown・Home（最初）・End（最後）。札の大きさは 下の「札の大きさ」か Ctrl＋ホイール', '日付を テンキーで … 日付・年月の 欄は テンキーの 数字で そのまま 打てます（上に「2026 / 11 / __」）。年は 4けた・月と 日は 2けたで 次へ。Enter で 年 → 月 → 日、日で Enter を 押すと 入ります。空のまま Enter は 今年・今月。Esc で やめる', '届いた 日で さがす … 上の［📅 届いた日］に 日を 入れると（から・まで。片方だけでも よい）、その 間に 届いた ものだけを すべての 箱・月分を またいで 並べます。［✕ 日で しぼるのを やめる］で 元に。', '移したのに 見当たらない とき … ［🕘 最近 移したもの・破棄したもの］で、いつ・誰が・どこから どこへ 移したか（破棄・対象外も）と「いま」ある 場所が 分かります。［見る］で その写真を 大きく 見ます（2026年12月11日からの 記録）。', '破棄したものは［破棄したもの］から戻せます。消す前に 写真を 押すか［🔍 大きく見る］で 中身を 確かめられます（ホイール・［🔍＋］［🔍－］で 拡大、つかんで 動かす、← → で 前後、Esc で 閉じる。PDF は そのまま 拡大できる）。そこから［戻す］［ドライブから完全に消す］も できます。選ぶのは 札の 右上の ○（Ctrl・Shift＋押す でも）', '写真を 大きく見ている ときに 上の帯の［⊘ 対象外］で その写真を 対象外に（もう一度 押すと 対象に戻す。次へは 行かない。テンキーの 1 は 対象外にして 次へ）', '先に届いた 写真と 同じに 見えるものは 札の下と 大きく見る の 上の帯に［⚠ 二重では？］（大きく見る では 押すと 先に届いた ほうを 開く）。届いた 写真の 字は ひとりでに 読んでおくので、撮り直した 写真にも 数分で 付きます', '［✏ 書きこむ］で 文字・線・枠・ハンコ（事務所だけ）', '文字の 背景・枠線（DocuWorks と同じ）… 書きこむ帯の［背景 ▾］［枠線 ▾］で 色（16色・なし・その他の色で 自由に）と 枠線の 太さ（1〜13pt）。選んでいる文字に効き、これから書く文字にも 続けて付きます（この端末が覚える。外すときは［なし］）', '回す … 書いたものを 押して選ぶと 四隅に 回す 所。選んだ印の 四隅の すぐ 外に マウスを 置くと 曲がった 矢印に なります。つかんで ぐるっと 回せます（Shift を押しながら＝15°ずつ。0・45・90° の近くは 吸いつく）。選んだときの 帯の［↺］［↻］で 15°ずつ（Shift＋押す＝1°）、角度の欄に 数字を打って Enter でも。下線・矢印は 両端が回る。印刷・PDF にも その向きで 入ります', '書きこむ途中でも［🔍＋］［🔍－］・ホイール（PDF は Ctrl＋ホイール）で 拡大・縮小。拡大中に 道具を選んでいなければ つかんで動かす。別ウィンドウで書きこむときも［🔍＋］［🔍－］［元の大きさ］', '1つの PDF に 何枚も 入って いる とき … 札の 赤い「PDF」の 横に「5枚」（一度 開いた PDF・先に 取って おいた PDF。この パソコンが 覚える）。大きく見る・別ウィンドウでは 上の 帯に「📄 2/5 ページ」（いま 見て いる ページ。下へ ずらすと 変わる）。「1 / 2」は 箱の 中の 何番目かの 書類', '✥ 補助簿の 窓を 動かす … 出納帳・売上日報 などの 補助簿の 窓は、上の 帯（題の ところ）を つかんで 動かせます。画面の 外へも 寄せられ、右下の 角を つかむと 大きさも 変わります。後ろの 回収資料も そのまま 押せるので、写真と 見比べながら 作業できます（置いた 場所と 大きさは その パソコンで 覚えます。帯を 2回 押すと 元に 戻ります。パソコンだけ）', '🎨 枠に 色を 付ける … 補助簿の 窓の［🎨 色］を 押してから 枠（セル）を 押します（なぞると 何枠でも・Shift で 足す・Ctrl で 外す）。淡い 色を 押すと その場で 塗れ、一言メモも 付けられます（色の 枠に 指を のせると 出ます）。［✕ 色を 外す］で 外す・［終わる］で ふだんの 形（行を 押して 直す）に 戻ります。枠を 右クリックしても 選べます。色は 事務所 だけの しるしで、顧問先の 画面・印刷・CSV には 出ません'] },
     In: { t: '仕訳化', pic: 'g_oin', lead: '届いた資料を エージェントに渡して 仕訳を作り、元帳で 確かめて 確定する タブです（AI 下書きは 止めました）。',
       steps: ['上の 札で 月分（「◯月分（一括）」で その月分を まとめて）と 箱・小箱を 選ぶ（いくつでも。［全部の箱］で 戻す）', '帯の［🤖 新規に渡す］（まだ 仕訳の ない 月）か［🧪 答え合わせ付きで渡す］（もう 仕訳の ある 月・研究）。その場で zip が できる（マイナンバーの書類は 入りません）', '直すのは［📗 元帳で確かめる・直す］から 手で（T／F2 で 訂正）。辞書で 仕訳する 画面は しまってあります（［📇 辞書の画面を開く］で 出せる）', '確定したものは［取込ファイル］タブへ', '［🤖 エージェントに渡す（zip）］で できた zip は 帯の 右上の［⬇ ダウンロード］で その場で 保存（30MB を 超えるときは 1／2・2／2 に 分かれるので 両方 落として 同じ フォルダに 展開）', 'エージェントは 上の帯で：［🤖 エージェントに渡す（zip）］→ 自分の Claude Code に 渡す → できあがりの zip を［⬆ できあがりを戻す］か 帯へ ドラッグ → ［📥 結果と学び］［📗 元帳で確かめる］（TKC と 同じ 伝票の形・Enter で ✓ して 次へ。写真は 先に 読んでおくので 速く 押しても 追いつきます）'],
       tips: ['スマホの［📗 元帳で確かめる］は 上から 下（上に 科目・下に 元帳／上に 写真・下に 伝票）。下の［✓ 次へ］［‹ 前］［✎ 訂正］［案1］［案2］［↩ 戻る］で 進みます', 'その顧問先だけの 決まりは［AIの考え方］へ'] },
@@ -14446,25 +14571,137 @@
   function dPutNow(code, r, f, th) { if (!r || !r.id || code !== S.code || !S.docs || S.docs.some(function (x) { return x.id === r.id; })) return; const nm = String(r.name || f.name), now = new Date();
     S.docs.push({ id: r.id, url: '', name: nm, t: now.getTime(), at: r.at || '', box: r.box, period: r.period, memo: '事務所が入れました（' + (S.me || '') + '）', pdf: /\.pdf$/i.test(nm), status: 'todo', note: '', entries: [], gone: false, redo: '', ord: 0, scan: String(r.scan || ''), set: '', setN: 0, setOf: 0, setName: '', rn: S.docs.length, chk: '', mark: [], skip: false, back: '', backRe: '', backSt: '', day: '', dayAi: 0, orig: '', rot: 0, lab: '', fusen: null, rd: 0, mynum: !!r.mynum });
     if (th && !r.mynum) THUMB[r.id] = th; try { docsDraw(); } catch (e) {} }
+  /* ★★ S1218-細谷（2026-12-18 細谷「PDF を 入れても 出るまで 長く、入って いないと 思って もう一度 落とし、同じ ものが 2つ 入る」）：
+   *   サーバ（Google ドライブへ 置く）が 返るまで 何も 出て いなかった。落とした その場で その箱・月分に「⟳ 読み込み中…」の 札（DPEND）と
+   *   箱の 上の 帯「📥 ◯件 入れています…」を 出す。入ったら 本物の 札に 替わり（帯は「✓ 入れました」）、しくじったら 赤と 理由と［もう一度］。
+   *   同じ ファイル（名前・大きさ・更新日）を 入れて いる 途中・入れた あとに もう一度 落としても 送らない（DSEEN）。
+   *   サーバも 落として 入れた もの（合図 oupd）は 同じ 箱・月分に 同じ 名前・同じ 中身が もう あれば 二度 入れない */
+  const DPEND = [], DSEEN = {}, DSEEN_MS = 30 * 60000;
+  const DLATE_RE = /まだ ありません|入って いる かも|受け取っている途中/;   /* サーバの 返事が 遅い（gsLateMsg）・同じ 1枚を まだ 受け取って いる 途中 */
+  let DLATE_WAIT = 20000, DLATE_MAX = 18;   /* 20秒 おきに 18回（6分）まで 同じ 合図で 確かめる */
+  let DPEND_T = 0;
+  function dSeenKey(code, box, per, f) { return [code, box, per, f.name, f.size, f.lastModified || 0].join('|'); }
+  /* DSEEN[k] … run（送って いる）／done（入った。id・box・per）／ng（だめ。op＝前の 合図。もう一度 落としても 同じ 合図で 送るので サーバが 二重に しない） */
+  function dSeenBusy(k) { const s = DSEEN[k]; if (!s || s.st === 'ng') return ''; if (s.st === 'run') return 'run';
+    if (Date.now() - s.t > DSEEN_MS) { delete DSEEN[k]; return ''; }
+    if (!s.id) { delete DSEEN[k]; return ''; }   /* どれか 分からない ものは 止めない（サーバの 見張りに まかせる） */
+    if (!(S.docs || []).some(function (x) { return x.id === s.id && !x.gone && x.box === s.box && (!s.per || x.period === s.per); })) { delete DSEEN[k]; return ''; }   /* 入れた あと 破棄・別の 箱や 月分へ 移した ものは また 入れられる */
+    return 'done'; }
+  function dPendPaint() {
+    const body = $('dBody'); if (!body) return;
+    body.querySelectorAll('.dpend, .dpendrow, .dpendbar').forEach(function (e) { e.remove(); });
+    const now = Date.now(), qs = function (v) { return window.CSS && CSS.escape ? CSS.escape(v) : String(v).replace(/"/g, '\\"'); };
+    for (let i = DPEND.length - 1; i >= 0; i--) { const p = DPEND[i]; if (p.st === 'ok' && now - p.t > 4000) DPEND.splice(i, 1); }
+    const mine = DPEND.filter(function (p) { return p.code === S.code; });
+    clearTimeout(DPEND_T); if (mine.some(function (p) { return p.st === 'ok'; })) DPEND_T = setTimeout(dPendPaint, 4100);
+    if (!mine.length || S.trashView || S.movesView) return;
+    const hosts = [];
+    mine.forEach(function (p) {
+      const sec = body.querySelector('.dbox[data-box="' + qs(p.box) + '"]');
+      const mons = sec ? Array.prototype.filter.call(sec.querySelectorAll('.dmon'), function (m) { return m.dataset.box === p.box && !m.closest('[hidden]'); }) : [];
+      const mon = mons.filter(function (m) { return m.dataset.per === p.per; })[0] || mons.filter(function (m) { return m.dataset.per === ''; })[0] || null;   /* 見えて いる その 月分の 束（無ければ 月分なしの 束・それも 無ければ 箱の 上） */
+      const grid = mon && Array.prototype.filter.call(mon.children, function (c) { return c.classList.contains('dgrid'); })[0];
+      let h = hosts.find(function (x) { return x.sec === sec && x.mon === mon; });
+      if (!h) { h = { sec: sec, mon: mon, grid: grid, list: [] }; hosts.push(h); }
+      h.list.push(p);
+    });
+    const bars = [];
+    hosts.forEach(function (h) {
+      let into = h.grid, first = into ? into.firstChild : null;
+      if (!into) { into = el('div', 'dpendrow'); const hd = h.mon ? h.mon.querySelector('.dmon-hd') : h.sec ? (h.sec.querySelector(':scope > .dinz') || h.sec.querySelector('.dbox-h')) : null; if (hd) hd.after(into); else body.insertBefore(into, body.firstChild); }
+      h.list.forEach(function (p) {
+        if (p.st === 'ok' && p.id && body.querySelector('.dtile[data-id="' + qs(p.id) + '"]')) return;   /* 本物の 札が もう 出て いる */
+        const t = el('div', 'dtile dpend' + (p.st === 'ng' ? ' ng' : p.st === 'ok' ? ' ok' : '')); t.setAttribute('role', 'status');
+        const im = el('div', 'dpend-im');
+        if (p.st === 'run') { im.appendChild(el('span', 'dpspin')); im.appendChild(el('b', null, p.late ? '⟳ 時間が かかって います' : '⟳ 読み込み中…')); im.appendChild(el('small', null, p.late ? '入ったか 確かめて います…（もう一度 落とさなくて 大丈夫です）' : 'しばらく お待ちください（もう一度 落とさなくて 大丈夫です）')); }
+        else if (p.st === 'ok') { im.appendChild(el('b', null, p.same ? '✓ もう 入って いました' : '✓ 入りました')); im.appendChild(el('small', null, '並べています…')); }
+        else {
+          im.appendChild(el('b', null, '⚠ 入れられませんでした')); im.appendChild(el('small', null, p.err || ''));
+          const bt = el('div', 'dpend-bt'), rb = el('button', null, '↻ もう一度'), xb = el('button', null, '✕ 消す'); rb.type = xb.type = 'button';
+          rb.addEventListener('click', function () { const i = DPEND.indexOf(p); if (i >= 0) DPEND.splice(i, 1); dDropIn([p.f], p.box, p.per); });
+          xb.addEventListener('click', function () { const i = DPEND.indexOf(p); if (i >= 0) DPEND.splice(i, 1); dPendPaint(); });
+          bt.appendChild(rb); bt.appendChild(xb); im.appendChild(bt);
+        }
+        t.appendChild(im); t.appendChild(el('div', 'dpend-nm', p.name));
+        into.insertBefore(t, first);
+      });
+      if (!into.children.length && into.classList.contains('dpendrow')) into.remove();
+      const bk = h.sec || body; let b = bars.find(function (x) { return x.at === bk; }); if (!b) { b = { at: bk, run: 0, ok: 0, ng: 0 }; bars.push(b); }
+      h.list.forEach(function (p) { b[p.st]++; });
+    });
+    bars.forEach(function (b) {
+      const bar = el('div', 'dpendbar' + (b.run ? '' : b.ng ? ' ng' : ' done')); bar.setAttribute('role', 'status');
+      if (b.run) { bar.appendChild(el('span', 'dpspin')); bar.appendChild(el('span', null, '📥 ' + b.run + '件 入れています…（しばらく お待ちください）' + (b.ok ? '　✓ ' + b.ok + '件 入りました' : ''))); }
+      else if (b.ng) bar.appendChild(el('span', null, '⚠ ' + b.ng + '件 入れられませんでした（札の［↻ もう一度］）' + (b.ok ? '　✓ ' + b.ok + '件 入れました' : '')));
+      else bar.appendChild(el('span', null, '✓ ' + b.ok + '件 入れました'));
+      const hd = b.at === body ? null : b.at.querySelector('.dbox-h'); if (hd) hd.after(bar); else body.insertBefore(bar, body.firstChild);
+    });
+  }
+  /* ★★ S1218-細谷（2026-12-18 細谷「給与明細の 箱は まだ 何も 無く、PDF を 落とせない。月も 選べない。どうやって 入れたら 良いの」）：
+   *   開いた 箱の 上に いつも「📥 ここへ ドラッグ（押すと 選ぶ）」と 入れる 月分の 選び（DIN_PER）。空の 箱にも 出す。まだ 札の 無い 月分（12月分 など）も ここで 選べば 入り、その 月分の 束が できる */
+  const DIN_PER = {};
+  function dInPerOpts(cur) { const d = new Date(), out = []; d.setDate(1); d.setMonth(d.getMonth() + 1);
+    for (let i = 0; i < 15; i++) { out.push(d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0')); d.setMonth(d.getMonth() - 1); }
+    if (cur && out.indexOf(cur) < 0) out.push(cur); return out.sort().reverse(); }
+  function dInZone(sec, bx, noPer) {
+    const w = el('div', 'dinz'); w.setAttribute('data-box', bx);
+    const def = /^\d{4}-\d{2}$/.test(S.per || '') ? S.per : dDefPer();
+    const per = noPer ? (bx === LINE_BOX ? '' : def) : (DIN_PER[S.code + '|' + bx] || def);   /* スポットの 箱は 落とした ときと 同じ 月分（公式LINEから は なし） */
+    if (!noPer) {
+      const lb = el('label', 'dinz-per'); lb.appendChild(el('span', null, '入れる 月分'));
+      const sel = el('select'); sel.setAttribute('aria-label', '入れる 月分');
+      dInPerOpts(per).forEach(function (v) { const o = el('option', null, perLabel(v)); o.value = v; if (v === per) o.selected = true; sel.appendChild(o); });
+      sel.addEventListener('change', function () { DIN_PER[S.code + '|' + bx] = sel.value; sec.dataset.inper = sel.value; });
+      lb.appendChild(sel); w.appendChild(lb); sec.dataset.inper = per;
+    }
+    const fi = el('input'); fi.type = 'file'; fi.multiple = true; fi.hidden = true; fi.accept = '.pdf,.jpg,.jpeg,.png,.webp,.heic,.heif,.xlsx,.xls,.xlsm,.csv,.docx,.doc,.pptx,.ppt,.txt';
+    fi.addEventListener('change', function () { const fs = Array.prototype.slice.call(fi.files || []); fi.value = ''; if (fs.length) dDropIn(fs, bx, noPer ? per : (sec.dataset.inper || per)); });
+    const z = el('button', 'dinz-drop', '📥 ここへ ドラッグ（押すと 選ぶ）'); z.type = 'button';
+    z.title = 'パソコンの PDF・写真などを ここへ 落とすか、押して 選ぶと この箱' + (noPer ? '' : '・左で 選んだ 月分') + 'に 入ります（月分の 束の 上へ 落とすと その月分）';
+    z.addEventListener('click', function () { fi.click(); });
+    w.appendChild(z); w.appendChild(fi);
+    return w;
+  }
   async function dDropIn(files, box, per) {
     const code = S.code; if (!code || !files.length) return;
+    const skip = [], ps = [];
+    files.forEach(function (f) {
+      const k = dSeenKey(code, box, per, f), bz = dSeenBusy(k);
+      if (bz) { skip.push(f.name + (bz === 'run' ? '（同じ ファイルを いま 入れて います）' : '（もう 入って います）')); return; }
+      const op = (DSEEN[k] && DSEEN[k].op) || 'oupd' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);   /* ★ だめだった ものを もう一度 送る ときは 同じ 合図（あとから 前の 分が 入って いても サーバが 二重に しない） */
+      DSEEN[k] = { st: 'run', t: Date.now(), op: op };
+      const p = { k: k, code: code, box: box, per: per, name: f.name, f: f, st: 'run', err: '', t: Date.now(), op: op }; DPEND.push(p); ps.push(p);
+    });
+    if (ps.length && box !== LINE_BOX && per) {   /* 入れた 月分の 束と 年分は すぐ 開く（入って いる 札が 見える） */
+      const k1 = box + '|' + per, k2 = box + '|y' + per.slice(0, 4);
+      if (DOPEN[k1] !== true || DOPEN[k2] !== true) { DOPEN[k1] = true; DOPEN[k2] = true; try { docsDraw(); } catch (e) {} }
+    }
+    dPendPaint();   /* 落とした その場で 札と 帯（サーバを 待たない） */
+    const skipMsg = skip.length ? '　送らなかった もの：' + skip.join('・') : '';
+    if (!ps.length) { dcMsg('二度 入れないように 送りませんでした。' + skipMsg); return; }
     let ok = 0, nx = 0, fin = 0; const ng = [];
-    const one = async function (f) {
-      const ext = (String(f.name).match(/\.([^.]+)$/) || ['', ''])[1].toLowerCase();
+    const one = async function (p) {
+      const f = p.f, ext = (String(f.name).match(/\.([^.]+)$/) || ['', ''])[1].toLowerCase();
       const mime = DIN_MIME[ext] || f.type;
       try {
         if (!mime || f.size > 20 * 1024 * 1024) throw new Error(!mime ? 'この形式は入れられません' : '20MB より大きい');
         const b64 = await dFileB64(f), th = await dLocalThumb(f);
-        const r = await gs('officeUpload', code, f.name, mime, b64, box, per, 'oup' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8), '', th);
-        ok++; dPutNow(code, r, f, th);
-      } catch (e) { ng.push(f.name + '（' + e.message + '）'); }
-      fin++; dcMsg('箱に入れています… ' + fin + ' / ' + files.length + '（入った ものから 並べます）');
+        /* ★ 返事が 遅い（サーバの 時間切れ）・まだ 受け取って いる 途中の ときは、同じ 合図で 少し 待って 聞き直す（入って いれば 前の 答えが 返る。二重に ならない） */
+        let r = null;
+        for (let n = 0; ; n++) {
+          try { r = await gs('officeUpload', code, f.name, mime, b64, box, per, p.op, '', th); break; }
+          catch (e1) { if (!DLATE_RE.test(e1.message) || n >= DLATE_MAX) throw e1; p.late = true; dPendPaint(); await new Promise(function (ok1) { setTimeout(ok1, DLATE_WAIT); }); }
+        }
+        ok++; p.st = 'ok'; p.late = false; p.t = Date.now(); p.id = (r && r.id) || ''; p.same = !!(r && r.same); DSEEN[p.k] = { st: 'done', t: Date.now(), id: p.id, box: box, per: per };
+        dPutNow(code, r, f, th);
+      } catch (e) { p.st = 'ng'; p.late = false; p.err = e.message; DSEEN[p.k] = { st: 'ng', t: Date.now(), op: p.op }; ng.push(f.name + '（' + e.message + '）'); }
+      fin++; dPendPaint(); dcMsg('箱に入れています… ' + fin + ' / ' + ps.length + '（入った ものから 並べます）');
     };
-    dcMsg('箱に入れています… 0 / ' + files.length + '（入った ものから 並べます）');
-    const lane = async function () { while (nx < files.length) { const f = files[nx++]; await one(f); } };
+    dcMsg('箱に入れています… 0 / ' + ps.length + '（入った ものから 並べます）' + skipMsg);
+    const lane = async function () { while (nx < ps.length) { const p = ps[nx++]; await one(p); } };
     await Promise.all([lane(), lane(), lane()]);
     if (code === S.code) docsLoad(true);
-    dcMsg((ok ? ok + '件を［' + boxLabel(box) + '］' + (box === LINE_BOX ? '' : perLabel(per)) + 'に入れました（事務所が入れました と残ります）。' : '') + (ng.length ? '　入れられなかったもの：' + ng.join('・') : ''), !!ng.length && !ok);
+    dcMsg((ok ? ok + '件を［' + boxLabel(box) + '］' + (box === LINE_BOX ? '' : perLabel(per)) + 'に入れました（事務所が入れました と残ります）。' : '') + (ng.length ? '　入れられなかったもの：' + ng.join('・') : '') + skipMsg, !!ng.length && !ok);
   }
   (function () {
     let over = null;
@@ -14479,7 +14716,7 @@
       if (!sec) return;
       e.preventDefault(); e.stopPropagation();
       const mon = e.target.closest('.dmon');
-      const box = sec.dataset.box, per = box === LINE_BOX ? '' : (mon && mon.dataset.per) || (/^\d{4}-\d{2}$/.test(S.per || '') ? S.per : dDefPer());   /* ★ S1216-細谷-08（細谷「10月分を 選んで PDF を 入れても 入らない」）：月の 束の 外に 落としたら 上で 選んで いる 月分へ（選んで いなければ これまでどおり） */
+      const box = sec.dataset.box, per = box === LINE_BOX ? '' : (mon && mon.dataset.per) || sec.dataset.inper || (/^\d{4}-\d{2}$/.test(S.per || '') ? S.per : dDefPer());   /* ★ S1218-細谷：月分の 束の 外は 箱の 上で 選んだ 月分へ */   /* ★ S1216-細谷-08（細谷「10月分を 選んで PDF を 入れても 入らない」）：月の 束の 外に 落としたら 上で 選んで いる 月分へ（選んで いなければ これまでどおり） */
       dropFilesOf(e.dataTransfer).then(function (fs) { dDropIn(fs, box, per); });   /* フォルダごと落としても 中のファイルが入る（K-0221） */
     });
   })();
@@ -14713,11 +14950,11 @@
     const b = el('button', 'dimg'); b.type = 'button'; b.title = '押すと大きく';
     const im = el('img', 'dthumb'); im.alt = it.name; im.dataset.id = it.id; if (THUMB[it.id]) im.src = THUMB[it.id];
     if (dCrispOn() && IMG[it.id] && IMG[it.id].t === 'img') im.src = IMG[it.id].src;
-    im.onerror = function () { im.removeAttribute('src'); };
+    im.onerror = function () { const bad = im.getAttribute('src'); im.removeAttribute('src'); thBroken(it.id, bad); };   /* ★ 2026-12-18（細谷）：読めない 絵は 白い まま に しない（取り直す） */
     im.draggable = false;
     const fic = fileIcon(it);
-    if (fic) b.appendChild(fic); else { b.appendChild(im); dThumbMarks(b, im, it); dThumbRot(b, im); }
-    if (it.pdf) b.appendChild(el('span', 'pdf', 'PDF'));
+    if (fic) b.appendChild(fic); else { b.appendChild(im); b.appendChild(thStBox(it.id)); dThumbMarks(b, im, it); dThumbRot(b, im); }
+    if (it.pdf) { const ps = el('span', 'pdf', 'PDF'); pgTag(ps, pgN(it.id)); b.appendChild(ps); if (!pgN(it.id)) pgLearn(it.id); }   /* ★ 2026-12-18（細谷）：何枚か */
     const tg = stTag(it);
     const at = (String(it.at).match(/\d+\/\d+ \d\d:\d\d$/) || [''])[0];
     { const s0 = el('span', 'stt ' + tg[0], tg[0] === 'todo' ? at + ' 届' : tg[0] === 'done' ? '✓ 確定' : tg[0] === 'skip' ? '対象外　' + at + ' 届' : tg[1]);   /* ★ 2026-12-04（細谷）：対象外にしても 届いた日時は 出したまま */ if (newShow(it)) s0.insertBefore(newBadge(), s0.firstChild); if (it.rd && tg[0] !== 'gone') s0.appendChild(readBadge()); b.appendChild(s0); }   /* ★ S1125-柳田-03：赤い NEW */
@@ -14791,6 +15028,7 @@
     DDX.bind(tile, it);
     if (dObs && !it.pdf && !fic) dObs.observe(tile);
     if (it.pdf && !fic && !THUMB[it.id]) pthSee(tile, it.id);   /* ★ K-0226：絵の無い PDF は 見えたら この端末で描く */
+    if (!it.pdf && !fic && !THUMB[it.id] && IMG[it.id]) setTimeout(function () { thAfterImg(it.id); }, 0);   /* ★ 2026-12-18（細谷）：描き直しても 中身から 絵を 作る */
     return tile;
   }
 
@@ -14801,7 +15039,7 @@
   }, { rootMargin: '500px 0px' }) : null;
   function dWant(id, first, cb) {
     if (cb) DWAIT[id] = cb;
-    if (IMG[id]) { if (cb) { delete DWAIT[id]; cb(); } return; }
+    if (IMG[id]) { thAfterImg(id); if (cb) { delete DWAIT[id]; cb(); } return; }
     if (INFLIGHT[id]) return;
     DQ = DQ.filter(function (x) { return x !== id; });
     if (first) DQ.unshift(id); else DQ.push(id);
@@ -14837,16 +15075,102 @@
           const v = r[id] || { t: 'drive' };
           if (v.t === 'later') { DQ.unshift(id); return; }
           IMG[id] = v;
-          dCrisp(id);
+          dCrisp(id); pgLearn(id); thAfterImg(id);
           if (DWAIT[id]) { const f = DWAIT[id]; delete DWAIT[id]; f(); }
         });
         drun--; dPump();
       }, function () {
-        /* ★ 総点検：こけても 待っている人（大きく見る）を止めない。続きも取りに行く */
-        b.forEach(function (id) { delete INFLIGHT[id]; IMG[id] = IMG[id] || { t: 'drive' }; const f = DWAIT[id]; if (f) { delete DWAIT[id]; f(); } });
+        /* ★ 総点検：こけても 待っている人（大きく見る）を止めない。続きも取りに行く。
+           ★ 2026-12-18（細谷）：通信の しくじりは「出せない 形」と 覚え込まない（err。あとで 取り直す） */
+        b.forEach(function (id) { delete INFLIGHT[id]; IMG[id] = IMG[id] || { t: 'drive', err: 1 }; thAfterImg(id); const f = DWAIT[id]; if (f) { delete DWAIT[id]; f(); } });
         drun--; dPump();
       });
     }
+  }
+  /* ★★ 2026-12-18（細谷）：写真の 札が 白い まま（届いた日時と 名前だけ）。押すと 大きく 見られるのに 一覧に 絵が 出なかった。
+       わけ：① サーバに 小さい絵が 無い（顧問先の 画面で 作った 絵が 大きすぎて 置けない・Drive が まだ 作って いない）と null の まま 二度と 聞かない
+             ② 一覧の 中身（くっきりした 写真）は 取って いても、横に 6枚より 少ない 並べ方で なければ 札に 使って いなかった
+             ③ 通信が こけると「出せない 形」と 覚えて 取り直さなかった
+       いま：札が 見えたら 取って ある 中身から この端末で 小さい絵を 作る（長い辺 400px。端末に 覚える・マイナンバー記載は 覚えない）。
+             中身が 取れない ときは 間を あけて 3回まで 取り直す（3秒・12秒・40秒）。それでも だめなら「写真を 読めませんでした［↻ もう一度］」。
+             絵が 来るまでは「⟳ 読み込み中…」（真っ白に しない）。取りに 行く 本数は これまでどおり（2本・3件ずつ） */
+  const THF = {};   /* id → { n: 取り直した 回数, tm: 待ちの 合図, ng: あきらめた, run: 作って いる } */
+  function thQ(id) { return window.CSS && CSS.escape ? CSS.escape(id) : String(id).replace(/"/g, '\\"'); }
+  function thIsPdf(id) { const it = pthItem(id); return pthPdf(it); }
+  function thStBox(id) {
+    const s = el('span', 'dthst'); s.dataset.id = id; thStFill(s, id); return s;
+  }
+  function thStFill(s, id) {
+    const f = THF[id]; s.textContent = ''; s.classList.toggle('ng', !!(f && f.ng));
+    if (!(f && f.ng)) { s.appendChild(el('span', 'dthld', '⟳ 読み込み中…')); return; }
+    s.appendChild(el('span', null, '写真を 読めませんでした'));
+    const rb = el('span', 'dthre', '↻ もう一度'); rb.setAttribute('role', 'button'); rb.tabIndex = 0; rb.title = 'もう一度 取りに 行きます';   /* 札（button）の 中なので span（ボタンの 中の ボタンは 押せない ブラウザが ある） */
+    rb.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.stopPropagation(); e.preventDefault(); thAgain(id); } });
+    rb.addEventListener('click', function (e) { e.stopPropagation(); e.preventDefault(); thAgain(id); });
+    rb.addEventListener('pointerdown', function (e) { e.stopPropagation(); });
+    s.appendChild(rb);
+  }
+  function thMark(id) { document.querySelectorAll('.dthst[data-id="' + thQ(id) + '"]').forEach(function (s) { thStFill(s, id); }); }
+  /* 取って ある 写真（data:）を 小さい絵に（長い辺 400px の JPEG） */
+  function imgThumbDraw(src) {
+    return new Promise(function (ok, ng) {
+      const im = new Image();
+      im.onload = function () {
+        try {
+          const W = im.naturalWidth, H = im.naturalHeight; if (!W || !H) { ng(new Error('size')); return; }
+          const r = Math.min(1, 400 / Math.max(W, H)), c = document.createElement('canvas');
+          c.width = Math.max(1, Math.round(W * r)); c.height = Math.max(1, Math.round(H * r));
+          const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(im, 0, 0, c.width, c.height);
+          let d = c.toDataURL('image/jpeg', 0.7); if (d.length > 110000) d = c.toDataURL('image/jpeg', 0.45);
+          c.width = c.height = 0; ok(d);
+        } catch (e) { ng(e); }
+      };
+      im.onerror = function () { ng(new Error('img')); };
+      im.src = src;
+    });
+  }
+  /* 中身（IMG）が 手元に 来た／ある とき：札の 絵が まだ 無ければ 作る */
+  function thAfterImg(id) {
+    if (THUMB[id] || thIsPdf(id)) return;   /* PDF は pthKick が 描く */
+    const v = IMG[id]; if (!v) return;
+    const f = THF[id] || (THF[id] = { n: 0 });
+    if (v.t === 'img' && v.src) {
+      if (f.run) return; f.run = 1;
+      imgThumbDraw(v.src).then(function (d) { f.run = 0; if (!THUMB[id]) pthPut(id, d); f.ng = 0; thMark(id); }, function () { f.run = 0; if (IMG[id] === v) delete IMG[id]; thRetry(id); });
+      return;
+    }
+    thRetry(id);   /* 出せない 形（HEIC・大きすぎ）・通信の しくじり → サーバの 小さい絵を 聞き直す（Drive が あとから 作る）*/
+  }
+  function thRetry(id) {
+    const f = THF[id] || (THF[id] = { n: 0 });
+    if (THUMB[id] || f.tm || f.ng) return;
+    if (f.n >= 3) { f.ng = 1; thMark(id); return; }
+    const wait = (window.TH_WAIT || [3000, 12000, 40000])[f.n++];   /* 見張りは 短く する */
+    f.tm = setTimeout(function () {
+      f.tm = 0; if (THUMB[id]) return;
+      if (!document.querySelector('.dtile[data-id="' + thQ(id) + '"]')) { f.n--; return; }   /* 画面に 無い ものは 取りに 行かない（また 見えたら） */
+      const v = IMG[id]; if (v && v.t !== 'img') delete IMG[id];
+      thumbsGet([id]).then(function (t) {
+        if (t && t[id]) { pthPut(id, t[id]); f.ng = 0; thMark(id); return; }
+        if (!IMG[id]) dWant(id, false); else thRetry(id);
+      }, function () { thRetry(id); });
+    }, wait);
+  }
+  /* 絵が 壊れて いた（読めない data:）→ 手元の 絵を 捨てて 取り直す */
+  function thBroken(id, bad) {
+    if (!bad || THUMB[id] !== bad) return;
+    THUMB[id] = null;
+    if (IMG[id] && IMG[id].t === 'img' && IMG[id].src === bad) delete IMG[id];
+    if (thIsPdf(id)) { delete PTH[id]; PTH_VIS[id] = 1; setTimeout(pthKick, 0); return; }
+    if (IMG[id]) thAfterImg(id); else dWant(id, false);
+  }
+  /* ［↻ もう一度］ */
+  function thAgain(id) {
+    const f = THF[id]; if (f && f.tm) clearTimeout(f.tm);
+    THF[id] = { n: 0 }; thMark(id);
+    const v = IMG[id]; if (v && v.t !== 'img') delete IMG[id];
+    if (thIsPdf(id)) { delete PTH[id]; PTH_VIS[id] = 1; if (!(id in THUMB)) THUMB[id] = null; pthKick(); return; }
+    thumbsGet([id]).then(function (t) { if (t && t[id]) { pthPut(id, t[id]); thMark(id); return; } if (IMG[id]) thAfterImg(id); else dWant(id, true); }, function () { thRetry(id); });
   }
 
   /* ---- つかんで移す（整理する）----
@@ -15314,10 +15638,12 @@
       if (code === S.code) dcMsg('並べ替えました。');
     }, function (e) { mon.forEach(function (x, i) { x.ord = was[i]; }); if (code !== S.code) return; docsDraw(); dcMsg('並べ替えられませんでした。' + e.message, true); });
   }
-  function dMove(list, box, per) {
+  /* say … 別ウィンドウから 移したときは その窓に 知らせる（S1218-細谷。無ければ この画面の 知らせ） */
+  function dMove(list, box, per, say) {
     if (!Array.isArray(list)) list = [list];
     list = list.filter(function (it) { return (box && it.box !== box) || (per && it.period !== per); });
-    if (!list.length) return;
+    if (!list.length) { if (say) say('もう その箱に 入っています。'); return; }
+    const msg = say || dcMsg;
     const was = list.map(function (it) { return { box: it.box, period: it.period }; }), code = S.code;
     list.forEach(function (it) { if (box) it.box = box; if (per) it.period = per; it.ord = 0; DOPEN[it.box + '|' + it.period] = true; });
     perFill(S.docs); docsDraw();
@@ -15329,8 +15655,8 @@
       S.dcpick = false; S.dcsel = {};
       perFill(S.docs); docsDraw();
       const it0 = list[0];
-      dcMsg((list.length > 1 ? list.length + '件を ' : '') + perLabel(it0.period) + '［' + boxLabel(it0.box) + '］へ移しました。');
-    }, function (e) { list.forEach(function (it, i) { it.box = was[i].box; it.period = was[i].period; }); if (code !== S.code) return; docsDraw(); dcMsg('移せませんでした。' + e.message, true); });
+      msg((say ? '✓ ' : '') + (list.length > 1 ? list.length + '件を ' : '') + perLabel(it0.period) + '［' + boxLabel(it0.box) + '］へ移しました。');
+    }, function (e) { list.forEach(function (it, i) { it.box = was[i].box; it.period = was[i].period; }); if (code !== S.code) return; docsDraw(); msg('移せませんでした。' + e.message, true); });
   }
   let DMV = null;
   function dMoveOpen(list) {
@@ -15908,7 +16234,7 @@
       S.trash = l; S.trashN = l.length; docsDraw();
       const need = l.map(function (x) { return x.id; }).filter(function (id) { return !(id in THUMB); });
       (function next() { const b = need.splice(0, 40); if (!b.length) return;
-        thumbsGet(b).then(function (t) { b.forEach(function (id) { THUMB[id] = t[id] || null; }); if (S.tab === 'Docs') docsDraw(); next(); }, next); })();
+        thumbsGet(b).then(function (t) { b.forEach(function (id) { THUMB[id] = t[id] || THUMB[id] || null; }); if (S.tab === 'Docs') docsDraw(); next(); }, next); })();
     }, function (e) { dcMsg(e.message, true); });
   }
   function trashDraw(body) {
@@ -16128,14 +16454,13 @@
       try {
         if (v && v.t === 'pdf') {
           const src = await L.PDFDocument.load(b64bytes(v.b64), { ignoreEncryption: true });
-          const pages = await doc.copyPages(src, src.getPageIndices());
+          const pages = await doc.copyPages(src, src.getPageIndices()), ur = (S.rot && S.rot[it.id]) || 0;
           for (let pi = 0; pi < pages.length; pi++) {
             const pg = pages[pi]; doc.addPage(pg);
             const ms = mk.filter(function (m) { return (m.p || 0) === pi; });
-            if (!ms.length) continue;
             const sz = pg.getSize(), rot = pg.getRotation ? pg.getRotation().angle : 0;
-            const ov = await doc.embedPng(marksOverlayPng(ms, sz.width, sz.height, rot));
-            pg.drawImage(ov, { x: 0, y: 0, width: sz.width, height: sz.height });
+            if (ms.length) { const ov = await doc.embedPng(marksOverlayPng(ms, sz.width, sz.height, rot)); pg.drawImage(ov, { x: 0, y: 0, width: sz.width, height: sz.height }); }
+            if (burn && ur && pg.setRotation && L.degrees) pg.setRotation(L.degrees((((rot || 0) + ur) % 360 + 360) % 360));   /* ★ S1218（細谷）：［↻ 回す］で 回した PDF も 印刷・PDF で その向き（写真と 同じ。書きこみも いっしょに 回る。変換＝noMarks は 書きこみを 形のまま 写すので 回さない） */
           }
         } else if (v && v.t === 'img') {
           const m = v.src.match(/^data:image\/(jpeg|png);base64,(.*)$/);
@@ -16864,7 +17189,7 @@
     const b = $('dvBoxes'), m = $('dvBoxM'); if (!b) return;
     m.hidden = true;
     const L = it && it.period && S.code ? dvBoxesList(it) : [];
-    b.hidden = L.length < 2; if (b.hidden) return;
+    b.hidden = L.length < 2; if (b.hidden) return;   /* 箱が 1つだけの 月分は 出さない（上の 帯を 1行 増やさない。同じ 箱は［↗ 別ウィンドウ］で 並べられる） */
     b.onclick = function (e) {
       if (e) e.stopPropagation();
       if (!m.hidden) { m.hidden = true; return; }
@@ -16873,9 +17198,9 @@
       dvBoxesList(it).forEach(function (o) {
         const now = o.box === it.box;
         const x = el('button', now ? 'now' : '', ''); x.type = 'button';
-        x.appendChild(el('span', '', (now ? '▶ ' : '🗂 ') + boxLabel(o.box))); x.appendChild(el('small', '', now ? 'いま 見ている 箱' : o.n ? o.n + '件' : 'この 月は 0件・全部の 月 ' + o.all + '件'));
+        x.appendChild(el('span', '', (now ? '▶ ' : '🗂 ') + boxLabel(o.box))); x.appendChild(el('small', '', now ? 'いま 見ている 箱（この 箱の ほかの 書類と 並べる）' : o.n ? o.n + '件' : 'この 月は 0件・全部の 月 ' + o.all + '件'));
         x.addEventListener('click', function (ev) {
-          ev.stopPropagation(); if (now) return;
+          ev.stopPropagation();
           m.hidden = true;
           if (o.n) wsGo('o:' + S.code + ':' + o.box + ':p' + it.period, wsOfficeAd(S.code, o.box, { per: it.period })); else wsGo('o:' + S.code + ':' + o.box + ':all', wsOfficeAd(S.code, o.box, {}));
         });
@@ -17000,7 +17325,7 @@
       const rot = S.rot[S.dvId] || 0;
       t.style.transform = (DVZ.s > 1 ? 'translate(' + DVZ.x + 'px,' + DVZ.y + 'px) scale(' + DVZ.s + ') ' : '') + (rot ? 'rotate(' + rot + 'deg)' : '');
       mkPaint();
-    } else { dvPdfFit(); t.style.setProperty('--pz', DVZ.s); mkPaint(); }   /* ★ K-0232：書きこみ中は 重ねた書きこみも 新しい大きさで描き直す。★ K-0304（林）：書きこむ帯を 出していなくても（前は 帯を閉じて 拡大すると 書きこみが 元の大きさのまま ずれていた） */
+    } else { t.style.setProperty('--pz', DVZ.s); dvPdfFit(); mkPaint(); }   /* ★ K-0232：書きこみ中は 重ねた書きこみも 新しい大きさで描き直す。★ K-0304（林）：書きこむ帯を 出していなくても（前は 帯を閉じて 拡大すると 書きこみが 元の大きさのまま ずれていた） */
     b.classList.toggle('zin', DVZ.s > 1 && t.tagName === 'IMG');
   }
   function dvZReset() { DVZ.s = 1; DVZ.x = 0; DVZ.y = 0; dvZApply(); }
@@ -17081,10 +17406,19 @@
   $('dview').addEventListener('click', function (e) { if (e.target === this) docsClose(); });
   /* ★ 大きく見る：画面の高さに まるごと収める・［↻ 回す］（2026-10-12） */
   /* PDF の1ページを 見える所に まるごと収める大きさ（拡大の倍率 --pz を掛ける） */
+  /* ★ S1218（細谷）：回した PDF も 回した 形で まるごと 収める（A3 の 横向きの スキャンを 回すと 左右が 切れていた）。
+       ［↻ 回す］で すぐ 回す（前は 開き直すまで 回らなかった）。90・270 は 収める 幅と 高さを 入れかえ、
+       置き場所の 箱も 回した 形に 合わせる（まん中に・拡大したら 端まで 送れる） */
   function dvPdfFit() {
     const box = $('dvBody'), pp = box.querySelector('.pdfpages'); if (!pp) return;
-    pp.style.setProperty('--pgH', Math.max(200, box.clientHeight - 32) + 'px');
-    pp.style.setProperty('--pgW', Math.max(200, box.clientWidth - 32) + 'px');
+    const rot = (S.dvId && S.rot[S.dvId]) || 0, side = rot % 180 !== 0;
+    const H = Math.max(200, box.clientHeight - 32), W = Math.max(200, box.clientWidth - 32);
+    pp.style.setProperty('--pgH', (side ? W : H) + 'px');
+    pp.style.setProperty('--pgW', (side ? H : W) + 'px');
+    pp.style.transform = rot ? 'rotate(' + rot + 'deg)' : '';
+    if (!side) { pp.style.margin = ''; return; }
+    const w = pp.offsetWidth, h = pp.offsetHeight, ex = Math.max(0, (box.clientWidth - h) / 2), ey = Math.max(0, (box.clientHeight - w) / 2);
+    pp.style.margin = (ey + (w - h) / 2) + 'px ' + (ex + (h - w) / 2) + 'px';
   }
   /* ★ K-0147：出した瞬間の向き合わせは 動きなし。そのあと（拡大・回す）は いつもの動きに戻す */
   function dvNoSpin(im) { const back = function () { requestAnimationFrame(function () { requestAnimationFrame(function () { im.style.transition = ''; }); }); }; if (im.complete) back(); else im.addEventListener('load', back, { once: true }); }
@@ -17120,7 +17454,7 @@
       { const rot = (S.rot && S.rot[id]) || 0, fit = function () { fitImg(im, rot, window.innerWidth * 0.92 - 12, window.innerHeight * 0.92 - 46, true); }; im.dataset.rot = rot; fit(); if (!(im.complete && im.naturalWidth)) im.addEventListener('load', fit); }
       if (!(v && v.t === 'img')) dWant(id, true, function () { if (PEEK_ON && PEEK_ON.ids[PEEK_I] === id) peekDraw(); }); }
     w.appendChild(pk);
-    w.appendChild(el('div', 'pkl', (ids.length > 1 ? (PEEK_I + 1) + ' / ' + ids.length + '枚　右クリック ▶ 次・左クリック ◀ 前　' : '') + 'Ctrl＋Shift を離すと 閉じます'));
+    w.appendChild(el('div', 'pkl', (pgN(id) > 1 ? '📄 1/' + pgN(id) + ' ページ（PDF の 1ページ目）　' : '') + (ids.length > 1 ? (PEEK_I + 1) + ' / ' + ids.length + '枚　右クリック ▶ 次・左クリック ◀ 前　' : '') + 'Ctrl＋Shift を離すと 閉じます'));   /* ★ 2026-12-18（細谷） */
   }
   function peekOpen(id) { PEEK_ON = { ids: peekPages(id) }; PEEK_I = Math.max(0, PEEK_ON.ids.indexOf(id)); peekDraw(); }
   function peekClose() { PEEK_ON = null; const w = $('dpeek'); if (w) w.remove(); }
@@ -17286,6 +17620,7 @@
     if (it.fold) return;
     const multi = !!(it.set && it.setOf > 1); let m = multi ? dMembers(it.set) : [it.id];
     $('dvPg').hidden = !multi; if (multi) $('dvPg').textContent = (m.indexOf(it.id) + 1) + ' / ' + m.length + 'ページ';
+    dvPdfPgPaint();
     { const sp = $('dvPdfSplit'); const can = !!it.pdf && it.status !== 'done' && !it.gone && !it.mynum; sp.hidden = !can; if (can && sp.dataset.id !== it.id) { sp.dataset.id = it.id; sp.dataset.ok = ''; sp.disabled = false; sp.textContent = '✂ 1ページずつに分ける'; } }
     /* ★ K-0023：まとめた書類でなくても、箱の中が2つ以上なら 並べて見られる（左にこの箱の一覧・右に大きく） */
     const sq = multi ? m : (typeof dvSeq === 'function' ? dvSeq(it) : [it.id]) || [it.id], can = sq.length > 1, skey = multi ? 's:' + it.set : 'b:' + sq.join(',');
@@ -17312,7 +17647,7 @@
       /* 小さい絵が無いものは くっきりした中身で（PDF は 小さい絵だけ） */
       const put = function (id) { const im = side.querySelector('.sp[data-id="' + id + '"] img'); if (!im) return; const v = IMG[id]; if (THUMB[id]) im.src = THUMB[id]; else if (v && v.t === 'img') im.src = v.src; };
       need.forEach(function (id) { PTH_VIS[id] = 1; }); pthKick();   /* ★ K-0226：PDF のページも 絵が無ければ描く */
-      if (need.length) thumbsGet(need).then(function (t) { need.forEach(function (id) { THUMB[id] = (t && t[id]) || null; put(id); if (!THUMB[id]) dWant(id, false, function () { put(id); }); }); }, function () {});
+      if (need.length) thumbsGet(need).then(function (t) { need.forEach(function (id) { THUMB[id] = (t && t[id]) || THUMB[id] || null; put(id); if (!THUMB[id]) dWant(id, false, function () { put(id); }); }); }, function () {});
     }
     side.querySelectorAll('.sp').forEach(function (b) { b.classList.toggle('on', b.dataset.id === it.id); });
     const cur = side.querySelector('.sp.on'); if (cur && cur.scrollIntoView) cur.scrollIntoView({ block: 'nearest', inline: 'nearest' });
@@ -17610,8 +17945,11 @@
       const sm = MK.on && MK.sel >= 0 ? MK.list[MK.sel] : null;
       if (sm && (sm.t === 'line' || sm.t === 'box' || sm.t === 'check') && (sm.p || 0) === p) mkEndsPx(sm, W, H).forEach(function (q, k) {
         const c = document.createElementNS(SVGNS, 'circle'); c.setAttribute('class', 'mkend'); c.dataset.e = k;
-        c.setAttribute('cx', q[0]); c.setAttribute('cy', q[1]); c.setAttribute('r', Math.max(7, W * 0.012));
-        c.setAttribute('fill', '#fff'); c.setAttribute('stroke', '#1A4FD0'); c.setAttribute('stroke-width', Math.max(2, W * 0.003)); c.style.cursor = 'crosshair'; sv.appendChild(c);
+        /* ★ S1218-細谷-10（細谷「✔ の 大きさを 変えようと すると 四隅の 丸が 大きくて ✔ が 見えない」）：丸は 印の 大きさに 合わせて 小さく（印の 短い 辺の 2割まで・最小 4）、中は うすく 透かす */
+        const sz = sm.t === 'line' ? Math.hypot((sm.w || 0) * W, (sm.h || 0) * H) : Math.min(Math.abs((sm.w || 0) * W), Math.abs((sm.h || 0) * H));
+        const er = Math.max(4, Math.min(Math.max(5, W * 0.008), (sz > 0 ? sz : 60) * 0.2));
+        c.setAttribute('cx', q[0]); c.setAttribute('cy', q[1]); c.setAttribute('r', er);
+        c.setAttribute('fill', 'rgba(255,255,255,.35)'); c.setAttribute('stroke', '#1A4FD0'); c.setAttribute('stroke-width', Math.max(1.5, Math.min(W * 0.002, er * 0.35))); c.style.cursor = 'crosshair'; sv.appendChild(c);
       });
       if (MK.on) mkBind(sv, p);
     });
@@ -17658,7 +17996,8 @@
   /* 回す（d 度 足す） */
   function mkRotBy(m, d) { if (!m || !d) return; if (m.t === 'line') { mkLineRot(m, d); return; } const a = mkAngN((m.ang || 0) + d); if (a) m.ang = a; else delete m.ang; }
   /* いま 書く向き（回した写真なら その角度。PDF のページは 回さない） */
-  function mkRotNow(p) { const t = mkTargets()[p || 0]; if (!t || t.tagName !== 'IMG') return 0; const m = /rotate\((-?\d+(?:\.\d+)?)deg\)/.exec(t.style.transform || ''); const r = m ? Math.round(Number(m[1]) / 90) * 90 : 0; return ((r % 360) + 360) % 360; }   /* 画面に出している向き（別ウィンドウは 回していない） */
+  function mkRotNow(p) { const t = mkTargets()[p || 0]; if (!t) return 0; const pp = t.parentNode && t.parentNode.classList && t.parentNode.classList.contains('pdfpages') ? t.parentNode : null;
+    const m = /rotate\((-?\d+(?:\.\d+)?)deg\)/.exec((pp ? pp.style.transform : t.tagName === 'IMG' ? t.style.transform : '') || '');   /* ★ S1218（細谷）：回した PDF の ページも 回した 向き（前は PDF だけ 0 で、✔ が 回す 前の 向きで 出ていた） */ const r = m ? Math.round(Number(m[1]) / 90) * 90 : 0; return ((r % 360) + 360) % 360; }   /* 画面に出している向き（写真は 写真の、PDF は ページを 並べた 箱の 回し方） */
   function mkWithR(m) { const r = mkRotNow(m.p); if (r) m.r = r; return m; }
   function mkShape0(m, W, H) {
     const sw = Math.max(2, W * 0.004);
@@ -18142,6 +18481,21 @@
     if (wk) { mkwBack(); return; }   /* ★ K-0145：別ウィンドウで書いたときは 道具の帯を この画面へ戻して 終わり */
     mkPaint();
   }
+  /* ★ S1218-細谷-08（細谷「書きこむ 機能を 出した まま Ctrl＋S で 保存したら 畳まれる。出して いたら 出した ままに」）：
+   *   Ctrl＋S は 保存だけ（書きこむ 道具・選んで いる 道具は その まま）。送るのは 裏で、帯に ⟳ 保存中… → ✓ 保存しました（しくじったら 赤と 理由） */
+  function mkSaveKeep() {
+    if (!MK.on) return;
+    const pend = mkD().querySelector('.mkin'); if (pend) { if (pend._done) pend._done(true); else pend.blur(); }
+    const it = mkIt(), snap = JSON.stringify(MK.list), msg = $('mkMsg'), wk = MKW ? MKW.key : '';
+    const say = function (t, ng) { if (msg) { msg.textContent = t; msg.style.color = ng ? '#b3261e' : ''; } if (wk) wsMsg(wk, t, !!ng); };
+    if (!it) return;
+    if (snap === MK.was) { say('✓ 保存して あります（変わった ところは ありません）'); return; }
+    const was0 = MK.was, prev = it.mark, list = JSON.parse(snap); MK.was = snap; it.mark = list;
+    say('⟳ 保存中…');
+    const back = function (e) { it.mark = prev; if (MK.was === snap) MK.was = was0; say('書きこみを 保存できませんでした。' + e.message, true); };
+    if (it.fold) gs('foldMark', it.id, list).then(function (r) { it.mark = r.mark; [FD.data, FD.search].forEach(function (d) { ((d && d.files) || []).forEach(function (x) { if (x.id === it.id) x.mark = r.mark; }); }); if (MK.on && mkIt() === it && JSON.stringify(MK.list) === snap) say('✓ 保存しました（元の ファイルは そのまま）'); }, back);
+    else gs('workMark', S.code, it.id, list).then(function (r) { it.mark = r.mark; docsDraw(); if (MK.on && mkIt() === it && JSON.stringify(MK.list) === snap) say('✓ 保存しました（元の 資料は そのまま）'); }, back);
+  }
   mkEl('dvMark').addEventListener('click', function () { if (MK.on) mkEnd(true); else mkStart(true); });   /* ★ 2026-11-17：手で始めたときだけ 最後の道具を選んでおく（次の書類へ送ったときは K-0103 のとおり 選ばない） */
   $('mkSave').addEventListener('click', function () { mkEnd(true); });
   $('mkCancel').addEventListener('click', function () { MK.list = JSON.parse(MK.was || '[]'); mkEnd(false); });
@@ -18149,6 +18503,8 @@
   $('mkRedo').addEventListener('click', function () { mkHistGo(false); });
   $('dvMkBar').addEventListener('click', function (e) { if (!e.target.closest('#mkUndo, #mkRedo')) mkCommit(); }, true);
   ['pointerdown', 'keydown'].forEach(function (n) { document.addEventListener(n, function () { if (MK.on) mkCommit(); }, true); });
+  /* ★ S1218-細谷-11：書きこむ 間に 写真が 文字のように 選ばれて 青く なったら すぐ 外す（Ctrl＋A・ドラッグ・ダブルクリック） */
+  document.addEventListener('selectionchange', function () { try { const sl = window.getSelection(); if (!sl || sl.isCollapsed) return; const b = $('dvBody'); if (b && !$('dview').hidden && (b.contains(sl.anchorNode) || sl.containsNode(b, true)) && !(document.activeElement && /^(INPUT|TEXTAREA)$/.test(document.activeElement.tagName)) && !b.querySelector('.mkin')) sl.removeAllRanges(); } catch (e) {} });
   $('mkListBtn').addEventListener('click', function () { const pop = $('mkListPop'); pop.hidden = !pop.hidden; this.setAttribute('aria-expanded', String(!pop.hidden)); mkListDraw(); });
   $('mkClear').addEventListener('click', function () { MK.list = []; MK.sel = -1; $('mkSelBar').hidden = true; mkDirty(); mkPaint(); });
   $('mkFix').addEventListener('click', function () { if (MK.sel >= 0) mkFixText(MK.sel); });
@@ -18240,7 +18596,7 @@
     { const tn0 = e.target && e.target.tagName, kz = String(e.key || '').toLowerCase();
       if (tn0 !== 'INPUT' && tn0 !== 'TEXTAREA' && !mkD().querySelector('.mkin') && (kz === 'z' || kz === 'y')) { e.preventDefault(); e.stopPropagation(); mkHistGo(kz === 'z' && !e.shiftKey); return; } }
     if (e.shiftKey) return;
-    if (String(e.key || '').toLowerCase() === 's') { e.preventDefault(); e.stopPropagation(); mkEnd(true); return; }   /* ★ 2026-11-12（細谷）：Ctrl＋S＝［保存して終わる］（書きかけの文字・付箋も 置いてから） */
+    if (String(e.key || '').toLowerCase() === 's') { e.preventDefault(); e.stopPropagation(); mkSaveKeep(); return; }   /* ★ 2026-11-12（細谷）：Ctrl＋S＝保存（書きかけの文字・付箋も 置いてから）。★ S1218-細谷-08 書きこむ 道具は 畳まず その まま（［保存して終わる］は これまでどおり 閉じる） */
     const tn = e.target && e.target.tagName; if (tn === 'INPUT' || tn === 'TEXTAREA' || mkD().querySelector('.mkin')) return;
     const k = String(e.key || '').toLowerCase();
     if ((k === 'c' && mkCopy()) || (k === 'v' && mkPaste())) { e.preventDefault(); e.stopPropagation(); }
@@ -18295,7 +18651,8 @@
       '.mkwv .mkwb .pdfpages{display:flex;flex-direction:column;align-items:center;gap:12px}.mkwv .mkwb .pdfpages>img{max-width:100%;background:#fff;user-select:none}' +
       '.wzv .mksvg{pointer-events:none}' +
       '.mkwv .mkwz{margin-left:auto;display:flex;align-items:center;gap:4px}.mkwv .mkwz button{font:inherit;font-size:13px;border:1px solid #c8c2b4;border-radius:7px;padding:3px 10px;background:#fff;color:#1d2733;cursor:pointer}.mkwv .mkwz b{min-width:3.2em;text-align:center;font-weight:400}' +
-      '.mkwv .mkwb.zm .pdfpages{align-items:flex-start}';   /* ★ K-0232：拡大したら 左端から（まん中寄せだと 左が はみ出して 見えない） */
+      '.mkwv .mkwb.zm .pdfpages{align-items:flex-start}' +
+      '.mkwv .mkwpg{background:#B3261E;color:#fff;border-radius:999px;padding:2px 10px;font-size:13px;font-weight:800;white-space:nowrap}.mkwv .mkwpg[hidden]{display:none}';   /* ★ 2026-12-18（細谷）：PDF の 何ページ目か */   /* ★ K-0232：拡大したら 左端から（まん中寄せだと 左が はみ出して 見えない） */
     const st = d.createElement('style'); st.id = 'mkwCss'; st.textContent = css; d.head.appendChild(st);
   }
   function mkwKeyOf(o) { return Object.keys(WS).find(function (k) { return WS[k] === o; }) || ''; }
@@ -18306,7 +18663,17 @@
     const wait = [];
     const one = function (src, par) { const im = d.createElement('img'); im.alt = ''; im.draggable = false; wait.push(new Promise(function (ok) { im.onload = im.onerror = function () { ok(); }; })); im.src = src; par.appendChild(im); };
     if (srcs.length > 1) { const pp = d.createElement('div'); pp.className = 'pdfpages'; srcs.forEach(function (x) { one(x, pp); }); body.appendChild(pp); } else one(srcs[0], body);
-    return Promise.all(wait);
+    mkwPgPaint(d, body);
+    return Promise.all(wait).then(function () { mkwPgPaint(d, body); });
+  }
+  /* ★ 2026-12-18（細谷）：別ウィンドウで 書きこむ ときも PDF の「📄 2/5 ページ」（上の 帯。下へ ずらすと 変わる） */
+  function mkwPgPaint(d, body) {
+    const h = body.parentNode && body.parentNode.querySelector('.mkwh'); if (!h) return;
+    let s = d.getElementById('mkwPdfPg');
+    if (!s) { s = d.createElement('span'); s.id = 'mkwPdfPg'; s.className = 'mkwpg'; s.title = 'この PDF の 何ページ目か（下へ ずらすと 変わる）'; h.insertBefore(s, h.querySelector('.mkwz')); }
+    if (!body._pgw) { body._pgw = 1; body.addEventListener('scroll', function () { mkwPgPaint(d, body); }, { passive: true }); }
+    const ims = body.querySelectorAll('.pdfpages > img');
+    s.hidden = ims.length < 2; if (!s.hidden) s.textContent = '📄 ' + pgNow(body, ims) + '/' + ims.length + ' ページ';
   }
   function mkwOpen(key, it) {
     const o = WS[key]; if (!o || !o.win || o.win.closed || !it) return;
@@ -18414,6 +18781,7 @@
          窓の大きさ・写真の大きさ（回した向きで 収まる大きさが変わる）が変わったら 描き直す。拡大・移動（transform）は そのまま写す */
     let rq = 0; const again = function () { if (rq) return; rq = o.win.requestAnimationFrame(function () { rq = 0; const sv = o.win.document.querySelector('#wzs .mksvg'); if (!sv || Number(sv.getAttribute('width')) !== zi.offsetWidth || Number(sv.getAttribute('height')) !== zi.offsetHeight || parseFloat(sv.style.left) !== zi.offsetLeft || parseFloat(sv.style.top) !== zi.offsetTop) mkwShow(key); }); };
     o.win.addEventListener('resize', again);
+    try { new o.win.ResizeObserver(again).observe(zi); } catch (e) {}   /* ★ S1218：下の 帯が できて 写真が 縮んだ ときも 書きこみを 合わせる */
     try { new MutationObserver(function () { const sv = o.win.document.querySelector('#wzs .mksvg'); if (sv) sv.style.transform = zi.style.transform || ''; again(); }).observe(zi, { attributes: true, attributeFilter: ['style'] }); } catch (e) {}
   }
   /* 別ウィンドウの「大きく見る」に 書きこみを 重ねて見せる（見るだけ） */
@@ -19285,8 +19653,14 @@
     PTH_RUN = 1; const fin = function () { PTH_RUN = 0; pthPump(); };
     const v0 = IMG[id];
     (v0 && v0.t === 'pdf' ? Promise.resolve(v0) : gs('viewerImages', [id]).then(function (r) { return r && r[id]; }))
-      .then(function (v) { return v && v.t === 'pdf' && v.b64 ? pdfThumbDraw(v.b64) : ''; })
-      .then(function (d) { if (d && !THUMB[id]) pthPut(id, d); fin(); }, fin);
+      .then(function (v) { return v && v.t === 'pdf' && v.b64 ? pdfThumbDraw(v.b64, id) : ''; })
+      .then(function (d) { if (d && !THUMB[id]) pthPut(id, d); else if (!THUMB[id]) thPdfNg(id); fin(); }, function () { thPdfNg(id); fin(); });
+  }
+  /* ★ 2026-12-18（細谷）：PDF の 絵が 描けなかった → 1回 間を あけて 描き直し、だめなら［↻ もう一度］ */
+  function thPdfNg(id) {
+    const f = THF[id] || (THF[id] = { n: 0 });
+    if (f.n >= 1) { f.ng = 1; thMark(id); return; }
+    f.n++; setTimeout(function () { if (THUMB[id]) return; const v = IMG[id]; if (v && v.t !== 'pdf') delete IMG[id]; delete PTH[id]; PTH_VIS[id] = 1; pthKick(); }, 4000);
   }
   function pthPut(id, d) {
     THUMB[id] = d;
@@ -19298,8 +19672,9 @@
     try { if (!NEAR[id]) paint(id); } catch (e) {}
   }
   /* PDF の 1ページ目を 小さい絵（長い辺 400px の JPEG）に */
-  function pdfThumbDraw(b64) {
+  function pdfThumbDraw(b64, id) {
     return pdfjs().then(function (lib) { return lib.getDocument(Object.assign({ data: b64bytes(b64) }, PDF_OPT)).promise; }).then(function (doc) {
+      if (id) pgSeen(id, doc.numPages);   /* ★ 2026-12-18（細谷）：札の「5枚」 */
       const end = function () { try { doc.destroy(); } catch (e) {} };
       return doc.getPage(1).then(function (page) {
         const v1 = page.getViewport({ scale: 1 }), vp = page.getViewport({ scale: 400 / Math.max(v1.width, v1.height) });
@@ -19332,7 +19707,7 @@
       const b = need.splice(0, 40).filter(function (id) { return !(id in THUMB) && !THIN[id]; }); if (!b.length) { if (need.length) next(); return; }
       b.forEach(function (id) { THIN[id] = 1; });
       thumbsGet(b).then(function (r) {
-        b.forEach(function (id) { delete THIN[id]; THUMB[id] = r[id] || null; if (!IMG[id]) paint(id); });
+        b.forEach(function (id) { delete THIN[id]; THUMB[id] = r[id] || THUMB[id] || null; if (!IMG[id]) paint(id); });
         next();
       }, function () { b.forEach(function (id) { delete THIN[id]; }); next(); });
     })();
@@ -19365,6 +19740,7 @@
         trim();
         running--;
         batch.forEach(paint);
+        batch.forEach(function (id) { try { thAfterImg(id); } catch (e) {} });   /* ★ 2026-12-18（細谷）：回収資料の 札の 絵も ここから */
         if (batch.some(function (id) { return id === S.act || (S.subOf && S.subOf[id] && S.subOf[id].id === S.act); })) popSync(true);
         pump();
       }, function () { batch.forEach(function (id) { delete INFLIGHT[id]; }); running--; pump(); });
@@ -19635,16 +20011,54 @@
     return c;
   }
   function b64bytes(b64) { const s = atob(b64); const u = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i); return u; }
+  /* ★ 2026-12-18（細谷）：1つの PDF に 何枚も 入って いる とき、札に「5枚」・大きく見る／別ウィンドウに「📄 2/5 ページ」。
+       ページ数は 別ウィンドウの 札と 同じ 控え（WSPG・この 端末が 覚える）。数えるのは PDF の 中身が もう 手元に ある とき だけ
+       （開いた・先に 取って おいた・別ウィンドウ）。ページ数を 知る ためだけに PDF を 取りに 行かない（一覧を 重く しない） */
+  function pgN(id) { return Number(WSPG[id]) || 0; }
+  function pgSeen(id, n) {
+    n = Math.max(1, Number(n) || 1); if (!id || WSPG[id] === n) return;
+    WSPG[id] = n; wsPgSave();
+    const q = window.CSS && CSS.escape ? CSS.escape(id) : id;
+    document.querySelectorAll('.dtile[data-id="' + q + '"] .dimg > .pdf').forEach(function (s) { pgTag(s, n); });
+  }
+  function pgTag(s, n) { let b = s.querySelector('.pdfn'); if (n > 1) { if (!b) { b = el('b', 'pdfn'); s.appendChild(b); } b.textContent = n + '枚'; s.title = 'この PDF は ' + n + '枚（' + n + 'ページ）'; } else if (b) b.remove(); }
+  const PGQ = []; let PGRUN = 0;
+  function pgLearn(id) { if (pgN(id) || PGQ.indexOf(id) >= 0) return; const v = IMG[id]; if (!v || v.t !== 'pdf' || !v.b64) return; PGQ.push(id); pgPump(); }
+  function pgPump() {
+    if (PGRUN || !PGQ.length) return;
+    const id = PGQ.shift(), v = IMG[id]; if (pgN(id) || !v || v.t !== 'pdf' || !v.b64) { pgPump(); return; }
+    PGRUN = 1;
+    pdfjs().then(function (lib) { return lib.getDocument(Object.assign({ data: b64bytes(v.b64) }, PDF_OPT)).promise; })
+      .then(function (doc) { pgSeen(id, doc.numPages); try { doc.destroy(); } catch (e) {} }, function () {})
+      .then(function () { PGRUN = 0; setTimeout(pgPump, 0); });
+  }
+  /* いま いちばん 大きく 見えて いる ページ（上から 何番目か）。sc … ずらして 見る 箱、pages … ページの 絵 */
+  function pgNow(sc, pages) {
+    const r = sc.getBoundingClientRect(); let k = 1, best = -1;
+    for (let i = 0; i < pages.length; i++) { const q = pages[i].getBoundingClientRect(), h = Math.min(r.bottom, q.bottom) - Math.max(r.top, q.top); if (h > best + 1) { best = h; k = i + 1; } }
+    return k;
+  }
+  /* 大きく見る（#dvBody）の「📄 2/5 ページ」 */
+  function dvPdfPgPaint() {
+    const s = $('dvPdfPg'); if (!s) return;
+    const b = $('dvBody'), pp = b.querySelector('.pdfpages'), n = pp ? Number(pp.dataset.np || 0) : 0;
+    if (!pp || n < 2 || $('dview').hidden || pp.dataset.id !== S.dvId) { s.hidden = true; return; }
+    const cs = pp.querySelectorAll(':scope > canvas');
+    s.textContent = '📄 ' + (cs.length ? pgNow(b, cs) : 1) + '/' + n + ' ページ'; s.hidden = false;
+  }
+  $('dvBody').addEventListener('scroll', function () { if (dvPdfPgPaint.r) return; dvPdfPgPaint.r = requestAnimationFrame(function () { dvPdfPgPaint.r = 0; dvPdfPgPaint(); }); }, { passive: true });
   let renderSeq = 0;
   function renderPdf(id, v, st) {
     const seq = String(++renderSeq); st.dataset.seq = seq;
-    const box = el('div', 'pdfpages'); st.appendChild(box);
+    const box = el('div', 'pdfpages'); box.dataset.id = id; st.appendChild(box);
     if (st.id === 'dvBody') { dvPdfFit(); box.style.setProperty('--pz', DVZ.s); }
     box.style.transform = S.rot[id] ? 'rotate(' + S.rot[id] + 'deg)' : '';
     const it = itemOf(id) || { name: '' };
     const live = function () { return st.dataset.seq === seq && st.isConnected; };
     pdfjs().then(function (lib) { return lib.getDocument(Object.assign({ data: b64bytes(v.b64) }, PDF_OPT)).promise; }).then(function (doc) {
       let p = Promise.resolve();
+      pgSeen(id, doc.numPages); box.dataset.np = doc.numPages;   /* ★ 2026-12-18（細谷）：札の「5枚」・大きく見るの「📄 1/5 ページ」 */
+      if (st.id === 'dvBody' && live()) dvPdfPgPaint();
       for (let n = 1; n <= doc.numPages; n++) {
         p = p.then(function () {
           if (!live()) return;
@@ -19656,7 +20070,7 @@
             const c = document.createElement('canvas'); c.width = Math.round(vp.width); c.height = Math.round(vp.height);
             c.setAttribute('aria-label', it.name + ' ' + n + 'ページ');
             box.appendChild(c);
-            return page.render({ canvasContext: c.getContext('2d'), viewport: vp }).promise.then(function () { if (st.id === 'dvBody') mkPaint(); });
+            return page.render({ canvasContext: c.getContext('2d'), viewport: vp }).promise.then(function () { if (st.id === 'dvBody') { dvPdfFit(); mkPaint(); dvPdfPgPaint(); } });
           });
         });
       }
@@ -26514,7 +26928,7 @@ function mapStaffToEmps(staff){
       O.items = r.items; O.code = code; O.at = Date.now(); O.ym = $('outMonth').value ? ($('outMonth').value || '').replace('-', '/') : ym; oDraw();
       const need = r.items.map(function (it) { return it.id; }).filter(function (id) { return !(id in THUMB); });
       (function next() { if (seq !== O.seq) return; const b = need.splice(0, 40); if (!b.length) return;
-        thumbsGet(b).then(function (t) { b.forEach(function (id) { THUMB[id] = t[id] || null; }); oThumbs(); next(); }, next); })();
+        thumbsGet(b).then(function (t) { b.forEach(function (id) { THUMB[id] = t[id] || THUMB[id] || null; }); oThumbs(); next(); }, next); })();
     }, function (e) { if (code !== S.code || seq !== O.seq) return; $('oBody').textContent = ''; $('oBody').appendChild(el('div', 'cbox', e.message)); });
   }
   function oThumbs() { $('oBody').querySelectorAll('img.othumb[data-id]').forEach(function (im) { if (!im.src && THUMB[im.dataset.id]) im.src = THUMB[im.dataset.id]; }); }
