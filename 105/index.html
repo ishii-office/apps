@@ -1872,10 +1872,10 @@ function authGate(){
   var fn='font-size:16px;font-weight:800';
   d.innerHTML='<div style="width:100%;max-width:360px;text-align:center;color:#fff">'
     + '<div style="font-size:20px;font-weight:900;margin:0 0 4px">有限会社 丸京</div>'
-    + '<div style="font-size:15px;color:rgba(255,255,255,.72);margin:0 0 18px">'
+    + '<div id="pinTtl" style="font-size:15px;color:rgba(255,255,255,.72);margin:0 0 18px">'
     +   '暗証番号'+(n?'（'+n+'桁）':'')+'</div>'
     + (AUTH.num
-        ? '<div id="pinDots" style="display:flex;gap:13px;justify-content:center;margin:0 0 14px">'
+        ? '<div id="pinDots" style="display:flex;gap:13px;justify-content:center;margin:0 0 14px;min-height:20px">'
           + (n? new Array(n+1).join('<i style="width:16px;height:16px;border-radius:50%;'
               +'border:2px solid rgba(255,255,255,.55)"></i>') : '') + '</div>'
           + '<div id="pinMsg" style="min-height:26px;font-size:15px;font-weight:700;'
@@ -1902,7 +1902,18 @@ function authGate(){
   document.body.appendChild(d);
 
   var buf='', busy=false;
+  /* ★★★ 桁数が分からないまま出ることがある（2026-12-21・丸京のスマホ）。
+       この端末に前の合図が残っていると、桁数をサーバに聞かずに この画面を出す。
+       桁数が 0 だと ●が1つも出ず、4桁打っても自動で入らないので、
+       「押しても番号が入らない」ように見えた。
+       → 桁数が分からなければ ●は押したぶんだけ出し、うしろでサーバに桁数を聞く */
+  var dotI='<i style="width:16px;height:16px;border-radius:50%;border:2px solid rgba(255,255,255,.55)"></i>';
   var dots=function(){
+    var box=d.querySelector('#pinDots');
+    if(box && !n){
+      var want=buf.length;
+      if(box.children.length!==want) box.innerHTML=new Array(want+1).join(dotI);
+    }
     var es=d.querySelectorAll('#pinDots i');
     for(var i=0;i<es.length;i++){
       es[i].style.background = (i<buf.length)?'#fff':'transparent';
@@ -1943,7 +1954,24 @@ function authGate(){
     };
     [].forEach.call(d.querySelectorAll('#pinPad button'), function(b){
       b.onclick=function(){ push(b.dataset.k); };
+      /* 押したことが目で分かるように、一瞬あかるくする */
+      var on=function(){ b.style.background='rgba(255,255,255,.32)'; };
+      var off=function(){ b.style.background='rgba(255,255,255,.07)'; };
+      b.addEventListener('pointerdown', on); b.addEventListener('pointerup', off);
+      b.addEventListener('pointercancel', off); b.addEventListener('pointerleave', off);
     });
+    if(!n){
+      rawCall('authState',[]).then(function(r){
+        var L=Number(r && r.len || 0);
+        if(!L || !document.getElementById('pinwall')) return;
+        n=L; AUTH.len=L;
+        var t=d.querySelector('#pinTtl'); if(t) t.textContent='暗証番号（'+n+'桁）';
+        var box=d.querySelector('#pinDots'); if(box) box.innerHTML=new Array(n+1).join(dotI);
+        if(buf.length>n) buf=buf.slice(0,n);
+        dots();
+        if(buf.length===n) setTimeout(function(){ send(buf); }, 60);
+      }).catch(function(){ /* 聞けなくても、押したぶんの●と［入る］で入れる */ });
+    }
     document.addEventListener('keydown', function(e){
       if(!document.getElementById('pinwall')) return;
       if(/^[0-9]$/.test(e.key)) push(e.key);
@@ -11446,7 +11474,7 @@ function discFyAgg(fy){
 }
 /** ★ 画面の左上にこの文字が出ます。貼り替えが入ったかどうかは、ここを見れば一目で分かります。
     コードを直したら、この日付・見出しも必ず変えてください。 */
-var APP_BUILD='2026-12-09b 7月締めで飛ばされた2店の残高を入れ直す／二重の現金回収を消す／請求書の未回収に前月分が出ないのを直す';
+var APP_BUILD='2026-12-21a 売掛帳は1行直してもほかの行が動かないようにする／暗証番号の画面で押した数が見えるようにする';
 
 /* ---- 値引き と 貸倒れ（もう請求しないと決めた分）------------------
    お金は入っていないが、その分だけ売掛の残高が減ります。
@@ -11515,14 +11543,21 @@ function arMethodLabel(m){
 }
 /* ★ 月分は見ない。同じ日に同じ額・同じ方法がもうあれば、どの行に書いても二重とみなす
      （2つの月分を同じ日に同じ額で払うことはまず無い。あれば合計で1件に入れる） */
+/* ★★ 2026-12-21 … 売掛帳の1行を直したときに分けた入金（grp が同じ）は、もとの1件の合計でもくらべる。
+     分けたあとの小さい額とだけくらべると、同じ入金をもう一度打っても止まらない */
 function arPayDup_(cid, d, amt, method, skipId){
   var sk=skipId?String(skipId):'';
-  return (DB.pay['payments:'+cid]||[]).filter(function(p){
+  var list=(DB.pay['payments:'+cid]||[]).filter(function(p){
     if(sk && String(p.id)===sk) return false;
-    return String(p.date)===String(d)
-        && Math.round(Number(p.amount)||0)===Math.round(amt)
-        && String(p.method||'')===String(method);
-  })[0] || null;
+    return String(p.date)===String(d) && String(p.method||'')===String(method);
+  });
+  var hit=list.filter(function(p){ return Math.round(Number(p.amount)||0)===Math.round(amt); })[0];
+  if(hit) return hit;
+  var sum={}, first={};
+  list.forEach(function(p){ if(!p.grp) return; var g=String(p.grp);
+    sum[g]=(sum[g]||0)+Math.round(Number(p.amount)||0); first[g]=first[g]||p; });
+  var g2=Object.keys(sum).filter(function(g){ return sum[g]===Math.round(amt); })[0];
+  return g2 ? first[g2] : null;
 }
 /** 現金の回収に対になる出納帳の1件 */
 function arCashRec_(c, p){
@@ -11555,13 +11590,14 @@ function arCashFind_(id, d){
  *   old … いまの1件（無ければ新しく入れる）／ nw … 直したあとの1件（null なら消す）
  * 現金が絡むときは、出納帳の対の1件も同じ id で合わせる。
  */
-async function arPaySet_(c, old, nw){
+async function arPaySet_(c, old, nw, opt){
   var pk='payments:'+c.id;
+  opt=opt||{};
   /* ★★★ 出納帳と【同じ id の対】になっている回収だけ、出納帳もいっしょに直す。
        2〜4月に帳面から起こした現金回収（fromCash なし）は、出納帳では【集金の束】の1行に
        入っているので、対が無い。ここで出納帳に足すと 帳面と合わせて確定した月末残が狂う。
        だから そういう回収は 売掛帳だけを直す（出納帳には触らない） */
-  var link = !old || !!old.fromCash || !arIsCash(old);
+  var link = !opt.noCash && (!old || !!old.fromCash || !arIsCash(old));
   var wasCash=!!(old && arIsCash(old)) && link, isCash=!!(nw && arIsCash(nw)) && link;
   if(isCash && !(await arCashLoad_(nw.date))) return false;
   if(wasCash && !(await arCashLoad_(old.date))) return false;
@@ -11595,6 +11631,78 @@ async function arPaySet_(c, old, nw){
   if(ars) _cache.agg[ak]=ars;
   cashSaveAsync(pk, JSON.stringify(DB.pay[pk]));
   return true;
+}
+/**
+ * ★★★★ 売掛帳を【正本】にする ── 1行直しても、ほかの行が動かない（2026-12-21・所長）
+ *
+ *   「日付を直したら、他の入金日も日付が変化してしまう。売掛帳が正本なので、
+ *     上書きで売掛帳を直せるように。一つ直したら、他のところが変に直らないようにして」
+ *
+ *   売掛帳の1行は【入金1件】ではなく【入金1件のうち、その月に当たった分】だった。
+ *   9/11 の 37,510 が 7月分 19,840 と 8月分 17,670 の2行に割れて出ていたので、
+ *   7月分の日付を直すと入金そのものの日付が変わり、8月分の行も一緒に動いた。
+ *   金額を直すと 古い月から当て直されて、ほかの行（ほかの入金）までずれた。
+ *
+ *   だから その店のマスを触ったら、まず【いま見えているとおりに固定】する …
+ *     ・1つの月にだけ当たっている入金 → その月（for）を書いて固定
+ *     ・2つ以上の月に割れている入金   → 月ごとの入金に分ける（1つめは もとの id のまま）
+ *     ・前受に当たっている分           → for='adv'
+ *   見える数字は1円も変わらない。一度固定すれば、あとは何もしない（二度目は空振り）。
+ *   現金で出納帳と対になっている入金を分けたら、出納帳も同じ id で分ける（合計は同じ）。
+ *   帳面から起こした現金回収（fromCash なし。出納帳では集金の束）は、出納帳に触らない。
+ *
+ *   返すもの … { '<もとの id>|<行>': '<その行の入金の id>' }（失敗したら false）
+ */
+async function arFreeze_(c, fy, splitPid){
+  var L=arLedger(c,fy), by={}, order=[];
+  L.rows.concat([L.adv]).forEach(function(R){
+    var rk = (R===L.adv) ? 'adv' : R.key;
+    (R.hits||[]).forEach(function(h){
+      if(!h.pid) return;
+      if(!by[h.pid]){ by[h.pid]=[]; order.push(h.pid); }
+      var g=by[h.pid].filter(function(x){ return x.rk===rk; })[0];
+      if(g) g.amt+=h.amt; else by[h.pid].push({rk:rk, amt:h.amt});
+    });
+  });
+  var map={}, pk='payments:'+c.id, n=0, base=Date.now();
+  for(var i=0;i<order.length;i++){
+    var pid=order[i], parts=by[pid];
+    var p=(DB.pay[pk]||[]).filter(function(z){ return String(z.id)===String(pid); })[0];
+    if(!p) continue;
+    var sum=parts.reduce(function(a,x){ return a+x.amt; },0);
+    if(Math.round(sum)!==Math.round(Number(p.amount)||0)) continue;   /* 期をまたぐものは触らない */
+    var forOf=function(rk){ return rk; };
+    if(parts.length>1 && String(pid)!==String(splitPid||'')){
+      /* 直していない入金は分けない（出納帳の行を増やさない）。いちばん古い当たり先に固定するだけ */
+      parts.forEach(function(x){ map[pid+'|'+x.rk]=pid; });
+      if(String(p['for']||'')) continue;
+      var q1=JSON.parse(JSON.stringify(p)); q1['for']=forOf(parts[0].rk);
+      if(!(await arPaySet_(c, p, q1))) return false;
+      continue;
+    }
+    if(parts.length===1){
+      map[pid+'|'+parts[0].rk]=pid;
+      if(String(p['for']||'')===forOf(parts[0].rk)) continue;
+      var q=JSON.parse(JSON.stringify(p)); q['for']=forOf(parts[0].rk);
+      if(!(await arPaySet_(c, p, q))) return false;
+      continue;
+    }
+    /* 2つ以上に割れている … 1つめは もとの id、2つめから新しい id */
+    var unlinked = arIsCash(p) && !p.fromCash;
+    var head=JSON.parse(JSON.stringify(p));
+    head.amount=parts[0].amt; head['for']=forOf(parts[0].rk); head.grp=String(p.grp||p.id);
+    if(!(await arPaySet_(c, p, head))) return false;
+    map[pid+'|'+parts[0].rk]=pid;
+    for(var k=1;k<parts.length;k++){
+      var nid=base+(++n);
+      var piece=JSON.parse(JSON.stringify(p));
+      piece.id=nid; piece.amount=parts[k].amt; piece['for']=forOf(parts[k].rk); piece.grp=head.grp;
+      delete piece.fromCash;
+      if(!(await arPaySet_(c, null, piece, {noCash:unlinked}))) return false;
+      map[pid+'|'+parts[k].rk]=String(nid);
+    }
+  }
+  return map;
 }
 /** まとめ（arSummary）の その店の1件だけを入れ替える */
 function arSumPatch_(c, L, fy){
@@ -11674,8 +11782,8 @@ function arLedger(c, fy){
         if(F.key===fk) break;
       }
     }
-    /* ② 残りは古い発生月から順に */
-    for(var r=0;r<rows.length && rest>0;r++){
+    /* ② 残りは古い発生月から順に（'adv' と決めてある回収は前受へまっすぐ） */
+    for(var r=0;r<rows.length && rest>0 && fk!=='adv';r++){
       var R=rows[r];
       if(R.arise>j) break;
       if(R.left<=0) continue;
@@ -12004,14 +12112,24 @@ function arBindNote(el){
       var blk=q.closest('.arblk');
       var cid=blk ? blk.dataset.arcid : S.arClient;
       if(!cid) return;
-      var pk='payments:'+cid, list=DB.pay[pk]||[];
-      var x=list.filter(function(z){ return String(z.id)===String(pid); })[0];
-      if(!x) return;
       var v=String(q.value||'').trim();
-      if(String(x[key]||'')===v) return;          /* 変わっていなければ何もしない */
-      x[key]=v;
-      cashSaveAsync(pk, JSON.stringify(list));
-      toast(key==='kitte'?'小切手が当座に入った日を入れました':'メモを入れました');
+      var tr=q.closest('tr'), rk=tr ? (tr.dataset.rk||'') : '';
+      var c=clientById(cid); if(!c) return;
+      /* ★★★ 2つの月に割れている入金のメモは、もう片方の行にも出てしまう。
+           だから ほかのマスと同じく まず固定して、この行の1件だけに書く（2026-12-21） */
+      _arQ=_arQ.then(async function(){
+        var fz=await arFreeze_(c, S.arFy, pid);
+        if(fz===false) return;
+        var id=(rk && fz[pid+'|'+rk]) || pid;
+        var pk='payments:'+cid, list=DB.pay[pk]||[];
+        var x=list.filter(function(z){ return String(z.id)===String(id); })[0];
+        if(!x) return;
+        if(String(x[key]||'')===v){ if(id!==String(pid)) arBlockRefresh_(cid, null, false); return; }
+        x[key]=v;
+        cashSaveAsync(pk, JSON.stringify(list));
+        toast(key==='kitte'?'小切手が当座に入った日を入れました':'メモを入れました');
+        if(id!==String(pid)) arBlockRefresh_(cid, null, false);
+      }).catch(function(e){ toast('入れられませんでした：'+(e&&e.message||e)); });
     };
   });
 }
@@ -12127,12 +12245,14 @@ async function arCommitRun_(inp, adv){
     var amt=arNum_(val); if(!amt){ if(adv) arFocusNext_(inp); return; }
     var d=dr.d || ymd(new Date());
     var method = (f==='x') ? (dr.r||DISC_M) : (dr.m||'現金');
-    var forKey = (rk==='adv') ? '' : rk;
+    var forKey = rk;
     if(arPayDup_(cid, d, amt, method)){
       alert('もう入っています。\n\n'+c.name+'　'+mdOf_(d)+'　'+yen(amt)+'（'+arMethodLabel(method)+'）\n\n'+
             '同じ取引先・同じ日・同じ金額・同じ方法の回収は、二重計上になるので入れません。');
       inp.value=''; inp.dataset.v=''; return;
     }
+    /* ★★★ 入れる前に いまの姿で固定する。新しい1件が ほかの入金を押し出さないように（分けはしない） */
+    if((await arFreeze_(c, S.arFy, null))===false){ inp.value=''; inp.dataset.v=''; return; }
     var nw={id:Date.now(), date:d, amount:amt, method:method, memo:'', 'for':forKey};
     if(!(await arPaySet_(c, null, nw))){ inp.value=''; inp.dataset.v=''; return; }
     delete S.arDraft[dk];
@@ -12143,18 +12263,24 @@ async function arCommitRun_(inp, adv){
   }
 
   /* ---- 入っている回収を直す ---- */
+  /* ★★★★ まず いまの姿で固定する（2026-12-21）。2つの月に割れていた入金は月ごとに分かれ、
+       この行の分だけが別の1件になる。だから ここで直すのは【この行だけ】 */
+  var fz=await arFreeze_(c, S.arFy, pid);
+  if(fz===false){ arBlockRefresh_(cid, null, false); return; }
+  pid=fz[pid+'|'+rk] || pid;
   var pk='payments:'+cid;
   var p=(DB.pay[pk]||[]).filter(function(z){ return String(z.id)===String(pid); })[0];
   if(!p){ arBlockRefresh_(cid, null, false); return; }
   var nw2=JSON.parse(JSON.stringify(p));
+  nw2['for']=rk;
   if(f==='d'){
     if(!/^\d{4}-\d{2}-\d{2}$/.test(val)){ inp.value=p.date; inp.dataset.v=p.date; return; }
     nw2.date=val;
   }else if(f==='m' || f==='r'){
     nw2.method=val;
   }else{
-    var hamt=Number(tr.dataset.hamt)||0;
-    var tot=Math.round(Number(p.amount)||0)-hamt+arNum_(val);
+    var hamt=Math.round(Number(p.amount)||0);   /* 固定したので この1件 ＝ この行の分 */
+    var tot=arNum_(val);
     if(tot<=0){
       if(!confirm(c.name+'　'+mdOf_(p.date)+'　'+yen(p.amount)+'（'+arMethodLabel(p.method)+'）の回収を消します。'+
                   (arIsCash(p)?'\n小口現金の出納帳からも消えます。':'')+'\n\nよろしいですか。')){
@@ -12167,7 +12293,9 @@ async function arCommitRun_(inp, adv){
     }
     nw2.amount=tot;
   }
-  if(arPayDup_(cid, nw2.date, nw2.amount, nw2.method, p.id)){
+  if(arPayDup_(cid, nw2.date, nw2.amount, nw2.method, p.id)
+     && !(String(p.date)===String(nw2.date) && Math.round(Number(p.amount)||0)===Math.round(nw2.amount)
+          && String(p.method||'')===String(nw2.method))){
     alert('同じ日・同じ金額・同じ方法の回収がもう入っています。二重計上になるので直せません。');
     arBlockRefresh_(cid, null, false); return;
   }
@@ -12176,6 +12304,13 @@ async function arCommitRun_(inp, adv){
     ? (arIsCash(nw2)?'　→ 小口現金の出納帳にも入れました':'　→ 小口現金の出納帳から外しました')
     : (arIsCash(nw2)?'　→ 小口現金の出納帳も直しました':'');
   toast('直しました'+cashMsg);
+  /* 固定で この行の入金が新しい id に分かれたら、いま居るマスの名前もそちらへ */
+  var oldPid=String(tr.dataset.pid||'');
+  if(pid!==oldPid){
+    var ae=document.activeElement;
+    if(ae && ae.dataset && ae.dataset.k && ae.dataset.k.indexOf(rk+'|'+oldPid+'|')===0)
+      ae.dataset.k=ae.dataset.k.replace('|'+oldPid+'|','|'+pid+'|');
+  }
   arBlockRefresh_(cid, rk+'|'+pid+'|'+f, adv);
 }
 
