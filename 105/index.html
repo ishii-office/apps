@@ -2695,7 +2695,9 @@ function normalizeClient(c,i){
        dorder … そのグループの中で回る順（1が先頭。0＝未指定） */
     driver: String(c.driver||'').trim(),
     dorder: Math.max(0, parseInt(c.dorder,10)||0),
-    note:  c.note||'', regno:c.regno||''
+    note:  c.note||'', regno:c.regno||'',
+    /* 店売上の取引先（true／false）。決めていなければ持たない＝コードと締めで決まる（shopClient） */
+    shop:  (c.shop===true||c.shop===false) ? c.shop : undefined
   };
 }
 
@@ -2767,20 +2769,48 @@ async function importFromSheet(){
 function visibleClients(withHidden){
   return DB.clients.filter(function(c){ return withHidden || !c.hidden; });
 }
-/** その都度・現金の先（締めナシ・組み込みの その他先）。掛売上には出しません */
-function cashOnly(c){ return !!c && (!!c.virtual || c.shime===SHIME_NONE); }
-/** 掛売上の先だけ。注文入力・請求書・配達伝票・領収証・売掛帳はこれを使います */
+/* ★★★★ 店売上の取引先（2026-12-21・所長）
+     「店売りの取引先も、注文入力から入れていきます。小口現金で入れるのが困難なため」
+     その都度 現金でもらう先（これまで「締めナシ」と呼んできたもの）。
+       ・注文入力 … 出る（注文から入れる）
+       ・売掛帳   … 出る。ただし回収日は【都度売上】、受入金額は【-】で、残高は残らない
+       ・請求書・配達伝票・集金・領収証・振込の回収 … 出ない
+       ・FX … 注文の売上を【現金／売上高】で立てる（売掛金にしない。Code.js の shopClient_）
+     決め方 … 取引先情報の［店売上の取引先］（c.shop）。決めていなければ
+              コードが 00- か、締めナシ（99）なら店売上とみる。
+     ★ 締め（何日締めか）は変えない。月の区切りは今までどおり c.shime で決まる */
+function shopClient(c){
+  if(!c) return false;
+  if(c.virtual) return true;
+  if(c.shop===true) return true;
+  if(c.shop===false) return false;
+  return c.shime===SHIME_NONE || /^00/.test(String(c.code||'').replace(/[^0-9]/g,''));
+}
+/** 締めの無い先（月の区切りを暦の月にする）。店売上かどうかとは別 */
+function noShime(c){ return !!c && (!!c.virtual || c.shime===SHIME_NONE); }
+/** その都度・現金の先（店売上の取引先・組み込みの その他先）。掛の帳票には出しません */
+function cashOnly(c){ return shopClient(c); }
+/** 掛売上の先だけ。請求書・配達伝票・集金・領収証・振込の回収はこれを使います */
 function kakeClients(withHidden){
   return visibleClients(withHidden).filter(function(c){ return !cashOnly(c); });
 }
-/** 現金売上の取引先としてさがせる先（掛の先＋締めナシ＋組み込みの その他先） */
-function cashPickClients(){ return visibleClients(true).concat(PICK_VCLIENTS); }
+/** 注文入力に出す先（掛の先＋店売上の取引先。組み込みの先は除く） */
+function orderClients(withHidden){
+  return visibleClients(withHidden).filter(function(c){ return !c.virtual; });
+}
+/** 組み込みの取引先のうち、マスタにまだ入っていないもの（入れたらマスタのほうを使う） */
+function vclientsLeft(list){
+  return list.filter(function(v){ return !DB.clients.some(function(c){ return c.id===v.id; }); });
+}
+/** 現金売上の取引先としてさがせる先（掛の先＋店売上の先＋組み込みの その他先） */
+function cashPickClients(){ return visibleClients(true).concat(vclientsLeft(PICK_VCLIENTS)); }
 var _byId=null;
 function clientById(id){
+  if(!_byId){ _byId={}; DB.clients.forEach(function(c){ _byId[c.id]=c; }); }
+  if(_byId[id]) return _byId[id];                 /* ★ 00-001 もマスタに入っていればそちら */
   if(id===OTHER_CLIENT.id) return OTHER_CLIENT;
   if(id===SHOP_CLIENT.id)  return SHOP_CLIENT;
-  if(!_byId){ _byId={}; DB.clients.forEach(function(c){ _byId[c.id]=c; }); }
-  return _byId[id]||null;
+  return null;
 }
 function nextCode(shime, excludeId){
   var base=SHIME_PREFIX[shime], max=base;
@@ -3808,7 +3838,7 @@ function curFyAgg(fy){
 /** ある店・ある締め月（期の何番目か）の注文を日ごとに拾う */
 function shimeDays(c, fy, idx){
   var col=fyCols(fy)[idx], pr;
-  if(c.shime===31 || cashOnly(c)) pr=[new Date(col.y,col.m-1,1), new Date(col.y,col.m-1,daysInMonth(col.y,col.m-1))];
+  if(c.shime===31 || noShime(c)) pr=[new Date(col.y,col.m-1,1), new Date(col.y,col.m-1,daysInMonth(col.y,col.m-1))];
   else             pr=[new Date(col.y,col.m-2,c.shime+1), new Date(col.y,col.m-1,c.shime)];
   var out=[];
   eachDay(pr[0],pr[1]).forEach(function(d){
@@ -4251,7 +4281,7 @@ function orderPick(el){
     el.innerHTML='<div class="skel"></div><div class="skel"></div><div class="skel"></div>';
     ensureMonths(need).then(render); return;
   }
-  var all=kakeClients(false).sort(function(a,b){ return codeNum(a)-codeNum(b); });
+  var all=orderClients(false).sort(function(a,b){ return codeNum(a)-codeNum(b); });   /* ★ 店売上の取引先も出す */
 
   /* ★ ダッシュボードは「20締／25締／末締の絞り込み」に関係なく、いつも全店ぶんを数えます */
   /* ★ 「自動で計算する月」より前（丸京は2〜7月分）は、注文が1件も入っていません。
@@ -4572,7 +4602,7 @@ function orderLedger(el){
   function jsug(){
     var k=oj.value.trim();
     if(!k){ ojs.innerHTML=''; ojs.classList.remove('on'); return []; }
-    var hit=kakeClients(false).filter(function(x){ return x.id!==c.id && matchClient(x,k); }).slice(0,8);
+    var hit=orderClients(false).filter(function(x){ return x.id!==c.id && matchClient(x,k); }).slice(0,8);
     ojs.innerHTML=hit.map(function(x){
       return '<button class="sug-i tap" data-jump="'+x.id+'"><span class="num">'+fmtCode(x.code)+'</span> '+
         esc(x.name)+'<span class="muted">'+esc(x.yomi?'　'+x.yomi:'')+'</span>'+
@@ -4679,7 +4709,7 @@ function blankForm(shime){
   if(shime!==20 && shime!==25 && shime!==31 && shime!==SHIME_NONE) shime=25;
   return {code:nextCode(shime),name:'',yomi:'',alias:'',shime:shime,kan:'',std:'',crush:'',maru:'',
           other:false,taxIncl:false,slip:false,hidden:false,addr:'',tel:'',pay:'振込',shukin:0,
-          driver:'',dorder:0,note:'',regno:''};
+          driver:'',dorder:0,note:'',regno:'',shop:(shime===SHIME_NONE)};
 }
 function toForm(c){
   var p=pricesOf(c);
@@ -4689,7 +4719,7 @@ function toForm(c){
     other:(p.other!=null),
     taxIncl:!!c.taxIncl, slip:!!c.slip, hidden:!!c.hidden,
     addr:c.addr,tel:c.tel,pay:c.pay,shukin:c.shukin||0,
-    driver:c.driver||'',dorder:c.dorder||0,note:c.note,regno:c.regno||''};
+    driver:c.driver||'',dorder:c.dorder||0,note:c.note,regno:c.regno||'',shop:shopClient(c)};
 }
 
 function viewMaster(el){
@@ -4698,14 +4728,14 @@ function viewMaster(el){
     if(!S.showHidden && c.hidden) return false;
     return !S.shimeFilter || c.shime===S.shimeFilter;
   });
-  var counts={20:0,25:0,31:0,99:0,h:0,o:0};
+  var counts={20:0,25:0,31:0,99:0,h:0,o:0,shop:0};
   all.forEach(function(c){ if(counts[c.shime]!=null) counts[c.shime]++;
-    if(c.hidden) counts.h++; if(usesOther(c)) counts.o++; });
+    if(c.hidden) counts.h++; if(usesOther(c)) counts.o++; if(shopClient(c)) counts.shop++; });
 
   el.innerHTML =
   '<div class="mincho" style="font-size:22px;margin-bottom:2px">取引先情報（登録・編集）</div>'+
   '<p class="muted" style="margin:0 0 12px">全 '+all.length+' 件（20締 '+counts[20]+' / 25締 '+counts[25]+' / 末締 '+counts[31]+
-    ' / 締めナシ '+counts[SHIME_NONE]+'　非表示 '+counts.h+'　その他売上あり '+counts.o+'）。'+
+    ' / 締めナシ '+counts[SHIME_NONE]+'　店売上 '+counts.shop+'　非表示 '+counts.h+'　その他売上あり '+counts.o+'）。'+
     'ここで直した内容が注文・請求・伝票・売上管理のすべてに反映されます。</p>'+
 
   '<div class="row" style="margin-bottom:10px">'+
@@ -4746,12 +4776,10 @@ function viewMaster(el){
   '</div></div></div>'+
   '<p class="muted" style="margin-top:8px">行をタップで編集。左の「⠿」をドラッグすると好きな並び順にできます（検索中は並び替え不可）。'+
     'コードは 20締＝20-001〜、25締＝25-001〜、末締＝30-001〜、締めナシ＝00-001〜 で自動採番されます。</p>'+
-  '<div class="kgnote" style="margin-top:10px"><b>締めナシ</b>＝口座はあるけれど締め日がなく、'+
-    '行くたびに現金でもらう先（コードが 00- の先）。'+
-    '<b>請求書・売掛帳・配達伝票・注文入力には出ません。</b>'+
-    '売上は<b>小口現金タブの「① 現金売上」</b>で、その都度入れてください。'+
-    '<span class="muted">　口座を作っていない先の店売上は、①の取引先で <b>その他（店売上）00-001</b> を選びます'+
-    '（登録は要りません。アプリに組み込んであります）。</span></div>';
+  '<div class="kgnote" style="margin-top:10px"><b>店売上の取引先</b>＝行くたびに現金でもらう先（コードが 00- の先）。'+
+    '<b>注文入力から入れます。</b>請求書・配達伝票・集金には出ません。'+
+    '売掛帳には出ますが、回収日は<b>「都度売上」</b>・受入金額は<b>「-」</b>で、残高は残りません。'+
+    '<span class="muted">　口座を作っていない先の店売上は <b>その他（店売上）00-001</b> で入れます。</span></div>';
 
   el.querySelectorAll('[data-sf]').forEach(function(b){ b.onclick=function(){ S.shimeFilter=+b.dataset.sf; render(); }; });
   el.querySelectorAll('[data-pr]').forEach(function(b){ b.onclick=function(){ printMasterList(+b.dataset.pr); }; });
@@ -4817,6 +4845,7 @@ function masterRow(c){
     '<span class="num" style="font-weight:700;font-size:15px;color:var(--ai)">'+fmtCode(c.code)+'</span>'+
     '<span class="c muted" style="font-size:12px">'+SHIME_LABEL[c.shime]+'</span>'+
     '<span style="overflow:hidden;padding:2px 0"><b style="font-size:16px">'+esc(c.name)+'</b>'+
+      (shopClient(c)?' <span class="pill tag-maru" style="font-size:10.5px;padding:1px 6px">店売上</span>':'')+
       '<br><span class="muted" style="font-size:12px">'+esc(c.yomi||'（よみ未登録）')+'</span>'+
       (c.alias?'<div class="m-alias">🏦 '+esc(c.alias)+'</div>':'')+
       (c.note?'<div class="m-note">📝 '+esc(c.note)+'</div>':'')+'</span>'+
@@ -4864,11 +4893,18 @@ function renderEditForm(box){
           (s===SHIME_NONE?'締め日ナシ（00-000番台）'
                          :(s===31?'末締（30-000番台）':(s+'締（'+s+'-000番台）')))+'</button>'; }).join('')+
       '</div>'+
-      (f.shime===SHIME_NONE
-        ? '<div class="kgnote" style="margin:8px 0 0"><b>締め日ナシ</b>＝行くたびに現金でもらう先です。'+
-          '<b>請求書・売掛帳・配達伝票・注文入力には出ません。</b>'+
-          '売上は<b>小口現金タブの「① 現金売上」</b>で、その都度入れてください。'+
-          '<span class="muted">　下の単価は入れておくと、①で数量から金額を出すときの目安になります（空欄でもOK）。</span></div>'
+    '</div>'+
+    /* ★★★★ 店売上の取引先（2026-12-21・所長）。注文入力から入れて、その都度 現金でもらう先 */
+    '<div style="margin-bottom:12px"><label class="lbl">売り方</label>'+
+      '<div class="row" id="shopBtns">'+
+        '<button class="chip tap '+(!f.shop?'on':'')+'" data-shop="0">掛けの取引先（請求書を出す）</button>'+
+        '<button class="chip tap '+(f.shop?'on':'')+'" data-shop="1">店売上の取引先（その都度 現金）</button>'+
+      '</div>'+
+      (f.shop
+        ? '<div class="kgnote" style="margin:8px 0 0"><b>店売上の取引先</b>＝行くたびに現金でもらう先です。'+
+          '<b>注文入力から入れます。</b>請求書・配達伝票・集金には出ません。'+
+          '売掛帳には出ますが、回収日は<b>「都度売上」</b>・受入金額は<b>「-」</b>で、残高は残りません。'+
+          '<span class="muted">　会計（FX）へは、注文の売上が<b>現金売上</b>として入ります。小口現金で入れ直さないでください。</span></div>'
         : '')+
     '</div>'+
 
@@ -4955,6 +4991,9 @@ function renderEditForm(box){
   box.querySelector('#close').onclick=box.querySelector('#cancel').onclick=function(){
     S.editId=null; S.form=null; keepAndRender();
   };
+  box.querySelectorAll('#shopBtns [data-shop]').forEach(function(b){
+    b.onclick=function(){ collectForm(); S.form.shop=(b.dataset.shop==='1'); renderEditForm(box); };
+  });
   box.querySelectorAll('#shimeBtns [data-s]').forEach(function(b){
     b.onclick=function(){
       collectForm();
@@ -5012,7 +5051,7 @@ async function saveForm(){
     taxIncl:!!f.taxIncl, slip:!!f.slip, hidden:!!f.hidden,
     addr:f.addr.trim(), tel:f.tel.trim(), pay:f.pay, shukin:f.shukin||0,
     driver:String(f.driver||'').trim(), dorder:f.dorder||0,
-    note:f.note.trim(), regno:f.regno.trim()};
+    note:f.note.trim(), regno:f.regno.trim(), shop:!!f.shop};
   if(isNew){
     var id='u'+Date.now();
     DB.clients.push(normalizeClient(Object.assign({id:id},data),0));
@@ -9685,7 +9724,7 @@ function viewYoy(el){
 
   var rows=[];
   var pool=DB.clients.slice();
-  VCLIENTS.forEach(function(v){ if(cashAgg.byClient[v.id]) pool.push(v); });
+  vclientsLeft(VCLIENTS).forEach(function(v){ if(cashAgg.byClient[v.id]) pool.push(v); });   /* マスタに入った 00-001 は二重にしない */
   pool.forEach(function(c){
     var v=sumArr(agg.byClient[c.id]), p1=sumArr(h1[c.id]), p2=sumArr(h2[c.id]);
     var cv=sumArr(cashAgg.byClient[c.id]);
@@ -11086,6 +11125,7 @@ boot();
 .armet.m-bank{background:#E6EFF6;color:#20405E}
 .armet.m-disc{background:#EFEAF7;color:#6B5B95}
 /* 小切手が当座に入った日／メモ … その場で書ける */
+.arspot{font-weight:700;color:var(--ai);font-size:.92em;letter-spacing:.5px}
 .arin{width:100%;border:1px dashed #CFC7B4;border-radius:5px;background:#fff;
   font-family:inherit;padding:2px 5px;box-sizing:border-box}
 .arin:focus{border-style:solid;border-color:var(--ai);outline:2px solid var(--gold)}
@@ -11474,7 +11514,7 @@ function discFyAgg(fy){
 }
 /** ★ 画面の左上にこの文字が出ます。貼り替えが入ったかどうかは、ここを見れば一目で分かります。
     コードを直したら、この日付・見出しも必ず変えてください。 */
-var APP_BUILD='2026-12-21a 売掛帳は1行直してもほかの行が動かないようにする／暗証番号の画面で押した数が見えるようにする';
+var APP_BUILD='2026-12-21b 店売上の取引先（注文入力から入れて売掛帳は都度売上）／00-001 を取引先に出す';
 
 /* ---- 値引き と 貸倒れ（もう請求しないと決めた分）------------------
    お金は入っていないが、その分だけ売掛の残高が減ります。
@@ -11746,6 +11786,16 @@ function arLedger(c, fy){
            openBreak:(openList.length>1||(openList.length===1&&openList[0].key!=='old')), bill:bill,
            cash:0, bank:0, disc:0, future:0, futureN:0, pays:0, lastPay:''};
 
+  /* ★★★★ 店売上の取引先（2026-12-21）… 注文した月の売上は その都度 現金でもらっている。
+       だから 発生した月の行を【都度売上】でそのまま消す（回収日＝都度売上・受入金額＝-）。
+       入金の記録（payments）は作らない。Code.js の arCalcWith_ と同じ。片方だけ直さない */
+  out.spot=0;
+  if(shopClient(c)) rows.forEach(function(R){
+    if(R.arise<0 || !(R.amt>0)) return;
+    R.left=0; R.cell[R.arise].spot=(R.cell[R.arise].spot||0)+R.amt; out.spot+=R.amt;
+    R.hits.push({pid:'', date:'', amt:R.amt, kind:'spot', method:'都度売上', memo:'', kitte:'', 'for':R.key});
+  });
+
   function put(R,j,kind,a,day,p){
     var cc=R.cell[j];
     cc[kind]+=a; out[kind]+=a;
@@ -11817,7 +11867,7 @@ function arLedger(c, fy){
   rows.forEach(function(R){
     var acc=0;
     for(var j=0;j<12;j++){
-      acc+=R.cell[j].cash+R.cell[j].bank+R.cell[j].disc;
+      acc+=R.cell[j].cash+R.cell[j].bank+R.cell[j].disc+(R.cell[j].spot||0);
       R.cell[j].bal = (R.arise<=j) ? (R.amt-acc) : null;
     }
   });
@@ -11842,7 +11892,7 @@ function arLedger(c, fy){
   }
   out.tot=tot;
   out.billed=sumArr(bill);
-  out.bal=open+out.billed-out.cash-out.bank-out.disc;
+  out.bal=open+out.billed-out.cash-out.bank-out.disc-out.spot;
   return out;
 }
 /** その店の「まだ回収できていない月分」（古い順） */
@@ -11855,7 +11905,7 @@ function arOpenRows(c,fy){
 function arSummary(fy){
   var ck='ARS|'+fy;
   if(_cache.agg[ck]) return _cache.agg[ck];
-  var list=DB.clients.filter(function(c){ return !cashOnly(c); }).map(function(c){
+  var list=DB.clients.filter(function(c){ return !c.virtual; }).map(function(c){   /* ★ 店売上の取引先も出す */
     var L=arLedger(c,fy);
     return {c:c, open:L.open, openBreak:L.openBreak, billed:L.billed, cash:L.cash,
             bank:L.bank, disc:L.disc, discOnly:L.discOnly, bad:L.bad, fee:L.fee,
@@ -11887,7 +11937,7 @@ arState = function(c, monthsBack, ref){
 };
 /** その店・その月の締め日 */
 function periodEndOf(c,col){
-  if(c.shime===31 || cashOnly(c)) return new Date(col.y,col.m,0);
+  if(c.shime===31 || noShime(c)) return new Date(col.y,col.m,0);
   return new Date(col.y,col.m-1,c.shime);
 }
 
@@ -11987,8 +12037,9 @@ function arSumHtml_(rows){
       そのまま。あちらでは選べないと困ります。
     ★ 上のまとめ（前期繰越・発生・回収・残高）も、ここで絞ったあとの店で出ます。 */
 function arNoKake_(c){
-  if(cashOnly(c)) return true;
-  return /^00/.test(String((c && c.code) || '').replace(/[^0-9]/g,''));
+  /* ★★★★ 2026-12-21 から 店売上の取引先（00-）も売掛帳に出す（所長「一応売掛帳にもだす」）。
+       回収日は【都度売上】・受入金額は【-】で、残高は残らない（arLedger の shop）。外すのは組み込みの先だけ */
+  return !!(c && c.virtual);
 }
 /* ★★★ 検索も【並べる前に】かける（2026-12-09・丸京「祇園で探しても 該当なし」）。
      前は、出ている15店（`AR_PAGE`）の中だけを画面の上で隠していたので、
@@ -12453,7 +12504,8 @@ function arDetailHtml(c,L,fy){
   var lines=[];
   arFlatRows(L).forEach(function(x, i, all){
     var R=x.R, h=x.hit;
-    x.edit = !!h || (R.key!=='adv' && x.bal>0);
+    /* 都度売上（店売上の取引先）の行は書き換えるものが無いので、マスにしない */
+    x.edit = (!!h && h.kind!=='spot') || (!h && R.key!=='adv' && x.bal>0);
     lines.push(x);
     var nx=all[i+1];
     var lastOfRow = !nx || nx.R!==R;
@@ -12465,8 +12517,9 @@ function arDetailHtml(c,L,fy){
     var R=x.R, h=x.hit;
     var cls=(R.arise<0?'prev':'')+(R.key===nowKey?' now':'')+(R.key==='adv'?' adv':'')+
             (x.first?'':' cont')+(x.edit?' ed':'')+(x.edit&&!h?' blank':'');
-    var recv = h ? (h.kind==='disc'?0:h.amt) : 0;
-    var disc = h ? (h.kind==='disc'?h.amt:0) : 0;
+    var spot = !!(h && h.kind==='spot');
+    var recv = h && !spot ? (h.kind==='disc'?0:h.amt) : 0;
+    var disc = h && !spot ? (h.kind==='disc'?h.amt:0) : 0;
     var bcls = x.bal>0?'zan pos':(x.bal<0?'zan neg':'zan zero');
     var btxt = x.bal<0 ? '△'+Math.abs(x.bal).toLocaleString() : x.bal.toLocaleString();
     var tin=function(k,v,ph){
@@ -12489,6 +12542,9 @@ function arDetailHtml(c,L,fy){
         '<div class="adw">'+arSel_(AR_DISC, isDisc?h.method:(dr.r||DISC_M), 'r', kb+'r', Math.round(fsIn*0.86))+
           num('x', disc)+'</div>';
       c6 = isDisc ? '' : arSel_(AR_RECV, h?h.method:(dr.m||'現金'), 'm', kb+'m', Math.round(fsIn*0.9));
+    }else if(spot){
+      /* ★★★★ 店売上の取引先 … その都度 現金でもらっているので、回収日は【都度売上】、受入金額は【-】 */
+      c2='<span class="arspot">都度売上</span>'; c3='<span class="muted">-</span>'; c4=''; c6='';
     }else{
       c2=(h?esc(mdOf_(h.date)):'');
       c3=(recv?recv.toLocaleString():'');
@@ -12507,8 +12563,8 @@ function arDetailHtml(c,L,fy){
       '<td class="c4 disc num" style="'+cs+'">'+c4+'</td>'+
       '<td class="c5 '+bcls+' num" style="'+cs+'">'+btxt+'</td>'+
       '<td class="c6" style="'+cs+'">'+c6+'</td>'+
-      '<td class="c7" style="'+cs+'">'+(h?tin('kitte',h.kitte,''):'')+'</td>'+
-      '<td class="c8" style="'+cs+'">'+(h?tin('memo',h.memo,''):'')+'</td>'+
+      '<td class="c7" style="'+cs+'">'+(h&&!spot?tin('kitte',h.kitte,''):'')+'</td>'+
+      '<td class="c8" style="'+cs+'">'+(h&&!spot?tin('memo',h.memo,''):'')+'</td>'+
     '</tr>';
   }).join('');
 
@@ -12610,7 +12666,7 @@ function arDetail(el,fy){
   function sug(){
     var k=aj.value.trim();
     if(!k){ ajs.innerHTML=''; ajs.classList.remove('on'); return []; }
-    var hit=kakeClients(true).filter(function(x){ return x.id!==c.id && matchClient(x,k); }).slice(0,8);
+    var hit=orderClients(true).filter(function(x){ return x.id!==c.id && matchClient(x,k); }).slice(0,8);
     ajs.innerHTML=hit.map(function(x){
       return '<button class="sug-i tap" data-ajump="'+x.id+'"><span class="num">'+fmtCode(x.code)+'</span> '+
         esc(x.name)+'<span class="muted">'+esc(x.yomi?'　'+x.yomi:'')+'</span></button>'; }).join('')
@@ -12635,17 +12691,17 @@ function arPrint(c,L,fy){
     .map(function(t){ return '<th>'+t+'</th>'; }).join('')+'</tr>';
   var n=function(v){ return v?v.toLocaleString():''; };
   var body=arFlatRows(L).map(function(x){
-    var h=x.hit;
-    var recv=h?(h.kind==='disc'?0:h.amt):0, disc=h?(h.kind==='disc'?h.amt:0):0;
+    var h=x.hit, sp=!!(h && h.kind==='spot');
+    var recv=h&&!sp?(h.kind==='disc'?0:h.amt):0, disc=h&&!sp?(h.kind==='disc'?h.amt:0):0;
     return '<tr><td>'+(x.first?esc(x.R.label):'')+'</td>'+
       '<td class="r">'+n(x.amt)+'</td>'+
-      '<td class="c">'+(h?esc(mdOf_(h.date)):'')+'</td>'+
-      '<td class="r">'+n(recv)+'</td>'+
+      '<td class="c">'+(sp?'都度売上':(h?esc(mdOf_(h.date)):''))+'</td>'+
+      '<td class="r">'+(sp?'-':n(recv))+'</td>'+
       '<td class="r">'+n(disc)+'</td>'+
       '<td class="r">'+(x.bal<0?'△'+Math.abs(x.bal).toLocaleString():x.bal.toLocaleString())+'</td>'+
-      '<td class="c">'+(h?esc(h.method):'')+'</td>'+
-      '<td class="c">'+(h?esc(h.kitte||''):'')+'</td>'+
-      '<td>'+(h?esc(h.memo||''):'')+'</td></tr>';
+      '<td class="c">'+(h&&!sp?esc(h.method):'')+'</td>'+
+      '<td class="c">'+(h&&!sp?esc(h.kitte||''):'')+'</td>'+
+      '<td>'+(h&&!sp?esc(h.memo||''):'')+'</td></tr>';
   }).join('');
   var bt=L.bal;
   printHtml('<div class="sheet">'+
