@@ -18,7 +18,7 @@
 <meta name="apple-mobile-web-app-title" content="Ism agent 事務所">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#0F6E5C">
-<script>window.__PAGE_VER=1797911011;</script>
+<script>window.__PAGE_VER=1797914556;</script>
 <!-- ==================================================================
      事務所の画面（パソコン・スマホ）。1枚で2つの開き方をする：
        アプリ … https://ishii-office.github.io/apps/collect/office.html
@@ -3613,6 +3613,7 @@
   <div id="bossRoomOut"></div>
   <details class="rbox" id="bossShardBox"><summary>📦 事務所の 台帳の 大きさ（本冊・分冊）</summary><p class="note">スプレッドシートは 1冊 1,000万セルが 上限。冊の 数に 上限は ないので、重い 記録・新しい 補助簿は 分冊（同じ フォルダの 別の スプレッドシート）に 置きます。本冊が 半分を 超えると 見回りで ひとりでに 移します。</p><div class="bar"><button type="button" class="btn ghost sm" id="bossShardGo">📦 重い 記録を 分冊へ 移す</button><span class="pagemsg" id="bossShardMsg" role="status"></span></div><div id="bossShardOut" class="note">開くと 数えます。</div></details>
   <details class="rbox" id="bossShiftBox"><summary>📈 職員の 移り変わり（記帳から 助言へ・直近 6か月）</summary><p class="note">職員ごと・月ごとの 記帳の 時間・助言の 時間・助言の 割合と、チャンスに 応えた 数・助言の 案件・社長への 手紙。所長は 見るだけ。時間は Ism agent が ひとりでに 数えた 工数です。</p><div id="bossShiftOut"></div></details>
+  <details class="rbox" id="bossTaneBox" open><summary>🌱 改善の 種（ハヤトが 毎日 ひとりでに 集める・多い 順に 10件）</summary><div id="bossTaneOut" class="note"></div></details>
   <details class="rbox" id="bossObsBox"><summary>🩺 しくじり・遅い 呼び出し・使われて いない 機能（ハヤトが 見つけた もの）</summary><p class="note">両方の 画面と サーバの しくじり、呼び出しに かかった 時間、押された 回数を ひとりでに 集めて 番付に します。［これを 頼む］で そのまま 改善要望に。</p><div class="bar"><label>期間 <select id="bossObsDays" aria-label="期間"><option value="1">きのう から</option><option value="7" selected>7日</option><option value="30">30日</option><option value="45">45日</option></select></label></div><div id="bossObsOut"></div></details>
   <details class="rbox" id="bossStaffBox"><summary>👥 職員の 付加価値（今期の 助言の 成約・回収・チャンスへの 応え・時間あたり 売上）</summary><div id="bossStaffOut"></div></details>
   <details class="rbox" id="bossBox"><summary>🗓 事務所の 月の 流れと 数字（振替月ごと）</summary>
@@ -4004,6 +4005,7 @@
     <p class="note">顧問先から聞いたこと・事務所で気づいたことを 1件ずつ書いてください。マスターが確かめて AI（Claude Code）に渡し、直ったら 書いた人に知らせます。<b>AI はこの文だけを読んで直します</b>。「どこで・何をしたら・どうなって・どうなってほしいか」をそのまま書いてください（右の例文を見ながら）。</p>
     <div id="kzNamesTop"></div>
     <details class="kzstats" id="kzBoss" hidden><summary>🤖 エージェントからの 事務所の 標準の 候補・［所長］の学び（事務所の考え方を 変える案）</summary><div id="kzBossBody" class="note">読み込み中…</div></details>
+    <details class="kzstats" id="kzTane"><summary>🌱 改善の 種（ハヤトが 毎日 ひとりでに 集めた もの・多い 順）</summary><div id="kzTaneBody" class="note">開くと 読みます。</div></details>
     <details class="kzstats" id="kzStats" open><summary>📊 改善と効率化の集計（直近30日・勤務評定の目安）</summary><div id="kzStatsBody" class="note">読み込み中…</div></details>
     <div class="kzmine" id="kzMine" hidden></div>
     <details class="kzstats" id="kzdBox" hidden><summary>🎙 会話に 出た 改善要望の 下書き（議事録から）</summary><div id="kzdList"></div></details>
@@ -4432,7 +4434,17 @@
   var LS_DCOLS = 'collect_office_dcols';
   var LS_JLAY = 'collect_office_jlay';
   function lsGet(k) { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } }
-  function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  /* ★★ S1222-04：端末の 記憶（約5MB）が あふれて 書けない ときは、サーバから 読み直せる 控えを 消して 1回 入れ直す。
+       入り直しに かかわる もの（合図 LS_TOK・名前・口・続きの 印）と 送り待ちの 控えは 消さない
+     ★ S1222-05 下書き（sbDraft: など。端末にしか 無い）は ひとりでに 消さない（あふれた ときも・30日でも）。消すのは 読み直せる 控え だけ */
+  const LS_SPARE = ['collect_warm_v1', 'collect_led_v1', 'collect_tb_v1', 'collect_pg_v1', 'collect_agp_v1', 'collect_kzst_v1', 'collect_sotsu_v1', 'collect_office_alist', 'collect_office_boot'];
+  function lsRoom_(k) {
+    let n = 0; const drop = function (x) { if (x === k) return; try { if (localStorage.getItem(x) !== null) { localStorage.removeItem(x); n++; } } catch (e) {} };
+    LS_SPARE.forEach(drop);
+    return n;
+  }
+  function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) { try { if (lsRoom_(k)) localStorage.setItem(k, v); } catch (x) {} } }
+  try { localStorage.removeItem('collect_draft_at'); } catch (e) {}   /* 前の 版の 下書きの 日付の 控え（もう 使わない） */
   /* ★ 入口（名前・暗証番号）のほかの欄に ブラウザが 保存した文字を入れないように（2026-10-25）。
        ・あとから作る欄も含めて autocomplete="off"
        ・それでも ブラウザが自動で入れたら（:-webkit-autofill）その場で消す */
@@ -4450,6 +4462,24 @@
     }, true);
   })();
   function lsDel(k) { try { localStorage.removeItem(k); } catch (e) {} }
+  /* ★★ S1222-04：定期の 問い合わせの 間を 決める 1か所（画面ごとに 1つ）。
+       steps＝見て いる ときの 間（変化が 無いと 1段ずつ のびる）・idle＝ウィンドウが 後ろの ときの 間。見て いない ときは 聞かない。
+       fn は 約束（Promise）を 返せば 返事の あとに 次を 決める。fn の 中で hit(true)＝変化あり（もとの 間へ）／hit(false)＝変化なし */
+  function pacePoll_(fn, steps, idle) {
+    const P = { i: 0, tm: 0, last: 0, due: 0, steps: steps, idle: idle };
+    P.gap = function () { if (document.hidden) return 0; let f = true; try { f = document.hasFocus() || !!(P.seen && P.seen()); } catch (e) {} return f ? steps[Math.min(P.i, steps.length - 1)] : idle; };
+    P.arm = function () { clearTimeout(P.tm); P.tm = 0; const g = P.gap(); P.due = g ? Date.now() + g : 0; if (g) P.tm = setTimeout(P.run, g); };
+    P.run = function () { clearTimeout(P.tm); P.tm = 0; P.last = Date.now(); let r; try { r = fn(); } catch (e) {} if (r && r.then) { P.due = 0; r.then(P.arm, P.arm); } else P.arm(); };
+    P.hit = function (changed) { if (changed) P.i = 0; else if (P.i < steps.length - 1) P.i++; };
+    P.now = function () { P.i = 0; if (Date.now() - P.last < 1500) { P.arm(); return; } P.run(); };
+    P.poke = function () { if (!P.i && P.tm) return; P.i = 0; if (P.due && P.due - Date.now() <= steps[0]) return; P.arm(); };   /* 押した・打った … 間を もとに 戻す（すぐは 聞かない） */
+    document.addEventListener('visibilitychange', function () { if (document.hidden) { clearTimeout(P.tm); P.tm = 0; P.due = 0; } else P.now(); });
+    window.addEventListener('focus', P.now);
+    window.addEventListener('blur', function () { setTimeout(function () { if (P.tm) P.arm(); }, 50); });
+    ['pointerdown', 'keydown'].forEach(function (ev) { document.addEventListener(ev, P.poke, { capture: true, passive: true }); });
+    P.arm();
+    return P;
+  }
   function qp(k) { try { return new URLSearchParams(location.search).get(k) || ''; } catch (e) { return ''; } }
 
   const LIVE = (function () { try { return !!(window.google && google.script && google.script.run); } catch (e) { return false; } })();
@@ -4468,11 +4498,18 @@
        中身に 顧問先の 名前・書類・合図を 入れない（合図と 長い 番号は 消す。押された 回数は id の ある ボタンと タブだけ）。送れなくても 黙る（人を 待たせない） */
   const OBS_ = (function () {
     const O = { e: {}, s: {}, u: {}, any: false };
-    const clean = function (v) { return String(v == null ? '' : v).replace(/[?&#](t|tok|ctok|h|k|key|token)=[^&\s"']+/gi, '$1=…').replace(/\b[0-9a-f]{20,}\b/gi, '…').replace(/\b[A-Za-z0-9_-]{40,}\b/g, '…').slice(0, 300); };
+    const clean = function (v) { return String(v == null ? '' : v).replace(/(^|[^0-9０-９])[0-9０-９]{4}[\s-]?[0-9０-９]{4}[\s-]?[0-9０-９]{4}(?![0-9０-９])/g, '$1…').replace(/[?&#](t|tok|ctok|h|k|key|token)=[^&\s"']+/gi, '$1=…').replace(/\b[0-9a-f]{20,}\b/gi, '…').replace(/\b[A-Za-z0-9_-]{40,}\b/g, '…').slice(0, 300); };
     O.err = function (m, w) { m = clean(m); if (!m) return; w = clean(w).slice(0, 120); const k = w + '|' + m; const x = O.e[k] || (O.e[k] = { m: m, w: w, n: 0, tab: '' }); x.n++; try { x.tab = String(window.__obsTab ? window.__obsTab() : '').slice(0, 20); } catch (e) {} O.any = true; };
     O.call = function (fn, ms, bad) { if (!/^[A-Za-z]\w{0,60}$/.test(String(fn || '')) || fn === 'obsLog' || fn === 'clientObs') return; const a = O.s[fn] || (O.s[fn] = [0, 0, 0, 0, 0]); ms = Math.max(0, Math.round(ms)); a[0]++; a[1] += ms; a[2] = Math.max(a[2], ms); if (ms > 3000) a[3]++; if (bad) a[4]++; O.any = true; };
     O.use = function (k) { if (!k) return; O.u[k] = (O.u[k] || 0) + 1; O.any = true; };
-    O.take = function () { if (!O.any) return null; const b = { e: Object.keys(O.e).slice(0, 20).map(function (k) { return O.e[k]; }), s: O.s, u: O.u }; O.e = {}; O.s = {}; O.u = {}; O.any = false; return b; };
+    O.take = function () { if (!O.any) return null; const b = { e: Object.keys(O.e).slice(0, 20).map(function (k) { return O.e[k]; }), s: O.s, u: O.u }; O.e = {}; O.s = {}; O.u = {}; O.any = false; const k = O.keys(); if (k) b.k = k; return b; };
+    /* ★ S1222-05 改善の 種：画面に ある タブ・主な ボタンの 名前を 開いた 画面ごとに 1回 だけ 添える（端末には 何も 残さない）（30日 押されて いない ものを 出す ため。名前と 部品の 印 だけ） */
+    O.keys = function () { try { if (O.kSent) return null; const k = {};
+        /* ★ 拾うのは タブの 入れものの 中の タブ だけ（#ctl・表の ます（td の 金額）・テンキーの data-t は 拾わない）。名前は 40字・数字や 金額らしい ものは 送らない */
+        const nm = function (e) { const v = clean(e.textContent).trim().replace(/\s*\d{1,2}$/, '').slice(0, 40); return (!v || /\d{3,}|[¥￥]/.test(v) || /^[\d\s,.\-+%円]+$/.test(v)) ? '' : v; };
+        [].forEach.call(document.querySelectorAll('#tabs button[data-tab]'), function (e) { if (e.tagName !== 'BUTTON' || e.closest('#ctl')) return; const t = e.getAttribute('data-tab') || e.getAttribute('data-t'); const v = nm(e); if (t && /^[\w-]{1,40}$/.test(t) && v) k['tab:' + t] = v; });
+        [].forEach.call(document.querySelectorAll('button.primary[id],button.btn.primary[id]'), function (e) { if (e.closest('#ctl')) return; const v = nm(e); if (/^[\w-]{1,60}$/.test(e.id) && v) k['#' + e.id] = v; });
+        if (!Object.keys(k).length) return null; O.kSent = true; return k; } catch (e) { return null; } };
     window.addEventListener('error', function (ev) { try { O.err((ev.error && ev.error.name ? ev.error.name + ': ' : '') + (ev.message || (ev.error && ev.error.message) || ''), (ev.filename ? String(ev.filename).split('/').pop() : '') + ':' + (ev.lineno || 0) + ':' + (ev.colno || 0)); } catch (e) {} });
     window.addEventListener('unhandledrejection', function (ev) { try { const r = ev.reason, m = String((r && r.message) || r || ''), nm = String((r && r.name) || ''); if (!/^(TypeError|ReferenceError|RangeError|SyntaxError)$/.test(nm) && /[぀-ヿ一-鿿]/.test(m)) return; O.err((nm ? nm + ': ' : '') + m, '（約束の しくじり）' + String((r && r.stack) || '').split('\n').slice(1, 2).join('').trim()); } catch (e) {} });   /* 人に 見せる 日本語の 断りは 数えない */
     document.addEventListener('click', function (ev) { try { const el = ev.target && ev.target.closest && ev.target.closest('button,[role="tab"],a,summary'); if (!el) return; const t = el.getAttribute('data-tab') || el.getAttribute('data-t'); if (t && /^[\w-]{1,40}$/.test(t)) O.use('tab:' + t); else if (el.id && /^[\w-]{1,60}$/.test(el.id)) O.use('#' + el.id); } catch (e) {} }, true);
@@ -4512,7 +4549,7 @@
       try {
         Object.keys(localStorage).forEach(function (k) { if (/^collect_office_/.test(k) && k !== LS_TOK && k !== LS_NAME && String(localStorage.getItem(k) || '').length > 2000) localStorage.removeItem(k); });
         put();
-      } catch (e2) {}
+      } catch (e2) { try { lsRoom_(LS_TOK); put(); } catch (e3) {} }   /* ★ S1222-05 それでも あふれたら 読み直せる 控えを 消して 合図を 書く */
     }
     authIdb('readwrite', function (st) { return st.put({ tok: t, name: name != null ? name : lsGet(LS_NAME), at: Date.now() }, 'tok'); });
   }
@@ -4521,7 +4558,7 @@
 
   /* ★ 速さ（2026-10-11）：開いた瞬間は 前に読んだもので描く（BOOT_WAIT のあいだ）。
        そのあいだ 書き込みは送らずに待たせ、本物が届いてから送る（古い姿の上に書かない）。読むだけのものは そのまま */
-  const READ_FN = { officeCellColors: 1, inboxGet: 1, clockOfficeTok: 1, pplOverview: 1, mentorToday: 1, staffShift: 1, obsReport: 1, lineLinkCands: 1, workMoveLog: 1, officeChingin: 1, shisanGet: 1, sotsuBoard: 1, letterBoard: 1, kmOldStaff: 1, bossShard: 1, bepCfGet: 1, kmLogList: 1, kmBackups: 1, fx4NoticeLog: 1, fx4ConfGet: 1, uriKogStatus: 1, uriTantoBoard: 1, uriCodeSummary: 1, uriItemList: 1, uriTodo: 1, uriPayList: 1, uriBatchList: 1, uriDiag: 1, staffNames: 1, kogBoot: 1, kinYukyuLog: 1, kinHolidayList: 1, clientPeopleGet: 1, kohiBoot: 1, kohiPending: 1, kohiYear: 1, goalMine: 1, goalPrompt: 1, hayatoClaudeText: 1, hayatoOrgText: 1, hayatoManagedJson: 1, policyGet: 1, kmList: 1, kmAll: 1, bossRoomHeavy: 1, komonGet: 1, uriDupScan: 1, noticeMine: 1, sateiMine: 1, agList: 1, dealList: 1, letterGet: 1, bossFlow: 1, kogList: 1, kogBalance: 1, nofuCalc: 1, nofuYear: 1, arLedger: 1, nssFlow: 1, nssYear: 1, arStaffStats: 1, kosuReport: 1, ismApps: 1, agMatch: 1, agMatchAll: 1, xtbGet: 1, agLedgerPdf: 1, preList: 1, oshieGuide: 1, chanceList: 1, boueiPlans: 1, karteInsightGet: 1, caseList: 1, kzDrafts: 1, oshieList: 1, todayTalk: 1, todoList: 1, demoGet: 1, ckzList: 1, cjyList: 1, hayatoStat: 1, fasGet: 1, aiqAll: 1, acdList: 1, ksGet: 1, budgetGet: 1, refWaitN: 1, refList: 1, aiqList: 1, tbGet: 1, tbDrill: 1, progressBoard: 1, grtGet: 1, rulexGet: 1, needList: 1, kyoGet: 1, agentBossLearn: 1, karteGet: 1, agentDocs: 1, agentResults: 1, minutesList: 1, minutesVerify: 1, consentLog: 1, consentVerify: 1, invList: 1, invPreview: 1, mailTargets: 1, mailPreview: 1, mailLog: 1, officeBoot: 1, adminLogoGet: 1, clientBundle: 1, staffMe: 1, workInit: 1, workList: 1, viewerThumbs: 1, viewerImages: 1, stampList: 1, viewerImage: 1, pushKey: 1, pushState: 1, officeBook: 1, officeRecent: 1, officeKake: 1, officeKaikake: 1, officeTana: 1, officeKyuyo: 1, officeBookOpts: 1, boxDoneList: 1, rbList: 1, officePartyGet: 1,
+  const READ_FN = { kaizenTane: 1, officeCellColors: 1, inboxGet: 1, clockOfficeTok: 1, pplOverview: 1, mentorToday: 1, staffShift: 1, obsReport: 1, lineLinkCands: 1, workMoveLog: 1, officeChingin: 1, shisanGet: 1, sotsuBoard: 1, letterBoard: 1, kmOldStaff: 1, bossShard: 1, bepCfGet: 1, kmLogList: 1, kmBackups: 1, fx4NoticeLog: 1, fx4ConfGet: 1, uriKogStatus: 1, uriTantoBoard: 1, uriCodeSummary: 1, uriItemList: 1, uriTodo: 1, uriPayList: 1, uriBatchList: 1, uriDiag: 1, staffNames: 1, kogBoot: 1, kinYukyuLog: 1, kinHolidayList: 1, clientPeopleGet: 1, kohiBoot: 1, kohiPending: 1, kohiYear: 1, goalMine: 1, goalPrompt: 1, hayatoClaudeText: 1, hayatoOrgText: 1, hayatoManagedJson: 1, policyGet: 1, kmList: 1, kmAll: 1, bossRoomHeavy: 1, komonGet: 1, uriDupScan: 1, noticeMine: 1, sateiMine: 1, agList: 1, dealList: 1, letterGet: 1, bossFlow: 1, kogList: 1, kogBalance: 1, nofuCalc: 1, nofuYear: 1, arLedger: 1, nssFlow: 1, nssYear: 1, arStaffStats: 1, kosuReport: 1, ismApps: 1, agMatch: 1, agMatchAll: 1, xtbGet: 1, agLedgerPdf: 1, preList: 1, oshieGuide: 1, chanceList: 1, boueiPlans: 1, karteInsightGet: 1, caseList: 1, kzDrafts: 1, oshieList: 1, todayTalk: 1, todoList: 1, demoGet: 1, ckzList: 1, cjyList: 1, hayatoStat: 1, fasGet: 1, aiqAll: 1, acdList: 1, ksGet: 1, budgetGet: 1, refWaitN: 1, refList: 1, aiqList: 1, tbGet: 1, tbDrill: 1, progressBoard: 1, grtGet: 1, rulexGet: 1, needList: 1, kyoGet: 1, agentBossLearn: 1, karteGet: 1, agentDocs: 1, agentResults: 1, minutesList: 1, minutesVerify: 1, consentLog: 1, consentVerify: 1, invList: 1, invPreview: 1, mailTargets: 1, mailPreview: 1, mailLog: 1, officeBoot: 1, adminLogoGet: 1, clientBundle: 1, staffMe: 1, workInit: 1, workList: 1, viewerThumbs: 1, viewerImages: 1, stampList: 1, viewerImage: 1, pushKey: 1, pushState: 1, officeBook: 1, officeRecent: 1, officeKake: 1, officeKaikake: 1, officeTana: 1, officeKyuyo: 1, officeBookOpts: 1, boxDoneList: 1, rbList: 1, officePartyGet: 1,
     acctGet: 1, partyGet: 1, dictGet: 1, fxConfGet: 1, dictHeldGet: 1, staffList: 1, getAppStatus: 1, aiStatus: 1, aiGet: 1, ruleList: 1, tehonList: 1, workPulse: 1, arriveNews: 1, arriveGrid: 1, askList: 1, lineNews: 1, foldInfo: 1, foldList: 1, foldFile: 1, foldThumbs: 1, foldSearch: 1, speedList: 1 };
   let BOOT_WAIT = null;
   /* お手本の解析は ひと月ぶんを読むので 長く待つ（GAS は 6分で止まる） */
@@ -7172,9 +7209,11 @@
     /* ★ S1203-林-01：どのタブを 見ていても 見回る（前は 回収資料・仕訳化 だけ） */
     if (!S.code || document.hidden || PULSE.busy || !S.all || S.all.code !== S.code) return;
     const code = S.code; PULSE.busy = true;
-    gs('workPulse', code).then(function (p) {
+    return gs('workPulse', code).then(function (p) {
       PULSE.busy = false;
       if (code !== S.code || !S.all) return;
+      if (PULSE.code === code && (p.n !== PULSE.n || (p.t || 0) !== (PULSE.lt || 0))) PACE.hit(true); else PACE.hit(false);
+      PULSE.lt = p.t || 0;
       const known = S.all.items.reduce(function (m, it) { return Math.max(m, it.t || 0); }, 0);
       const was = PULSE.code === code ? PULSE.n : -1;
       PULSE.code = code; PULSE.n = p.n;
@@ -7200,9 +7239,12 @@
       if (S.tab === 'In') fmsg('新しい写真が ' + add.length + '件 届きました。', 'ok');
     }, function () {});
   }
-  setInterval(pulse, 8000);   /* ★ S1203-林-01：15秒 → 8秒（サーバの 覚えも 8秒。届いてから 出るまで 10秒 くらい） */
-  document.addEventListener('visibilitychange', function () { if (!document.hidden) pulse(); });
-  window.addEventListener('focus', pulse);
+  /* ★ S1203-林-01：15秒 → 8秒（サーバの 覚えも 8秒。届いてから 出るまで 10秒 くらい）
+     ★★ S1222-04：Google の 1日の 上限（プロパティを 読む 回数・同時実行）に 人数が 増えても ぶつからない ように 間を 変える（pacePoll_）。
+       見ていない（document.hidden）… 聞かない／ウィンドウが 後ろ（hasFocus が 無い）… 5分おき／
+       見て いて 変化が 無い … 8秒 → 16 → 30秒 まで のばす／押した・打った・変化が あった … 8秒に 戻す／戻った とき … すぐ 1回 */
+  const PACE = pacePoll_(pulse, [8000, 16000, 30000], 300000);
+  window.__pace = window.__pace || {}; window.__pace.work = PACE;   /* 見張り（tools/pollsafe.mjs）が 間を 見る ため だけ */
   $('jlist').addEventListener('focusout', function () { setTimeout(function () { const ae = document.activeElement; if (PULSE.wait && !(ae && $('jlist').contains(ae) && /INPUT|SELECT|TEXTAREA/.test(ae.tagName))) { PULSE.wait = 0; render(); } }, 300); });
   function counts() {
     $('cTodo').textContent = S.counts.todo || 0; $('cBack').textContent = S.counts.back || 0; $('cDone').textContent = S.counts.done || 0;
@@ -7288,6 +7330,8 @@
      ［3つに並べる］で 重ならないように並べ直す（モニターが複数あれば 写真と出納帳を別のモニターへ） */
   var LS_GEO = 'collect_office_popgeo';
   let LPOP = null;
+  /* ★ S1222-05 別ウィンドウ（写真 POP・帳面 LPOP）が 開いて いる 間は 見て いる ものと して 見て いる ときの 間で 問い合わせる */
+  PACE.seen = function () { return [POP, LPOP].some(function (w) { try { return !!(w && !w.closed); } catch (e) { return false; } }); };
   function geoAll() { try { return JSON.parse(lsGet(LS_GEO) || '{}') || {}; } catch (e) { return {}; } }
   function geoDefault(name) {
     const sc = window.screen || {}, aw = sc.availWidth || 1600, ah = sc.availHeight || 1000, ax = sc.availLeft || 0, ay = sc.availTop || 0;
@@ -12477,7 +12521,7 @@
       steps: ['「給与・賞与サマリー」：支給原資（前年売上 税抜 × 分配率）・賞与の 月数・行動評価の 係数を 確かめ、従業員ごとに 行動・入社／退職月・役員を 選ぶ。確定総支給が 原資を 超えると Base 年間給与で 按分（圧縮）。役員と スポットは 別枠', '「能力評価（3軸・細目）」：税務・会計 30／経営助言・保証 50／コンプライアンス・勤務姿勢 20 の 細目を 0〜10（5＝標準）で 採点。能力手当率 ＝ 振れ幅 ×（総合 ÷ 50）', '「実績・加算」：相続・保険・紹介・新規受注・助言の売上（企業防衛 以外・× 20%）を 入金月で 記録すると 夏（前年12〜5月）／冬（6〜11月）の 賞与に 加算。値上げ手当は 売上・売掛の 報酬改定履歴から ひとりでに', '「担当水揚げ（売上連携）」：顧問先ごとの 年間顧問料 × 水揚げ率を 担当と 記帳担当に 担当割合で 分ける', '「月次給与（勤怠反映）」：欠勤・遅刻早退・残業・休日出勤から 当月の 支給', '下の「📈 Ism agent の 数字」は 査定の 材料（助言の 成約・チャンスへの 応え・未回収・時間あたり 売上）。見るだけ', '「🔀 点数の 流れ（見える化）」：職員を 選ぶと、Ism agent の どこで 集まった 数字が どの 式で 何点・何円に なり、査定の どこに 入るかが 1行ずつ 出る。A 売上（助言の 案件で 売上に した もの：企業防衛は 代理店報酬 × 40%・ほかの 助言は × 20%・値上げ）は 賞与に 円で ひとりでに、B 頑張り（改善・チャンスへの 応え・時間あたり 売上・教えと 成功事例・企業防衛の 提案）は 能力評価の 細目の 案。［案を 点数に 入れる］で 石井さんが 決める。その 期間に 助言の 売上が 無い 人は 案が 7点 まで', '下の「B の 式（仮・変えられる）」で「以上 → 点」を 変えると すぐ 案が 変わる', '各行の［？］で その 項目の 説明、［📘 査定の 項目の 説明］で ぜんぶの 説明（職員の「わたしの 評価の 流れ」にも 同じ もの）', '売上（A）は 回収が あってから 数える：企業防衛＝代理店報酬の 入金・相続／紹介／新規受注／企業防衛 以外の 助言＝売上・売掛の 売掛が 入金で 消えた 時（税抜）'],
       tips: ['打つと 1秒ほどで ひとりでに 保存します（賞与査定DBの「状態」。査定アプリと 同じ 所なので、切替日までは 両方で 見られます。同じ 時に 両方で 直さない）', '従業員・基本給・時給は 担当者マスタ、前年売上・年間報酬は 売上・売掛から 開く たびに 入れ直します（評価の 点数は 名前で 引き継ぐ）', '配点・係数・率は 評価制度 そのもの。変える ときは 石井さんが 決める', '職員は［🧩 事務所の アプリ］→［🎯 わたしの 目標と 評価の 流れ］で 自分の 分だけ 見られる（ほかの 人・給与と 賞与の 額は 出ない）。目標は 本人が 自分で 立てて 宣言（自分の Claude と 相談・下げられない）、挑戦の 記録を 足す。◎ 達成・○ 挑戦・✕ 何も しない が「目標の宣言と挑戦」の 案に なる', '「⚖ 時間単価（公平）」：職種（監査担当・総務担当）ごとの 一人前の 時間単価と 習熟の 段階（経験年数 → ％）を 石井さんが 入れ、人ごとに 職種と 入所（年月）を 選ぶと、いまの 時間単価（正社員＝月給 ÷ 所定時間・パート＝時給）と 基準の 時間単価（一人前 × 習熟 ×（1＋能力手当率））と 差が 並ぶ。同じ 仕事なら パートも 正社員も 同じ 基準', '能力主義：勤続年数では 評価しない。サマリーの 月給の「上限」に 入れると 月給は そこで 止まる（知識・経験を 積んだら 上限。賞与は 実績と 評価で 動く）', '担当先が 事務所の 原因で 解約（関与終了で「こちらの 原因」）＝「担当先の継続」の 大きな 減点'] },
     Boss: { t: 'ハヤトの部屋', lead: '石井さん だけの 部屋です。右上の［🏛 ハヤトの部屋］で 開きます。ハヤトが 事務所に 毎日 積まれる 数字（売上・回収・未回収・職員の 応え・点検・月の 流れ）を 読み、事務所経営として どう 進めるかを 3〜5件に しぼって 石井さんへ 書きます（個々の 顧問先の 細かい 話は 並べません）。',
-      steps: ['「📈 職員の 移り変わり（記帳から 助言へ）」：職員ごと・月ごと（直近 6か月）の 記帳の 時間・助言の 時間・助言の 割合（%）と チャンスに 応えた 数・助言の 案件・社長への 手紙。右の 列は 割合の 動き（↑ は 作業から 助言へ 移れて いる）。所長は 見るだけ', '毎日の まとめに「📝 方針書・憲法に 足す 案（石井さんの 言葉から）」：所内の 議事録（所内会議・朝礼・所長の個別指導 など）で 話した ことから、まだ 書かれて いない 考えを ハヤトが 1行に。［これを 入れる］で 方針書・憲法へ 足す 改善要望（Claude Code）に。言い方を 直したい ときは 横の 欄へ', '「🩺 しくじり・遅い 呼び出し・使われて いない 機能」：開くと、両方の 画面と サーバの しくじり（多い 順）・3秒を 超えた 呼び出し・この 期間に 1回も 呼ばれて いない 機能が 並ぶ。期間は 1日〜45日。［これを 頼む］で そのまま 改善要望に（Claude Code へ）。片づけは 30日以上 集めてから', '「📦 事務所の 台帳の 大きさ（本冊・分冊）」：開くと 本冊が 上限（1,000万セル）の 何% かと 分冊の 一覧。半分を 超えると 見回りで 重い 記録を ひとりでに 分冊へ 移す。すぐ 移すときは［📦 重い 記録を 分冊へ 移す］', '「🧠 職員の Claude（ハヤト）の 指示」：方針が 変わると「⚠ 貼り直して ください」が 出る。［組織の 指示を 写す］→ claude.ai の 組織の 設定の「組織の 指示」に 貼って 保存。［管理設定の JSON を 写す］→ 組織の 設定 → Claude Code →「管理設定」の［管理］で 中身を 置き換えて［設定を 更新］。終わったら［2か所に 貼り直した］（記録が 残る）。アプリの 中の ハヤトは 直した その時から 新しい 方針で 答える', '「🎯 石井さんの 目標」：年の 売上・利益・顧問先数・助言の 売上・いつまでに を 入れて［目標を 置く］→ いまの 見込みとの 差と 届く 道（顧問先を あと 何件・顧問料を 何% 上げる・助言の 案件を あと 何件）。ハヤトは いつも ここから 話す', '「📢 周知書」：周知書ごとに 一読した 人・まだの 人（見るだけ）。［中身を 読む］で 本文も', '「🎯 職員の 目標」：職員が 自分で 立てた 今週・今月・今年の 目標と、先週の 目標の ハヤトの 評価・最後の 記録（見るだけ）。毎週 月曜に「🎯 先週の 目標の 報告」が 下の 一覧に 届く', '「👥 職員の 付加価値」：職員ごとの 助言の 成約（今期）・成約率・30日 超えの 未回収・チャンスへの 応え・時間あたり 売上（査定の 材料）', '毎日 19時すぎに「今日の まとめ」、金曜は「1週間の まとめ」が ひとりでに 届く（いちばん 上が 新しい もの）。［今日の まとめを いま 書いて もらう］［1週間の まとめを いま］でも 頼める', '助言は「どこ・いま・どう する・誰が」の 表。「石井さんに 決めて ほしい こと」「Ism agent への 要望の 案」も', '「Ism agent への 要望の 案」は 1件ずつ［これを 頼む］で そのまま 改善要望に なり Claude Code へ 届く（足したい 一言も 書ける）。直ったら 改善要望の 知らせが 来る', '［📋 指示書として 写す］で いまの 助言を 1枚の 文に して 写す → Claude Code に 貼り、「■ 石井の 指示」に 書き足して 送る', '「🗓 事務所の 月の 流れと 数字」：振替月を 選んで［見る］。売上・売掛 → 仕訳の 確認 → 回収 → 売掛帳への 転記 → FX4 取込 → 納付書 → 源泉納付税額表 → 締め の どこまで 済んだか（オフィスごと）・売上・前年比・回収・未回収・源泉・遅れて いる 顧問先'],
+      steps: ['「📈 職員の 移り変わり（記帳から 助言へ）」：職員ごと・月ごと（直近 6か月）の 記帳の 時間・助言の 時間・助言の 割合（%）と チャンスに 応えた 数・助言の 案件・社長への 手紙。右の 列は 割合の 動き（↑ は 作業から 助言へ 移れて いる）。所長は 見るだけ', '毎日の まとめに「📝 方針書・憲法に 足す 案（石井さんの 言葉から）」：所内の 議事録（所内会議・朝礼・所長の個別指導 など）で 話した ことから、まだ 書かれて いない 考えを ハヤトが 1行に。［これを 入れる］で 方針書・憲法へ 足す 改善要望（Claude Code）に。言い方を 直したい ときは 横の 欄へ', '「🩺 しくじり・遅い 呼び出し・使われて いない 機能」：開くと、両方の 画面と サーバの しくじり（多い 順）・3秒を 超えた 呼び出し・この 期間に 1回も 呼ばれて いない 機能が 並ぶ。期間は 1日〜45日。［これを 頼む］で そのまま 改善要望に（Claude Code へ）。片づけは 30日以上 集めてから', '「🌱 改善の 種」：ハヤトが 毎朝 ひとりでに（AI なし）しくじり・10秒を 超えた 呼び出し・30日 使われて いない 機能・14日 応えて いない 助言の チャンス・止まって いる 録音を 数えて、多い 順に 10件。［これを 改善要望に］で 改善要望を 書く 小窓に 下書きが 入る（見て 直して［保存］）。改善要望タブの「🌱 改善の 種」にも 同じ 一覧', '「📦 事務所の 台帳の 大きさ（本冊・分冊）」：開くと 本冊が 上限（1,000万セル）の 何% かと 分冊の 一覧。半分を 超えると 見回りで 重い 記録を ひとりでに 分冊へ 移す。すぐ 移すときは［📦 重い 記録を 分冊へ 移す］', '「🧠 職員の Claude（ハヤト）の 指示」：方針が 変わると「⚠ 貼り直して ください」が 出る。［組織の 指示を 写す］→ claude.ai の 組織の 設定の「組織の 指示」に 貼って 保存。［管理設定の JSON を 写す］→ 組織の 設定 → Claude Code →「管理設定」の［管理］で 中身を 置き換えて［設定を 更新］。終わったら［2か所に 貼り直した］（記録が 残る）。アプリの 中の ハヤトは 直した その時から 新しい 方針で 答える', '「🎯 石井さんの 目標」：年の 売上・利益・顧問先数・助言の 売上・いつまでに を 入れて［目標を 置く］→ いまの 見込みとの 差と 届く 道（顧問先を あと 何件・顧問料を 何% 上げる・助言の 案件を あと 何件）。ハヤトは いつも ここから 話す', '「📢 周知書」：周知書ごとに 一読した 人・まだの 人（見るだけ）。［中身を 読む］で 本文も', '「🎯 職員の 目標」：職員が 自分で 立てた 今週・今月・今年の 目標と、先週の 目標の ハヤトの 評価・最後の 記録（見るだけ）。毎週 月曜に「🎯 先週の 目標の 報告」が 下の 一覧に 届く', '「👥 職員の 付加価値」：職員ごとの 助言の 成約（今期）・成約率・30日 超えの 未回収・チャンスへの 応え・時間あたり 売上（査定の 材料）', '毎日 19時すぎに「今日の まとめ」、金曜は「1週間の まとめ」が ひとりでに 届く（いちばん 上が 新しい もの）。［今日の まとめを いま 書いて もらう］［1週間の まとめを いま］でも 頼める', '助言は「どこ・いま・どう する・誰が」の 表。「石井さんに 決めて ほしい こと」「Ism agent への 要望の 案」も', '「Ism agent への 要望の 案」は 1件ずつ［これを 頼む］で そのまま 改善要望に なり Claude Code へ 届く（足したい 一言も 書ける）。直ったら 改善要望の 知らせが 来る', '［📋 指示書として 写す］で いまの 助言を 1枚の 文に して 写す → Claude Code に 貼り、「■ 石井の 指示」に 書き足して 送る', '「🗓 事務所の 月の 流れと 数字」：振替月を 選んで［見る］。売上・売掛 → 仕訳の 確認 → 回収 → 売掛帳への 転記 → FX4 取込 → 納付書 → 源泉納付税額表 → 締め の どこまで 済んだか（オフィスごと）・売上・前年比・回収・未回収・源泉・遅れて いる 顧問先'],
       tips: ['ほかの 職員には 見えない（サーバも 石井さん 以外は 断る）。AI へ 渡すのは 集計の 数字と 名前だけ（書類・マイナンバーは 渡さない・撤回した 顧問先は 名前を 伏せる）。費用は 月の 上限（既定 3,000円）で 止まる'] },
     Jun: { t: '巡回の 見える化', lead: '職員ごとに、どこの 顧問先で いつ 会計・税務・経営助言・保証の どの 話を したかを 一覧に します（見合いっこ）。',
       steps: ['「💴 債権回収（担当者ごと）」：開くと 担当者ごとに 残高の ある 先・未回収の 残高・30日 超え・債権回収の チャンスに 応えた 数・放置（赤）。回収は 担当者の 仕事', '「⏱ 工数と 時間あたりの 売上（費用対効果・石井さん だけ）」：期間を 選んで［数える］。顧問先ごとの 時間・人件費・売上・時間あたりの 売上・粗利・だれが どの タブで。事務所の 真ん中の 半分に 届かない 顧問先は 赤く「時間が かかりすぎ」。職員ごとの 時間と 顧問先の 仕事の 割合も 出る', '📊「今月の まとめ」：所長が 見る 報告。職員ごとに やること（出た・済んだ・期限切れ）・助言を 選んだ 数・チャンスに 応えた 数・その後を 確かめた 数・教えを 読んだ 数。下に 今月の 成功事例。数字は アプリが ひとりでに 数える（所長の 操作は 要らない）', '🔥「助言の チャンスへの 応え」：担当者ごとに AI が 出した チャンスの 数・やった・見送った・まだ・放置（14日 以上 応えて いない。赤）。［放置の 中身］で どの 顧問先の 何かが 分かる', '期間（今月〜24か月）を 選ぶ。［↻ 数え直す］で 最新に', '上の 表 … 職員（名簿の 人と 所長）ごとの 訪問の 回数・顧問先の 数・分野ごとの 回数', '訪問 ＝ 議事録の 種類が 巡回監査・決算検討会・決算報告会・社長面談・訪問（現物確認）の もの（Zoom も 対面と 同じく 1回。💻 Zoom の 印が 付く）。同じ 日・同じ 顧問先・同じ 種類の 議事録（録音の つづき など）は 1回に まとめる。受け口・ハヤトが ひとりでに 入れた 議事録は 顧問先の 担当者の 訪問', '下の 表 … 訪問ごとに 日付・職員・顧問先・種類と、話した 分野に ●。● か［議事録を 見る］［巡回監査報告書を 見る］を 押すと 議事録（文字起こし）と 巡回監査報告書が 並んで 出る（どちらも 直せない）', '職員を 選ぶと その人の 訪問だけ 並ぶ'],
@@ -17470,6 +17514,16 @@
   $('kzReload').addEventListener('click', function () { KZ.synced = 0; kzLoad(true); });
   /* ---- 書く・直す ---- */
   const KZ_VAGUE = /なんか|なんとなく|うまく|ちゃんと|おかしい|変な|使いにくい|わかりにくい|分かりにくい|いまいち|微妙|前のほうが|よくない/;
+  /* ★ S1222-05 改善の 種（ハヤトの部屋・改善要望タブ 同じ 部品）。［これを 改善要望に］で 書く 小窓に 下書きを 入れる（保存は 人が 押す） */
+  function taneFill(d) { kzOpen(null); d = d || {}; document.querySelectorAll('input[name="kzscr"]').forEach(function (r) { r.checked = r.value === d.screen; }); $('kzWhere').value = d.where || ''; $('kzNow').value = d.now || ''; $('kzWant').value = d.want || ''; $('kzv').hidden = false; kzChk(); }
+  function taneDraw(id, t) { const w = $(id); if (!w) return; w.textContent = '';
+    if (!t || !t.items || !t.items.length) { w.appendChild(el('p', 'note', t && t.at ? 'いまは 種が ありません（' + t.at + ' に まとめました）。' : 'まだ まとめて いません。見回りが 毎朝 前の 日の 分を まとめます。')); return; }
+    w.appendChild(el('p', 'sub', t.at + ' までの ' + t.days + '日分（全部で ' + t.total + '件・多い 順に ' + t.items.length + '件）。AI は 使わず、しくじり・遅い 呼び出し・使われて いない 機能・応えて いない チャンス・止まった 録音を ひとりでに 数えて います。'));
+    const sc = el('div', 'tblwrap'), tb = el('table', 'stdt'), hr = el('tr'); ['何が', '回数', 'いつから', '最後', ''].forEach(function (h) { hr.appendChild(el('th', '', h)); }); tb.appendChild(hr);
+    t.items.forEach(function (x) { const tr = el('tr'); tr.appendChild(el('td', '', x.title)); tr.appendChild(el('td', '', x.kind === 'unused' ? '0回' : x.n + (x.kind === 'chance' || x.kind === 'rec' ? '件' : '回'))); tr.appendChild(el('td', '', x.since || '')); tr.appendChild(el('td', '', x.last || ''));
+      const td = el('td'), bt = el('button', 'btn ghost sm', 'これを 改善要望に'); bt.type = 'button'; bt.onclick = function () { taneFill(x.draft); }; td.appendChild(bt); tr.appendChild(td); tb.appendChild(tr); });
+    sc.appendChild(tb); w.appendChild(sc); }
+  $('kzTane').addEventListener('toggle', function () { if (!this.open) return; const c = warmPeek('kaizenTane', []); if (c) taneDraw('kzTaneBody', c); gs('kaizenTane').then(function (r) { warmSet('kaizenTane', [], r); taneDraw('kzTaneBody', r); }, function (e) { $('kzTaneBody').textContent = e.message; }); });
   function kzForm() { const sc = document.querySelector('input[name="kzscr"]:checked'); return { code: $('kzCode').value, screen: sc ? sc.value : '', where: $('kzWhere').value.trim(), now: $('kzNow').value.trim(), want: $('kzWant').value.trim(), steps: $('kzSteps').value.trim(), urgent: $('kzUrgent').checked, mail: $('kzMail').value.trim() }; }
   /* 書き方の手引き：AI がそのまま直せる文か。足りないものを 聞き返す形で出す */
   function kzHints(o, nShots) {
@@ -23352,7 +23406,7 @@
   $('bossObsDays').addEventListener('change', bossObsLoad);
   $('bossShardBox').addEventListener('toggle', function () { if (!this.open) return; const c = warmPeek('bossShard', []); if (c) bossShardDraw(c); gs('bossShard').then(function (r) { warmSet('bossShard', [], r); bossShardDraw(r); }, function (e) { $('bossShardOut').textContent = e.message; }); });
   $('bossShardGo').addEventListener('click', function () { mtMsg('bossShardMsg', '移して います（数分 かかる ことが あります）…'); gs('bossShardMove').then(function (r) { warmSet('bossShard', [], r); bossShardDraw(r); mtMsg('bossShardMsg', '✓ 終わりました'); }, function (e) { mtMsg('bossShardMsg', e.message, 'err'); }); });
-  function bossRoomDraw(r) { if (window.drawHold_ && window.drawHold_('bossRoomDraw', this, arguments, bossRoomDraw)) return;   /* HOLD_DRAW */ BR.list = r.list; try { bossPasteDraw(r.paste); bossGoalDraw(r.goal); bossStaffDraw(r.staffValue, r.deals); bossGoalsDraw(r.goals); } catch (e) {} $('bossCost').textContent = '今月 ' + r.used + '円／' + r.cap + '円' + (r.on ? '' : '（AI の キーが まだ ありません）'); const w = $('bossRoomOut'); w.textContent = ''; if (r.sizeWarn) { const sw = el('p', 'pagemsg err', '⚠ ' + r.sizeWarn); sw.setAttribute('role', 'status'); w.appendChild(sw); }
+  function bossRoomDraw(r) { if (window.drawHold_ && window.drawHold_('bossRoomDraw', this, arguments, bossRoomDraw)) return;   /* HOLD_DRAW */ BR.list = r.list; try { taneDraw('bossTaneOut', r.tane); bossPasteDraw(r.paste); bossGoalDraw(r.goal); bossStaffDraw(r.staffValue, r.deals); bossGoalsDraw(r.goals); } catch (e) {} $('bossCost').textContent = '今月 ' + r.used + '円／' + r.cap + '円' + (r.on ? '' : '（AI の キーが まだ ありません）'); const w = $('bossRoomOut'); w.textContent = ''; if (r.sizeWarn) { const sw = el('p', 'pagemsg err', '⚠ ' + r.sizeWarn); sw.setAttribute('role', 'status'); w.appendChild(sw); }
     if (!r.list.length) { w.appendChild(el('p', 'note', 'まだ 届いて いません。19時すぎに 今日の まとめが 届きます（いま 書いて もらう ことも できます）。')); return; }
     w.appendChild(bossCard(r.list[0], true)); if (r.list.length > 1) { const old = el('details', 'rbox'); old.appendChild(el('summary', '', 'これまでの 助言（' + (r.list.length - 1) + '件）')); r.list.slice(1).forEach(function (x) { old.appendChild(bossCard(x, false)); }); w.appendChild(old); } }
   /* ★ S1207-細谷-06（2026-12-08 細谷「周知書の 緑の 見出しは 読みやすいが その 下の 灰色の 文が 小さすぎる」）：本文（.noticebody）は 15.5px・濃い 字に（一覧の 中で 小さい 灰色の 字を 引き継いで いた）。見出しは 18px */
@@ -24629,7 +24683,7 @@ function mapStaffToEmps(staff){
   }
   /* ★★★ 保証（2026-11-21 石井）：巡回監査報告書・書面添付・決算書類の 確認。議事録（mnBox）も ここ */
   /* ★★ 2026-11-21（石井）：開いている タブ 以外も 裏で 読んでおく（スタンバイ）。押した 瞬間に 前に 読んだ ものを 出し、裏で 新しく する。
-       別タブ・別ウィンドウで 開いても 端末に 覚えた ものから すぐ 出る（collect_warm_v1・最近の 12件・合わせて 60万字まで） */
+       別タブ・別ウィンドウで 開いても 端末に 覚えた ものから すぐ 出る（collect_warm_v1・最近の 40件・合わせて 80万字まで） */
   const WARM = {};
   try { const w0 = JSON.parse(lsGet('collect_warm_v1') || 'null'); if (w0 && w0.who === (lsGet('collect_office_name') || '')) Object.keys(w0.m || {}).forEach(function (k) { WARM[k] = { v: w0.m[k].v, at: w0.m[k].at }; }); } catch (e) {}
   const warmKey = function (fn, a) { return fn + '|' + a.join('|'); };
@@ -24638,7 +24692,7 @@ function mapStaffToEmps(staff){
     WARM[warmKey(fn, a)] = { v: v, at: Date.now() };
     clearTimeout(warmSet.t); warmSet.t = setTimeout(function () {
       try { const ks = Object.keys(WARM).filter(function (k) { return WARM[k].v !== undefined; }).sort(function (x, y) { return WARM[y].at - WARM[x].at; }).slice(0, 40), m = {}; let n = 0;
-        ks.forEach(function (k) { const t = JSON.stringify(WARM[k].v); if (n + t.length < 1500000) { m[k] = { v: WARM[k].v, at: WARM[k].at }; n += t.length; } });
+        ks.forEach(function (k) { const t = JSON.stringify(WARM[k].v); if (n + t.length < 800000)   /* ★ S1222-04：150万字 → 80万字（端末の 記憶 約5MB の 中で ほかの 控えと 下書きの 場所を 残す） */ { m[k] = { v: WARM[k].v, at: WARM[k].at }; n += t.length; } });
         lsSet('collect_warm_v1', JSON.stringify({ who: lsGet('collect_office_name') || '', m: m })); } catch (e) {}
     }, 800);
   }
