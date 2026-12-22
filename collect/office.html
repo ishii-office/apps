@@ -18,7 +18,7 @@
 <meta name="apple-mobile-web-app-title" content="Ism agent 事務所">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#0F6E5C">
-<script>window.__PAGE_VER=1797932365;</script>
+<script>window.__PAGE_VER=1797947365;</script>
 <!-- ==================================================================
      事務所の画面（パソコン・スマホ）。1枚で2つの開き方をする：
        アプリ … https://ishii-office.github.io/apps/collect/office.html
@@ -2332,7 +2332,7 @@
   .lnmenu .lnbot { display: flex; gap: 2%; padding: 1.2% 1.2%; aspect-ratio: 2500 / 843; box-sizing: border-box; line-height: 1.2; } .lnmenu .lnbot.empty { aspect-ratio: auto; padding: 6px; }
   .lnbot .lntile { flex: 1 1 0; min-width: 0; position: relative; border-radius: 10px; color: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; cursor: grab; user-select: none; background: linear-gradient(180deg, #1E6B55 0 50%, #5E6663 50% 82%, #1B1D1C 82%); }
   .lnbot .lntile.dragging { opacity: .4; } .lnbot .lntile.over { outline: 3px solid #F2C14E; } .lnbot .lntile:focus { outline: 2px solid #F2C14E; }
-  .lnt-ic { font-size: 22px; line-height: 1; } .lnt-lb { font-weight: 700; font-size: 12px; margin-top: 3px; text-align: center; padding: 0 2px; } .lnt-sub { font-size: 8px; opacity: .85; }
+  .lnt-ic { font-size: 22px; line-height: 1; } .lnt-ic svg { width: 1.7em; height: 1.7em; display: block; }   /* ★ S1222-13 線の 絵（LN_ICON） */ .lnt-lb { font-weight: 700; font-size: 12px; margin-top: 3px; text-align: center; padding: 0 2px; } .lnt-sub { font-size: 8px; opacity: .85; }
   .lntile .lnx { position: absolute; top: 2px; right: 2px; width: 18px; height: 18px; border-radius: 50%; border: 0; background: rgba(255,255,255,.85); color: #333; font-size: 10px; line-height: 18px; padding: 0; cursor: pointer; }
   .lntile .lnmv { position: absolute; bottom: 2px; left: 0; right: 0; display: flex; justify-content: space-between; padding: 0 2px; } .lntile .lnmv button { border: 0; background: rgba(255,255,255,.75); color: #333; border-radius: 6px; font-size: 11px; padding: 0 5px; cursor: pointer; }
   .lnbot .lnadd { flex: 0 0 auto; min-width: 34px; border: 2px dashed #9AA6A1; border-radius: 10px; background: #fff; color: #1E6B55; font-weight: 700; cursor: pointer; padding: 4px 8px; } .lnbot.empty .lnadd { flex: 1 1 auto; padding: 12px; }
@@ -13091,6 +13091,23 @@
   }
   /* ★★★ S1212-01 社長メニュー（2026-12-12 石井「押したら 返す 誘導型。社長に 見て ほしい ものを リッチメニューに。何を 出すかは こちらで 決める。まずは 社長への 手紙」）
        人ごとに 出す・出さない（社用スマホで 経理の 方が 入って いる ことも ある）。項目を 選ぶと 絵を この 画面で 描いて 送る（上の 段は いつもの 3つ） */
+  /* ★★ S1222-13（所長「アイコンが ダサい。シュッと 格好 いい ものに。盾と 矛の イメージ」）：リッチメニューの ボタンの 絵は 線で 描く（絵文字に しない）。
+       100×100 の 枠の SVG の 道（path）を 1か所に 置き、LINE に 送る 絵（lnBossDraw の canvas・Path2D）と 見本の ボタン（lntile の SVG）で 同じ ものを 使う。
+       同じ 線の 太さ・白の 線だけ（色は 3色の 帯の まま）。既存の 作品の 武器・絵柄は まねしない（オリジナルの 形） */
+  const LN_ICON = {
+    kb: 'M50 8 L85 18 L82 50 Q77 75 50 92 Q23 75 18 50 L15 18 Z M50 23 L71 30 L69 50 Q65 66 50 77 Q35 66 31 50 L29 30 Z',   /* 企業防衛：鋭い 輪郭の 紋章風の 盾 */
+    sb: 'M92 8 L80 34 L63 37 L66 20 Z M55 30 L70 45 M63 37 L10 90 M24 76 L16 68',   /* 資産防衛：細く 長い 刃の 矛（長柄） */
+    fas: 'M12 86 H88 M14 74 L36 52 L52 62 L82 28 M66 28 H82 V44',   /* FAS：上向きの 線グラフ（格付けが 上がる） */
+    advice: 'M50 13 A37 37 0 1 1 49.9 13 Z M50 25 L58 50 L50 75 L42 50 Z M50 13 V20 M50 80 V87 M13 50 H20 M80 50 H87',   /* 日々の 助言：羅針盤 */
+    letter: 'M14 28 H86 V74 H14 Z M14 30 L50 56 L86 30',   /* 社長への 手紙：封筒 */
+    num: 'M14 86 H86 M28 76 V54 M48 76 V34 M68 76 V46 M84 76 V24',   /* 最新の 数字：棒グラフ */
+    docs: 'M14 34 H32 L39 23 H61 L68 34 H86 V80 H14 Z M50 42 A14 14 0 1 1 49.9 42 Z',   /* 足りない 資料：カメラ */
+    sched: 'M16 24 H84 V86 H16 Z M16 40 H84 M32 13 V30 M68 13 V30 M30 54 H40 M46 54 H56 M62 54 H72 M30 70 H40 M46 70 H56',   /* もうすぐの 予定：暦 */
+    more: 'M50 20 V80 M20 50 H80'   /* ほかの ボタン */
+  };
+  const LN_ICON_W = 6.5;   /* 線の 太さ（100 の 枠で） */
+  function lnIconSvg(k) { const d = LN_ICON[k]; return d ? '<svg viewBox="0 0 100 100" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="' + (LN_ICON_W + 2) + '" stroke-linecap="round" stroke-linejoin="round"><path d="' + d + '"/></svg>' : ''; }
+  function lnIconDraw(x, k, cx, cy, size) { const d = LN_ICON[k]; if (!d || typeof Path2D === 'undefined') return false; x.save(); x.translate(cx - size / 2, cy - size / 2); x.scale(size / 100, size / 100); x.lineWidth = Math.max(LN_ICON_W, 900 / size); x.lineCap = 'round'; x.lineJoin = 'round'; x.strokeStyle = '#FFFFFF'; x.stroke(new Path2D(d)); x.restore(); return true; }
   function lnBossDraw(items, all, cam, newK) {
     const W = 2500, H = 843, cv = document.createElement('canvas'); cv.width = W; cv.height = H * 2; const x = cv.getContext('2d');
     x.fillStyle = '#E9EBEA'; x.fillRect(0, 0, W, H * 2);
@@ -13106,7 +13123,7 @@
           x.save(); rr(X, Y, w, h, 52); x.clip(); (rows === 1 ? [['#1E6B55', 0, 0.5], ['#5E6663', 0.5, 0.8], ['#1B1D1C', 0.8, 1]] : [['#1E6B55', 0, 0.52], ['#5E6663', 0.52, 0.85], ['#1B1D1C', 0.85, 1]]).forEach(function (b) { x.fillStyle = b[0]; x.fillRect(X, Y + h * b[1], w, h * (b[2] - b[1]) + 1); }); x.restore();
           const m = String(it.label).match(/^(\S+)\s*(.*)$/) || [0, '', it.label], cx = X + w / 2;
           x.fillStyle = '#FFFFFF'; x.textAlign = 'center'; x.textBaseline = 'middle';
-          x.font = Math.round(230 * sc) + 'px sans-serif'; x.fillText(m[1], cx, Y + h * (rows === 3 ? 0.28 : rows === 2 ? 0.28 : 0.27));   /* 絵は 緑の 帯・名前は グレーの 帯・下は 黒の 帯（帯の 境目に 字を かけない） */
+          { const iy = Y + h * (rows === 3 ? 0.28 : rows === 2 ? 0.28 : 0.27), isz = Math.min(Math.round(250 * sc), h * 0.44); if (!lnIconDraw(x, k, cx, iy, isz)) { x.font = Math.round(230 * sc) + 'px sans-serif'; x.fillText(m[1], cx, iy); } }   /* 絵は 緑の 帯・名前は グレーの 帯・下は 黒の 帯（帯の 境目に 字を かけない） */
           const big = rows === 3 ? 72 : rows === 2 ? 96 : items.length >= 3 ? 120 : 150; x.font = 'bold ' + big + 'px sans-serif'; x.fillText(m[2], cx, Y + h * (rows === 3 ? 0.685 : rows === 2 ? 0.685 : 0.65), w - 60);
           if (rows === 1) { x.font = '70px sans-serif'; x.fillText('押して ご覧 ください', cx, Y + h * 0.9, w - 60); }
           if (newK === k) { /* ★★★ S1213-01 新しい ものが 出た ボタンに NEW（押すと 消える） */ const ns = rows === 3 ? 0.45 : rows === 2 ? 0.65 : 1, bx = X + w - 150 * (rows > 1 ? 0.7 : 1) * (rows === 3 ? 0.8 : 1), by = Y + 120 * (rows > 1 ? 0.7 : 1) * (rows === 3 ? 0.7 : 1); if (rows > 1) { x.save(); x.translate(bx, by); x.scale(ns, ns); x.translate(-bx, -by); } x.fillStyle = '#E53935'; x.beginPath(); x.arc(bx, by, 112, 0, Math.PI * 2); x.fill(); x.lineWidth = 12; x.strokeStyle = '#FFFFFF'; x.stroke(); x.fillStyle = '#FFFFFF'; x.font = 'bold 82px sans-serif'; x.fillText('NEW', bx, by + 4, 190); if (rows > 1) x.restore(); }
@@ -13133,10 +13150,13 @@
     const pick = el('div', 'lnpick'); pick.hidden = true; ph.appendChild(pick);
     ph.appendChild(el('div', 'lnph-bar', 'メニュー ▾'));
     const lab = function (k) { return (r.all.filter(function (a) { return a.k === k; })[0] || { label: k }).label; };
-    const advChips = function () { if (!(r.adv || []).length) return; const w = el('div', 'lnqr'); r.adv.forEach(function (a) { const c = el('button', 'lnqb', a.label); c.type = 'button'; c.dataset.adv = a.k; c.addEventListener('click', function () { say(chat, a.label, a.text || 'この ボタンは いま 準備中です。', true); askChips('💡 経営助言 › ' + a.k); advChips(); }); w.appendChild(c); }); chat.appendChild(w); };
+    const lnQb = function (t) { return el('button', 'lnqb', t); };   /* 見本の 小さな ボタン（LINE の クイック リプライの 見た目。1か所で 作る） */
+    const advChips = function () { if (!(r.adv || []).length) return; const w = el('div', 'lnqr'); r.adv.forEach(function (a) { const c = lnQb(a.label); c.type = 'button'; c.dataset.adv = a.k; c.addEventListener('click', function () { say(chat, a.label, a.text || 'この ボタンは いま 準備中です。', true); stepChips(a, 0); askChips('💡 経営助言 › ' + a.k); advChips(); }); w.appendChild(c); }); chat.appendChild(w); };
+    /* ★ S1222-12 資産防衛・企業防衛の 段の 見本：［次へ ▶］で 次の 段・［🏠 体験する］［🛡 見積もる］は LIFF（見本では 開かない）。中身は サーバの lineStepPreview_ と 同じ */
+    const stepChips = function (a, i) { const st = (a.steps || [])[i]; if (!st) return; const w = el('div', 'lnqr'); st.q.forEach(function (q) { const c = lnQb(q.label); c.type = 'button'; c.dataset.step = q.uri ? 'liff' : q.data; c.addEventListener('click', function () { const m = /^(?:sb|kb):(\d+)$/.exec(q.data || ''); if (q.uri) say(chat, q.label, '（ここで ' + q.label.replace(/^\S+\s*/, '') + ' 画面が 開きます。見本では 開きません）', true); else if (m) { const n = Number(m[1]) - 1; say(chat, q.label, (a.steps[n] || {}).text || '', true); stepChips(a, n); askChips('💡 経営助言 › ' + a.k); } else say(chat, q.label, '承知 しました。担当者に お伝え しました。\nこの LINE で お返事 します。\n\n（事務所では［💡 経営助言 › ' + a.k + '］について「担当者に 相談したい」が 担当者の 助言の チャンスに 届きます）', true); }); w.appendChild(c); }); chat.appendChild(w); };
     /* ★★★ S1213-01 見たら 聞ける：返事の 下の［なぜ？］［どう すれば？］［相談したい］（押すと 担当者の 助言の チャンスに 届く） */
-    const askChips = function (what) { const w = el('div', 'lnqr'); [['🤔 なぜ そう なった？', 'なぜ そう なったのか 知りたい'], ['💡 どう すれば いい？', 'どう すれば よいか 知りたい'], ['🙋 担当に 相談したい', '担当者に 相談したい']].forEach(function (q) { const c = el('button', 'lnqb', q[0]); c.type = 'button'; c.dataset.ask = q[0]; c.addEventListener('click', function () { say(chat, q[0], '承知 しました。担当者に お伝え しました。\nこの LINE で お返事 します。\n\n（事務所では［' + what + '］について「' + q[1] + '」が 担当者の 助言の チャンスに 届きます）', true); }); w.appendChild(c); }); chat.appendChild(w); };
-    const sayK = function (k) { say(chat, lab(k).replace(/^\S+\s*/, ''), (r.prev || {})[k] || 'この ボタンは いま 準備中です。', true); askChips(lab(k)); if (k === 'advice') advChips(); };
+    const askChips = function (what) { const w = el('div', 'lnqr'); [['🤔 なぜ そう なった？', 'なぜ そう なったのか 知りたい'], ['💡 どう すれば いい？', 'どう すれば よいか 知りたい'], ['🙋 担当に 相談したい', '担当者に 相談したい']].forEach(function (q) { const c = lnQb(q[0]); c.type = 'button'; c.dataset.ask = q[0]; c.addEventListener('click', function () { say(chat, q[0], '承知 しました。担当者に お伝え しました。\nこの LINE で お返事 します。\n\n（事務所では［' + what + '］について「' + q[1] + '」が 担当者の 助言の チャンスに 届きます）', true); }); w.appendChild(c); }); chat.appendChild(w); };
+    const sayK = function (k) { say(chat, lab(k).replace(/^\S+\s*/, ''), (r.prev || {})[k] || 'この ボタンは いま 準備中です。', true); if (k === 'kb' || k === 'sb') { const a = (r.adv || []).filter(function (z) { return z.k === (k === 'kb' ? '企業防衛' : '資産防衛'); })[0]; if (a) stepChips(a, 0); } askChips(lab(k)); if (k === 'advice') advChips(); };
     let drag = -1;
     const paint = function () {
       chat.textContent = ''; chat.appendChild(el('div', 'lnb-sys', 'ボタンを 押すと、押した ときに 出る ものが ここに 出ます'));
@@ -13149,7 +13169,7 @@
       q.items.forEach(function (k, i) {
         const m = String(lab(k)).match(/^(\S+)\s*(.*)$/) || [0, '', lab(k)];
         const t = el('div', 'lntile'); t.dataset.hot = k; t.dataset.i = String(i); t.draggable = true; t.tabIndex = 0; t.title = '押すと 返事の 見本・つかんで 動かすと 並べ替え';
-        t.appendChild(el('div', 'lnt-ic', m[1])); t.appendChild(el('div', 'lnt-lb', m[2])); t.appendChild(el('div', 'lnt-sub', '押して ご覧 ください'));
+        { const ic = el('div', 'lnt-ic'); const sv = lnIconSvg(k); if (sv) ic.innerHTML = sv; else ic.textContent = m[1]; t.appendChild(ic); } t.appendChild(el('div', 'lnt-lb', m[2])); t.appendChild(el('div', 'lnt-sub', '押して ご覧 ください'));
         const x = el('button', 'lnx', '✕'); x.type = 'button'; x.title = 'この ボタンを 外す'; x.dataset.rm = k; x.addEventListener('click', function (e) { e.stopPropagation(); q.items.splice(i, 1); paint(); }); t.appendChild(x);
         if (q.items.length > 1) { const mv = el('div', 'lnmv');
           if (i > 0) { const a = el('button', null, '‹'); a.type = 'button'; a.title = '左へ'; a.dataset.mv = '-1'; a.addEventListener('click', function (e) { e.stopPropagation(); q.items.splice(i - 1, 0, q.items.splice(i, 1)[0]); paint(); }); mv.appendChild(a); }
@@ -13203,7 +13223,7 @@
         lk.appendChild(lb); lk.appendChild(ll); box.appendChild(lk); }
       /* ★★★ S1213-02 これから つなぐ 人（はじめの 形）。自分の 設定が ない 人には これが 出る */
       /* ★★★ S1213-04（石井「できる サービスは はじめから オープン」）：まだ 決めて いなければ 使える ボタンを 全部 並べて 待つ */
-      const dq = st['*'] = { nick: '', items: r.defSet ? (r.def.items || []).slice() : r.all.filter(function (a) { return a.ready; }).map(function (a) { return a.k; }).slice(0, 6), cam: !r.def || r.def.cam !== false, notice: !!(r.def && r.def.notice) };
+      const dq = st['*'] = { nick: '', items: r.defSet ? (r.def.items || []).slice() : r.all.filter(function (a) { return a.ready; }).map(function (a) { return a.k; }).slice(0, 9), cam: !r.def || r.def.cam !== false, notice: !!(r.def && r.def.notice) };
       { const drow = el('div', 'lnbp lnbper'); drow.dataset.uid = '*'; const dh = el('div', 'lnbh'); dh.appendChild(el('span', null, '🆕 これから つなぐ 人（まだ だれでも ない。自分の 設定が 無い 人が つないだ ときに 出る はじめの メニュー）')); const dl = el('label', 'chk lnbnt'), dc = el('input'); dc.type = 'checkbox'; dc.checked = dq.notice; dc.dataset.notice = '*'; dc.addEventListener('change', function () { dq.notice = dc.checked; }); dl.appendChild(dc); dl.appendChild(el('span', null, ' 📣 数字が 出たら 知らせる')); dh.appendChild(dl); drow.appendChild(dh);
         drow.appendChild(lnBossPerson(r, { uid: '*', name: 'これから つなぐ 人', nick: '', items: dq.items, cam: dq.cam }, dq, say)); grid.appendChild(drow); }
       /* ★★★ S1213-04 アプリの 使う人（社長・経理 など）ごとの メニュー。LINE を つなぐ 前から 決めて おける（アプリの［💬公式LINEへ］から つなぐと その 人に ひとりでに ひもづく） */
@@ -17599,7 +17619,7 @@
     if (!t || !t.items || !t.items.length) { w.appendChild(el('p', 'note', t && t.at ? 'いまは 種が ありません（' + t.at + ' に まとめました）。' : 'まだ まとめて いません。見回りが 毎朝 前の 日の 分を まとめます。')); return; }
     w.appendChild(el('p', 'sub', t.at + ' までの ' + t.days + '日分（全部で ' + t.total + '件・多い 順に ' + t.items.length + '件）。AI は 使わず、しくじり・遅い 呼び出し・使われて いない 機能・応えて いない チャンス・止まった 録音を ひとりでに 数えて います。'));
     const sc = el('div', 'tblwrap'), tb = el('table', 'stdt'), hr = el('tr'); ['何が', '回数', 'いつから', '最後', ''].forEach(function (h) { hr.appendChild(el('th', '', h)); }); tb.appendChild(hr);
-    t.items.forEach(function (x) { const tr = el('tr'); tr.appendChild(el('td', '', x.title)); tr.appendChild(el('td', '', x.kind === 'unused' ? '0回' : x.n + (x.kind === 'chance' || x.kind === 'rec' ? '件' : '回'))); tr.appendChild(el('td', '', x.since || '')); tr.appendChild(el('td', '', x.last || ''));
+    t.items.forEach(function (x) { const tr = el('tr'); tr.appendChild(el('td', '', x.title)); tr.appendChild(el('td', '', x.kind === 'unused' ? '0回' : x.kind === 'cap' ? x.n + '%' : x.n + (x.kind === 'chance' || x.kind === 'rec' ? '件' : '回'))); tr.appendChild(el('td', '', x.since || '')); tr.appendChild(el('td', '', x.last || ''));
       const td = el('td'), bt = el('button', 'btn ghost sm', 'これを 改善要望に'); bt.type = 'button'; bt.onclick = function () { taneFill(x.draft); }; td.appendChild(bt); tr.appendChild(td); tb.appendChild(tr); });
     sc.appendChild(tb); w.appendChild(sc); }
   $('kzTane').addEventListener('toggle', function () { if (!this.open) return; const c = warmPeek('kaizenTane', []); if (c) taneDraw('kzTaneBody', c); gs('kaizenTane').then(function (r) { warmSet('kaizenTane', [], r); taneDraw('kzTaneBody', r); }, function (e) { $('kzTaneBody').textContent = e.message; }); });
@@ -25450,6 +25470,11 @@ function mapStaffToEmps(staff){
   function hoComma(v) { const t = v == null ? '' : String(v).replace(/[,，円\s]/g, ''); return /^-?\d+(\.\d+)?$/.test(t) ? t.replace(/^(-?\d+)/, function (m) { return m.replace(/\B(?=(\d{3})+(?!\d))/g, ','); }) : t; }
   function hoDraw() {
     const w = $('hoCalc'), x = HO.inp, b = HO.base || {}; w.textContent = '';
+    /* ★ S1222-12 社長が 顧問先の 画面で 入れた 見積もり（見て 使うだけ。押した ときだけ 上の 前提に 入れる・保存は いつもの ボタンで） */
+    if (b.owner && b.owner.ans) { const A = b.owner.ans, R = b.owner.res || {}, mn = function (v) { return Math.round((Number(v) || 0) / 10000).toLocaleString('ja-JP') + '万円'; };
+      const ob = el('div', 'note hodraft'); ob.appendChild(document.createTextNode('社長の 見積もり（' + b.owner.at + '）：引き継ぐ 人 ' + ({ yes: 'いる', no: 'いない', und: '未定' }[A.heir] || '—') + '・働けないとき 報酬 ' + (A.disMon || '—') + 'か月・在任 ' + (A.years || '—') + '年 × ' + (A.mul || '—') + '倍・今の 保険 ' + mn(A.ins) + '／' + mn(A.disInsure) + (R.dead ? '　→ 不足 亡くなったとき ' + mn(R.dead.gap) + '・働けないとき ' + mn(R.dis.gap) : '') + '　'));
+      const ub = el('button', 'btn ghost sm', '社長の 答えを 前提に 入れる'); ub.type = 'button'; ub.addEventListener('click', function () { if (A.premise) { x.premise = A.premise; x.liquidate = A.premise === 'liq'; } ['disMon', 'ins', 'disInsure'].forEach(function (q) { if (A[q] != null && A[q] !== '') x[q] = A[q]; }); x.officers = (x.officers || []).length ? x.officers : [hoDefault().officers[0]]; const oi = Math.max(0, x.officers.findIndex(function (o) { return /代表/.test(String(o.role || '')); })); if (A.years) x.officers[oi].years = A.years; if (A.mul) x.officers[oi].mul = A.mul; HO.dirty = true; hoDraw(); hoMsg('社長の 答えを 前提に 入れました（まだ 保存して いません）。'); });
+      ob.appendChild(ub); w.appendChild(ob); }
     if (b.savedBy === 'エージェント') w.appendChild(el('div', 'note hodraft', '🤖 エージェントの 下書き（' + b.savedAt + '）を 入れています。確かめて 直してから［📣 顧問先に 表示する］（入れた ところは この 端末に ひとりでに 残る。表示中に もう一度 押すと 外す）。' + (x.note ? '　メモ：' + x.note : '')));
     const yen = function (v) { return (Math.round(Number(v) || 0)).toLocaleString('ja-JP'); };
     const f = function (lbl, key, note, kind) { const r = el('label', 'hof'); r.appendChild(el('span', null, lbl)); let i; if (kind === 'chk') { i = el('input'); i.type = 'checkbox'; i.checked = !!x[key]; i.addEventListener('change', function () { x[key] = i.checked; hoPaint(); }); } else { i = el('input'); i.inputMode = 'numeric'; i.value = hoComma(x[key]); i.addEventListener('input', function () { x[key] = i.value.replace(/[,，円\s]/g, ''); hoPaint(); }); i.addEventListener('blur', function () { i.value = hoComma(x[key]); }); } i.dataset.k = key; r.appendChild(i); if (note) r.appendChild(el('small', null, note)); return r; };
@@ -26150,20 +26175,42 @@ function mapStaffToEmps(staff){
   /* ★★★ S1210-03 資産防衛の シミュレーター（2026-12-10 石井）。金額は 万円・年は 取得からの 年。概算（税額は 税理士 石井が 確かめる）。
        ・家賃の 手取り（NOI）＝ 満室の 家賃 ×（1 − 空室率）×（1 − 経費率）　・借入は 元利均等　・建物は 定額法（耐用年数で 割る）　・取得の 諸費用は 1年めの 経費と みる
        ・税の 影響 ＝ 不動産の 損益 × 実効税率（マイナス＝ほかの 利益と 通算して 税が 減る。会社に 利益が ある 前提）
-       ・株価（純資産価額）：取得から 3年を 過ぎると 土地＝時価 × 路線価の 割合 ×（1 − 借地権割合 × 30%）〔貸家建付地〕、建物＝建築費 × 固定資産税評価の 割合 ×（1 − 30%）〔貸家〕で 見る → 取得価額との 差が 圧縮額 */
+       ・株価（純資産価額）：取得から 3年を 過ぎると 土地＝時価 × 路線価の 割合 ×（1 − 借地権割合 × 30%）〔貸家建付地〕、建物＝建築費 × 固定資産税評価の 割合 ×（1 − 30%）〔貸家〕で 見る → 取得価額との 差が 圧縮額
+     ★★★ S1222-11（2026-12-22 石井「入口から 出口まで 体験できる ように。出口が 重要」）：顧問先の 画面（index.html）の 体験にも 同じ ブロックを 写して 使う（計算は ここ 1か所。写しが 同じかは tools/sbsim.mjs が 見る）
+       ・家賃の 下落（fall %／年）：2年めから 毎年 その 割合で 下がる（空・0 なら 下げない＝事務所の 試算は これまでどおり）
+       ・売る（cap ＝ 売る ときの 利回り %。空・0 なら 売らない）：売る 年（hold）の 次の 年の 手取り ÷ 利回り ＝ 売る 値段
+         仲介手数料 ＝（売る 値段 × 3% ＋ 6万円）× 1.1（消費税）・売る ときの 利益 ＝ 売る 値段 − 仲介手数料 − 帳簿価額（土地 ＋ 建物 − 減価償却の 累計）・その 利益 × 実効税率 が 売る ときの 税（損なら ほかの 利益と 通算して 税が 減る 前提）
+         手元に 残る 額 ＝ 売る 値段 − 仲介手数料 − 売る ときの 税 − 残りの 借入。入口から 出口までの 合計 ＝ 持って いる 間の 手残りの 累計（自己資金を 引いた あと）＋ 手元に 残る 額
+         年率（IRR）＝ 0年め −自己資金・毎年の 手残り・売る 年に 手元に 残る 額 を 足した 流れの 内部収益率。分岐の 利回り ＝ 合計が ちょうど 0 に なる 売る ときの 利回り（これを 超えると 元本割れ） */
   const SB_LIFE = [['22', '木造（22年）'], ['27', '軽量鉄骨・厚い（27年）'], ['19', '軽量鉄骨・薄い（19年）'], ['34', '重量鉄骨（34年）'], ['47', '鉄筋コンクリート（47年）']];
   function SB_INP0() { return { land: 5000, bld: 10000, cost: 800, own: 3000, rate: 1.5, years: 30, rent: 1100, vac: 5, exp: 20, life: '27', tax: 33, rosen: 80, kotei: 60, shaku: 60, hold: 20, memo: '' }; }
+  /* 顧問先の 体験の 例え（人気地の 集合住宅・架空）。土地 ＋ 建物 2億円・表面利回り 5.5%・重量鉄骨・家賃は 年 0.5% 下がる・売る ときの 利回りは 4.5% */
+  function SB_DEMO0() { return { land: 6000, bld: 14000, cost: 600, own: 4000, rate: 1.8, years: 30, rent: 1100, vac: 5, exp: 20, life: '34', tax: 33, rosen: 80, kotei: 60, shaku: 60, hold: 20, cap: 4.5, fall: 0.5 }; }
+  function sbIrr(cfs) {
+    const npv = function (r) { let s = 0; for (let t = 0; t < cfs.length; t++) s += cfs[t] / Math.pow(1 + r, t); return s; };
+    let lo = -0.95, hi = 1, a = npv(lo), b = npv(hi); if (!isFinite(a) || !isFinite(b) || a * b > 0) return null;
+    for (let i = 0; i < 200; i++) { const m = (lo + hi) / 2, v = npv(m); if (Math.abs(v) < 1e-9) return m; if (a * v < 0) { hi = m; b = v; } else { lo = m; a = v; } }
+    return (lo + hi) / 2;
+  }
   function sbCalc(I) {
     const n = function (v) { v = Number(v); return isFinite(v) ? v : 0; }, land = Math.max(0, n(I.land)), bld = Math.max(0, n(I.bld)), cost = Math.max(0, n(I.cost)), total = land + bld + cost, own = Math.min(total, Math.max(0, n(I.own))), loan = total - own;
     const yrs = Math.max(1, Math.min(50, Math.round(n(I.years)) || 30)), mr = Math.max(0, n(I.rate)) / 100 / 12, N = yrs * 12, pay = !loan ? 0 : mr ? loan * mr / (1 - Math.pow(1 + mr, -N)) : loan / N;
     const noi = n(I.rent) * (1 - Math.min(100, Math.max(0, n(I.vac))) / 100) * (1 - Math.min(100, Math.max(0, n(I.exp))) / 100), life = Math.max(1, n(I.life) || 27), depY = bld / life, tr = Math.min(100, Math.max(0, n(I.tax))) / 100, hold = Math.max(1, Math.min(50, Math.round(n(I.hold)) || 20));
+    const fall = Math.min(50, Math.max(0, n(I.fall))) / 100, noiAt = function (y) { return noi * Math.pow(1 - fall, y - 1); };
     let bal = loan, cum = -own, saved = 0, book = land + bld; const rows = [];
     for (let y = 1; y <= hold; y++) { let it = 0, pr = 0; for (let m = 0; m < 12 && bal > 0.0001 && (y - 1) * 12 + m < N; m++) { const i1 = bal * mr, p1 = Math.min(bal, pay - i1); it += i1; pr += p1; bal -= p1; }
-      const dep = y <= life ? depY : 0, pl = noi - it - dep - (y === 1 ? cost : 0), tax = pl * tr, cf = noi - it - pr - tax; cum += cf; if (tax < 0) saved += -tax; book -= dep;
-      rows.push({ y: y, noi: noi, it: it, dep: dep, pl: pl, tax: tax, pr: pr, cf: cf, cum: cum, bal: Math.max(0, bal) }); }
+      const ny = noiAt(y), dep = y <= life ? depY : 0, pl = ny - it - dep - (y === 1 ? cost : 0), tax = pl * tr, cf = ny - it - pr - tax; cum += cf; if (tax < 0) saved += -tax; book -= dep;
+      rows.push({ y: y, noi: ny, it: it, dep: dep, pl: pl, tax: tax, pr: pr, cf: cf, cum: cum, bal: Math.max(0, bal) }); }
     const landE = land * n(I.rosen) / 100 * (1 - n(I.shaku) / 100 * 0.3), bldE = bld * n(I.kotei) / 100 * 0.7, press = Math.max(0, land + bld - landE - bldE);
-    return { total: total, own: own, loan: loan, payY: pay * 12, noi: noi, depY: depY, grossR: land + bld ? n(I.rent) / (land + bld) * 100 : 0, netR: total ? noi / total * 100 : 0, rows: rows, cum: cum, saved: saved, bal: Math.max(0, bal), book: Math.max(land, book), evalE: landE + bldE, press: press, hold: hold,
-      backY: (function () { for (let i = 0; i < rows.length; i++) if (rows[i].cum >= 0) return rows[i].y; return null; })() };
+    const balX = Math.max(0, bal), bookX = Math.max(0, book), noiX = noiAt(hold + 1), cfs = [-own].concat(rows.map(function (x) { return x.cf; }));
+    const ex = function (capP) { capP = n(capP); if (!(capP > 0)) return null; const price = noiX / (capP / 100), fee = price > 0 ? (price * 0.03 + 6) * 1.1 : 0, gain = price - fee - bookX, stax = gain * tr, net = price - fee - stax - balX, fl = cfs.slice(); fl[fl.length - 1] += net;
+      return { cap: capP, price: price, fee: fee, gain: gain, stax: stax, net: net, total: cum + net, irr: own > 0 ? sbIrr(fl) : null }; };
+    const cap = n(I.cap), exit = ex(cap);
+    /* 分岐の 利回り：Q ＝ 売る 値段 − 仲介手数料 ＝ 0.967 × 売る 値段 − 6.6。合計 0 ⇔ Q −（Q − 帳簿価額）× 税率 − 残りの 借入 ＋ 累計 ＝ 0 */
+    const beQ = tr < 0.999 ? (balX - cum - bookX * tr) / (1 - tr) : null, beP = beQ == null ? null : (beQ + 6.6) / 0.967, beCap = beP != null && beP > 0 && noiX > 0 ? noiX / beP * 100 : null;
+    return { total: total, own: own, loan: loan, payY: pay * 12, noi: noi, depY: depY, grossR: land + bld ? n(I.rent) / (land + bld) * 100 : 0, netR: total ? noi / total * 100 : 0, rows: rows, cum: cum, saved: saved, bal: balX, book: Math.max(land, book), evalE: landE + bldE, press: press, hold: hold,
+      backY: (function () { for (let i = 0; i < rows.length; i++) if (rows[i].cum >= 0) return rows[i].y; return null; })(),
+      tr: tr, bookX: bookX, noiX: noiX, exit: exit, beCap: beCap, beSafe: beQ != null && !(beP > 0), sens: exit ? [-1, -0.5, 0, 0.5, 1].map(function (d) { return cap + d > 0 ? ex(cap + d) : null; }).filter(Boolean) : [] };
   }
   /*SB_END*/
   const SB = { code: '', inp: null, at: '', by: '', dirty: false, pub: false };
@@ -28736,7 +28783,7 @@ function mapStaffToEmps(staff){
   /* ★★★ 2026-12-06 顧問先の 使う人（社長・経理）ごとに 見せる ところ */
   const APPL = { keys: { home: '今月の 数字', tb: '試算表', kyo: '経営助言' }, list: [], mode: '', mainId: '' };
   const applMap = function (r) { APPL.mode = r.mode || ''; APPL.mainId = r.mainId || ''; APPL.ln = r.ln || { on: false };
-    const L = APPL.ln, dflt = L.on ? (L.def || L.all.map(function (a) { return a.k; }).slice(0, 6)) : [];
+    const L = APPL.ln, dflt = L.on ? (L.def || L.all.map(function (a) { return a.k; }).slice(0, 9)) : [];
     aFlagDefPaint(r);
     const fv = function (x, k) { const v = x[k] === 0 || x[k] === 1 ? x[k] : null; return A.cur ? aFlagPend(A.cur, k, x.id, v) : v; };
     return (r.list || []).map(function (x) { const li = L.on ? ((L.items || {})[x.id] || dflt).slice() : null; return { id: x.id, name: x.name, hide: (x.hide || []).slice(), lid: x.lid || '', lpwNow: x.lpw || '', lpw: '', line: li, line0: JSON.stringify(li), cam: fv(x, 'cam'), kan: fv(x, 'kan') }; }); };
@@ -28780,7 +28827,7 @@ function mapStaffToEmps(staff){
       c.addEventListener('change', function () { x.line = x.line.filter(function (q) { return q !== a.k; }); if (c.checked) x.line.push(a.k); }); l.appendChild(c); l.appendChild(document.createTextNode(' ' + a.label + (isOff ? '（アプリで 出さない）' : ''))); box.appendChild(l); }); }
   function aPplPaint() { const w = $('aPplList'); w.textContent = '';
     APPL.list.forEach(function (x, i) { const r = el('div', 'appl-r'); const nm = el('input'); nm.value = x.name; nm.maxLength = 30; nm.placeholder = '例 社長 山田'; nm.addEventListener('input', function () { x.name = nm.value; }); r.appendChild(nm);
-      if (!x.line && APPL.ln && APPL.ln.on) x.line = (APPL.ln.def || APPL.ln.all.map(function (a) { return a.k; }).slice(0, 6)).slice();
+      if (!x.line && APPL.ln && APPL.ln.on) x.line = (APPL.ln.def || APPL.ln.all.map(function (a) { return a.k; }).slice(0, 9)).slice();
       const lnBox = el('div', 'appl-ln');
       r.appendChild(el('span', 'appl-lnh', '📲 アプリ：'));
       Object.keys(APPL.keys).forEach(function (k) { const l = el('label', 'chk'); const c = el('input'); c.type = 'checkbox'; c.checked = (x.hide || []).indexOf(k) < 0; c.addEventListener('change', function () { x.hide = (x.hide || []).filter(function (q) { return q !== k; }); if (!c.checked) x.hide.push(k); aPplLine(x, lnBox); }); l.appendChild(c); l.appendChild(document.createTextNode(' ' + APPL.keys[k])); r.appendChild(l); });

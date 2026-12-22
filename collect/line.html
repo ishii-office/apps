@@ -32,7 +32,7 @@
   var LIFF_ID = '2012229599-XN9zmUpb';
   var API = window.__API_URL || '';
   /* ［写真を撮る］から来たか（LIFF は 付けた ?cam=1 を liff.state に入れて渡してくることがある）。ログインし直しても忘れないよう 覚えておく */
-  try { var q = location.search + decodeURIComponent((location.search.match(/liff\.state=([^&]*)/) || [])[1] || ''); if (/[?&]cam=1/.test(q)) sessionStorage.setItem('lcam', '1'); } catch (e) {}
+  try { var q = location.search + decodeURIComponent((location.search.match(/liff\.state=([^&]*)/) || [])[1] || ''); if (/[?&]cam=1/.test(q)) sessionStorage.setItem('lcam', '1'); if (/[?&]sb=1/.test(q)) sessionStorage.setItem('lsb', '1'); if (/[?&]kb=1/.test(q)) sessionStorage.setItem('lkb', '1'); } catch (e) {}   /* ★ S1222-11 資産防衛の 体験の ボタン（?sb=1）→ 資産防衛の 体験 */
   function $(i) { return document.getElementById(i); }
   function say(title, msg, retry) { $('t').textContent = title; $('m').textContent = msg || ''; $('sp').hidden = true; $('again').hidden = !retry; }
   $('again').addEventListener('click', function () { location.reload(); });
@@ -50,7 +50,9 @@
         sessionStorage.removeItem('lfx');
         if (o.r && o.r.url && /^https:\/\/(ishii-office\.github\.io|script\.google\.com)\/[^\s?#]*\?(?:[^\s#]*&)?t=[0-9a-f]{32}$/.test(o.r.url)) {
           var cam = sessionStorage.getItem('lcam') === '1'; sessionStorage.removeItem('lcam');
-          location.replace(o.r.url + (cam ? '&cam=line' : '')); return;
+          var sb = sessionStorage.getItem('lsb') === '1'; sessionStorage.removeItem('lsb');
+          var kb = sessionStorage.getItem('lkb') === '1'; sessionStorage.removeItem('lkb');
+          location.replace(o.r.url + (cam ? '&cam=line' : sb ? '&sb=1' : kb ? '&kb=1' : '')); return;
         }
         say('まだ つながっていません', (o.r && o.r.msg) || '', false);
       }, function () { say('つながりませんでした', '電波の良いところで もう一度ためしてください。', true); });
