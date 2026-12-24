@@ -11,7 +11,7 @@
      ================================================================== -->
 <script>window.__API_URL='https://script.google.com/macros/s/AKfycbxcRaVoS6NF2sedBw_pS28o-8349pj51kbF6yTnZYTOq4DF8RmcOgtwi2uKvJ0358mhpw/exec';</script>
 <!--SRV_FP この 画面が 前提に する サーバの 版の 指紋（node tools/build.mjs --write が 書く。手で 直さない・ぶつかったら 組み立て直す）-->
-<script>window.__SRV_WANT='f8be49cfc7';</script>
+<script>window.__SRV_WANT='390e5c7250';</script>
 <!--/SRV_FP-->
 <!-- 合図（tok）を、よそへ出ていくときに渡さない -->
 <meta name="referrer" content="no-referrer">
@@ -21,7 +21,7 @@
 <meta name="apple-mobile-web-app-title" content="Ism agent 事務所">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#0F6E5C">
-<script>window.__PAGE_VER=1798084839;</script>
+<script>window.__PAGE_VER=1798093655;</script>
 <!-- ==================================================================
      事務所の画面（パソコン・スマホ）。1枚で2つの開き方をする：
        アプリ … https://ishii-office.github.io/apps/collect/office.html
@@ -11621,19 +11621,19 @@
     }
     /* Excel の 見出しの ▼ と 同じ 小窓。昇順・降順・いつもの 順／分類に ✓（すべて選択・さがす）／［OK］［キャンセル］。
        ok … OK の 文字（書き出す ときは「CSV を 作る」など）。done() … OK の あと（S が 変わった あと） */
-    const CSS = '.tnxv{position:fixed;inset:0;z-index:9500;background:rgba(0,0,0,.08)}.tnxm{position:fixed;width:280px;max-width:calc(100vw - 16px);max-height:calc(100vh - 16px);background:#fff;border:1px solid #888;border-radius:6px;box-shadow:0 6px 22px rgba(0,0,0,.25);display:flex;flex-direction:column;font-size:14px;color:#222}'
+    const CSS = '.tnxv{position:fixed;inset:0;z-index:9500;background:rgba(0,0,0,.08)}.tnxm{position:fixed;width:280px;max-width:calc(100vw - 16px);max-height:calc(100% - 16px);overflow:auto;background:#fff;border:1px solid #888;border-radius:6px;box-shadow:0 6px 22px rgba(0,0,0,.25);display:flex;flex-direction:column;font-size:14px;color:#222}'
       + '.tnxm .tx{display:flex;align-items:center;gap:8px;width:100%;border:0;background:none;padding:9px 12px;text-align:left;font-size:14px;cursor:pointer;color:#222}.tnxm .tx:hover{background:#EEF4FB}.tnxm .tx.on{font-weight:700;background:#E3EEF9}.tnxm .tx i{font-style:normal;width:1.4em;text-align:center}'
       + '.tnxm hr{border:0;border-top:1px solid #ddd;margin:2px 0}.tnxm .tk{margin:6px 10px;padding:6px 8px;border:1px solid #bbb;border-radius:4px;font-size:14px}.tnxm .tl{flex:1;min-height:90px;overflow:auto;margin:0 10px;border:1px solid #ccc;border-radius:4px;padding:4px 0}'
       + '.tnxm .tl label{display:flex;align-items:center;gap:6px;padding:4px 8px;cursor:pointer}.tnxm .tl label:hover{background:#F2F6FA}.tnxm .tl input{width:17px;height:17px;margin:0}.tnxm .tl small{color:#777;margin-left:auto}'
-      + '.tnxm .tb{display:flex;justify-content:flex-end;gap:8px;padding:10px}.tnxm .tb button{min-width:84px;padding:7px 12px;font-size:14px;border-radius:5px;border:1px solid #888;background:#fff;cursor:pointer}.tnxm .tb .ok{border:2px solid #1F4E79;font-weight:700}';
+      + '.tnxm .tb{display:flex;justify-content:flex-end;gap:8px;padding:10px;position:sticky;bottom:0;background:#fff}.tnxm .tb button{min-width:84px;padding:7px 12px;font-size:14px;border-radius:5px;border:1px solid #888;background:#fff;cursor:pointer}.tnxm .tb .ok{border:2px solid #1F4E79;font-weight:700}';
     function menu(d, x, y, ok, done) {
       if (!document.getElementById('tnxcss')) { const st = document.createElement('style'); st.id = 'tnxcss'; st.textContent = CSS; document.head.appendChild(st); }
-      const old = document.querySelector('.tnxv'); if (old) old.remove();
+      const old = document.querySelector('.tnxv'); if (old) { if (old.__close) old.__close(); else old.remove(); }
       const ks = all(d), cnt = {}; (d.rows || []).forEach(function (r) { if (live(r)) { const k = r.c || NONE; cnt[k] = (cnt[k] || 0) + 1; } });
       let sort = S.sort; const on = {}; ks.forEach(function (k) { on[k] = !S.off[k]; });
       const v = document.createElement('div'); v.className = 'tnxv';
       const m = document.createElement('div'); m.className = 'tnxm'; m.setAttribute('role', 'dialog'); m.setAttribute('aria-label', '分類で 並べ替え・しぼり込み'); v.appendChild(m);
-      const close = function () { v.remove(); document.removeEventListener('keydown', key, true); };
+      const vv = window.visualViewport, close = function () { v.remove(); document.removeEventListener('keydown', key, true); window.removeEventListener('resize', place); if (vv) { vv.removeEventListener('resize', place); vv.removeEventListener('scroll', place); } };
       const key = function (e) { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); close(); } };
       const sb = [['asc', 'A↓', '昇順（あ → ん）'], ['desc', 'Z↓', '降順（ん → あ）'], ['', '≡', 'いつもの 分類の 順']].map(function (a) {
         const b = document.createElement('button'); b.type = 'button'; b.className = 'tx'; b.innerHTML = '<i>' + a[1] + '</i>' + a[2];
@@ -11662,9 +11662,17 @@
       v.addEventListener('click', function (e) { if (e.target === v) close(); });
       document.addEventListener('keydown', key, true);
       list(); document.body.appendChild(v);
-      const W = window.innerWidth, H = window.innerHeight, r = m.getBoundingClientRect();
-      if (W < 600) { m.style.left = Math.max(8, (W - r.width) / 2) + 'px'; m.style.top = Math.max(8, (H - r.height) / 2) + 'px'; }
-      else { m.style.left = Math.max(8, Math.min(x, W - r.width - 8)) + 'px'; m.style.top = Math.max(8, Math.min(y, H - r.height - 8)) + 'px'; }
+      v.__close = close; place(); window.addEventListener('resize', place); if (vv) { vv.addEventListener('resize', place); vv.addEventListener('scroll', place); }
+      /* ★ S1224-林-01（2026-12-24 林）：スマホで いちばん 下の［PDF を 作る］が 切れて 押せなかった。100vh は アドレス欄の ぶん 大きいので 使わず、
+         いま 本当に 見えて いる 高さ（アドレス欄・キーボードを 除く）で 決める。右上の［✕ 閉じる］の 下から 出す（低い 画面では 上まで 使う） */
+      function place() {
+        if (!v.isConnected) { close(); return; }
+        const W = window.innerWidth, H = vv ? vv.height : window.innerHeight, T = vv ? vv.offsetTop : 0, top = W < 600 && H >= 480 ? 52 : 8;
+        m.style.maxHeight = Math.max(120, H - top - 8) + 'px';
+        const r = m.getBoundingClientRect();
+        if (W < 600) { m.style.left = Math.max(8, (W - r.width) / 2) + 'px'; m.style.top = T + Math.max(top, (H - r.height) / 2) + 'px'; }
+        else { m.style.left = Math.max(8, Math.min(x, W - r.width - 8)) + 'px'; m.style.top = T + Math.max(8, Math.min(y, H - r.height - 8)) + 'px'; }
+      }
     }
     return { S: S, all: all, groups: groups, sum: sum, filtered: filtered, label: label, csvLines: csvLines, csv: csv, pdfHtml: pdfHtml, pdf: pdf, menu: menu };
   })();
