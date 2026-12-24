@@ -11,7 +11,7 @@
      ================================================================== -->
 <script>window.__API_URL='https://script.google.com/macros/s/AKfycbxcRaVoS6NF2sedBw_pS28o-8349pj51kbF6yTnZYTOq4DF8RmcOgtwi2uKvJ0358mhpw/exec';</script>
 <!--SRV_FP この 画面が 前提に する サーバの 版の 指紋（node tools/build.mjs --write が 書く。手で 直さない・ぶつかったら 組み立て直す）-->
-<script>window.__SRV_WANT='2dfec8f556';</script>
+<script>window.__SRV_WANT='176db21df7';</script>
 <!--/SRV_FP-->
 <!-- 合図（tok）を、よそへ出ていくときに渡さない -->
 <meta name="referrer" content="no-referrer">
@@ -21,7 +21,7 @@
 <meta name="apple-mobile-web-app-title" content="Ism agent 事務所">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#0F6E5C">
-<script>window.__PAGE_VER=1798100943;</script>
+<script>window.__PAGE_VER=1798102412;</script>
 <!-- ==================================================================
      事務所の画面（パソコン・スマホ）。1枚で2つの開き方をする：
        アプリ … https://ishii-office.github.io/apps/collect/office.html
@@ -14655,6 +14655,7 @@
     const months = []; { let y = Number(d.first.slice(0, 4)), m = Number(d.first.slice(5)); for (let k = 0; k <= 12; k++) { months.push(y + '-' + ('0' + m).slice(-2)); m++; if (m > 12) { m = 1; y++; } } }
     const accts = {};
     Object.keys(mon).concat(Object.keys(open)).forEach(function (k) { const c = k.split('|')[0]; if (!c) return; accts[c] = accts[c] || {}; accts[c][k.split('|')[1] || ''] = 1; });
+    Object.keys(d.set || {}).forEach(function (c) { if (!accts[c] && Object.keys(d.set[c]).some(function (m) { return d.set[c][m]; })) accts[c] = { '': 1 }; });
     LED.agg = { mon: mon, open: open, monEx: monEx, openEx: openEx, months: months, accts: accts };
   }
   /* ★ 2026-11-27（林）：損益は［税込］［税抜］を 選べる。税抜は 消費税を 四捨五入で 引く（FX の 税抜経理と 同じ。0 対象外・8 非課税は そのまま） */
@@ -14673,16 +14674,24 @@
     Object.keys(A.open).forEach(function (k) { if (k.split('|')[0] === acct) { const v = A.open[k]; if (v > 0) dr += v; else cr -= v; } });
     return cr > dr ? -1 : 1;
   }
+  function ledPlMove(m, ex) { /* その月の 損益（4000〜8999）の 動き（借方プラス） */
+    const M = ex ? LED.agg.monEx : LED.agg.mon; let v = 0;
+    Object.keys(M).forEach(function (k) { const n = Number(k.slice(0, 4)); if (n >= 4000 && n < 9000 && M[k][m]) v += M[k][m][0] - M[k][m][1]; });
+    return v;
+  }
   function ledSeries(acct, sub) { /* 月ごと [借方, 貸方, 残高（ふつうの向き）] */
     const A0 = LED.agg, A = ledExOn(acct) ? { mon: A0.monEx, open: A0.openEx, months: A0.months } : A0, sg = ledNat(acct), keys = Object.keys(A0.accts[acct] || {}).filter(function (s) { return sub == null || s === sub; }).map(function (s) { return acct + '|' + s; });
     let bal = keys.reduce(function (t, k) { return t + (A.open[k] || 0); }, 0);
     const out = { open: bal * sg, rows: [] };
     const rs = (LED.d.reset || {})[acct] && LED.d.resetAt ? LED.d.resetAt : [];   /* ★ 2026-11-27：損益・事業主貸／借は 期首で 0 から */
-    A.months.forEach(function (m) { if (rs.indexOf(m) >= 0) bal = 0; let dr = 0, cr = 0; keys.forEach(function (k) { const x = (A.mon[k] || {})[m]; if (x) { dr += x[0]; cr += x[1]; } }); bal += dr - cr; out.rows.push({ m: m, dr: dr, cr: cr, bal: bal * sg }); });
+/* ★★★ S1224-柳田-32 科目の 残高は サーバが 試算表と 同じ 値を 出す（set … 仕訳の 足し上げと ちがう 月末・cin … その月分の はじめ・re … 繰越利益剰余金は その月の 損益を 足す）。科目の 例外を 画面に 書かない */
+    const D = LED.d, whole = sub == null || Object.keys(A0.accts[acct] || {}).length <= 1, set = (whole && D.set && D.set[acct]) || {}, cin = whole && D.cin && acct in D.cin ? D.cin[acct] : null, isRe = !!(whole && D.re && D.re.code === acct);
+    A.months.forEach(function (m) { if (rs.indexOf(m) >= 0) bal = 0; if (m === D.ym && cin != null) bal = cin; let dr = 0, cr = 0; keys.forEach(function (k) { const x = (A.mon[k] || {})[m]; if (x) { dr += x[0]; cr += x[1]; } }); bal += dr - cr; if (isRe && m === D.ym) bal += ledPlMove(m, D.re.ex); if (set[m] != null) bal = set[m]; out.rows.push({ m: m, dr: dr, cr: cr, bal: bal * sg }); });
     return out;
   }
   function ledPrevNg(acct) { /* 前月末が マイナス（合わせ切れていない しるし）の 口座が あるか */
     if (!ledBS(acct)) return null;
+    if (/^3|^9211/.test(acct)) return false;   /* 赤字の 繰越・個人の 元入金の マイナスは 合わせ切れて いない しるしでは ない */
     const pm = LED.agg.months[LED.agg.months.length - 2];
     const subs = Object.keys(LED.agg.accts[acct] || {});
     return subs.some(function (s) { const r = ledSeries(acct, s).rows.filter(function (x) { return x.m === pm; })[0]; return r && Math.round(r.bal) < 0; });
@@ -14733,6 +14742,7 @@
       }
       LED.d = d; LED.k = code; ledAgg();
       if (!pre) ledDraw(); else if (!LED.edit) { LED.lv = keep; LED.si = si; ledDraw(); }
+      if (d.tbNg) ledMsg('残高を 試算表に 合わせられませんでした（仕訳は そのまま 使えます）。閉じて 開き直しても 出る ときは 改善要望へ。', true);
     }, function (e) { if (!pre && here()) $('ledBody').textContent = '出せませんでした。' + e.message; }); }); };
     load(0);
   }
@@ -14943,7 +14953,8 @@
   function ledDrawLedger(b) {
     const P = el('div', 'lpane lright'); b.appendChild(P);
     const sg = ledNat(LED.acct), ser = ledSeries(LED.acct, LED.sub), idx = ser.rows.findIndex(function (x) { return x.m === LED.m; });
-    let bal = idx > 0 ? ser.rows[idx - 1].bal : ser.open;
+    const rw = ser.rows[idx]; let bal = rw ? rw.bal - (rw.dr - rw.cr) * sg : ser.open;   /* その月の はじめ ＝ 月末 − その月の 動き（期首で 引き継いだ 残高も 合う） */
+    if (rw && LED.d.re && LED.d.re.code === LED.acct && idx > 0) bal = ser.rows[idx - 1].bal;
     if (!ledBS(LED.acct)) ledExSeg(P);
     const draw = function (rows0, live) {
       const ex = ledExOn(LED.acct), rows = ex ? rows0.map(function (x) { return Object.assign({}, x, { dr: ledTaxEx(x.dr, x.tax, x.rate), cr: ledTaxEx(x.cr, x.tax, x.rate) }); }) : rows0;
