@@ -46,9 +46,12 @@
 (function () {
   var LIFF_ID = '2012229599-XN9zmUpb';
   var API = window.__API_URL || '';
+  /* 公式LINE から 飛べる 所の 鍵（index.html の GO_MAP と 同じ。見張り tools/linejump.mjs）。ここに 無い 鍵・記号の 入った ものは 捨てる */
+  var GO_KEYS = ['tb', 'kyo', 'kbzu', 'kbest', 'kbsum', 'fas', 'rate', 'sbres', 'bep', 'cf', 'bud', 'adv', 'tbpl', 'tbbs', 'tbtrend', 'yakuin', 'letter', 'sched', 'docs'];
+  function goKey(v) { return GO_KEYS.indexOf(v || '') >= 0 ? v : ''; }
   /* ［写真を撮る］から来たか（LIFF は 付けた ?cam=1 を liff.state に入れて渡してくることがある）。ログインし直しても忘れないよう 覚えておく */
   try { var q = location.search + decodeURIComponent((location.search.match(/liff\.state=([^&]*)/) || [])[1] || ''); if (/[?&]cam=1/.test(q)) sessionStorage.setItem('lcam', '1'); if (/[?&]sb=1/.test(q)) sessionStorage.setItem('lsb', '1'); if (/[?&]kb=1/.test(q)) sessionStorage.setItem('lkb', '1');
-    var gm = q.match(/[?&]go=(tb|kyo)(?![\w])/); if (gm) sessionStorage.setItem('lgo', gm[1]); var tm = q.match(/[?&]to=([0-9a-f]{32})(?![0-9a-f])/); if (tm) sessionStorage.setItem('lto', tm[1]); } catch (e) {}   /* ★★★ S1222-16 LINE の トークの リンク（アプリの URL）から 来た とき、その アプリ */   /* ★ S1222-11 資産防衛の 体験の ボタン（?sb=1）→ 資産防衛の 体験 */
+    var gm = q.match(/[?&]go=([a-z]{2,10})(?=[&?#]|$)/); if (gm && goKey(gm[1])) sessionStorage.setItem('lgo', gm[1]); var tm = q.match(/[?&]to=([0-9a-f]{32})(?![0-9a-f])/); if (tm) sessionStorage.setItem('lto', tm[1]); } catch (e) {}   /* ★★★ S1222-16 LINE の トークの リンク（アプリの URL）から 来た とき、その アプリ */   /* ★ S1222-11 資産防衛の 体験の ボタン（?sb=1）→ 資産防衛の 体験 */
   function $(i) { return document.getElementById(i); }
   function say(title, msg, retry) { $('t').textContent = title; $('m').textContent = msg || ''; $('sp').hidden = true; $('again').hidden = !retry; }
   $('again').addEventListener('click', function () { location.reload(); });
@@ -60,9 +63,9 @@
     var cam = sessionStorage.getItem('lcam') === '1'; sessionStorage.removeItem('lcam');
     var sb = sessionStorage.getItem('lsb') === '1'; sessionStorage.removeItem('lsb');
     var kb = sessionStorage.getItem('lkb') === '1'; sessionStorage.removeItem('lkb');
-    var gg = sessionStorage.getItem('lgo'); sessionStorage.removeItem('lgo');   /* ★★★ S1222-15 数字の カードから（?go=tb／kyo）→ その 画面 */
+    var gg = sessionStorage.getItem('lgo'); sessionStorage.removeItem('lgo');   /* ★★★ S1222-15 カードから（?go=鍵）→ その 所 */
     try { sessionStorage.removeItem('lto'); } catch (e) {}
-    location.replace(r.url + (HEX.test(r.lh || '') ? '&lh=' + r.lh : HEX.test(r.lt || '') ? '&lt=' + r.lt : '') + '&lf=1' + (cam ? '&cam=line' : sb ? '&sb=1' : kb ? '&kb=1' : /^(tb|kyo)$/.test(gg || '') ? '&go=' + gg : '')); return true;
+    location.replace(r.url + (HEX.test(r.lh || '') ? '&lh=' + r.lh : HEX.test(r.lt || '') ? '&lt=' + r.lt : '') + '&lf=1' + (cam ? '&cam=line' : sb ? '&sb=1' : kb ? '&kb=1' : goKey(gg) ? '&go=' + gg : '')); return true;
   }
   function post(fn, args) { return fetch(API, { method: 'POST', redirect: 'follow', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ fn: fn, args: args }) }).then(function (r) { return r.json(); }); }
   function joinShow(msg) {
