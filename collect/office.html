@@ -11,7 +11,7 @@
      ================================================================== -->
 <script>window.__API_URL='https://script.google.com/macros/s/AKfycbxcRaVoS6NF2sedBw_pS28o-8349pj51kbF6yTnZYTOq4DF8RmcOgtwi2uKvJ0358mhpw/exec';</script>
 <!--SRV_FP この 画面が 前提に する サーバの 版の 指紋（node tools/build.mjs --write が 書く。手で 直さない・ぶつかったら 組み立て直す）-->
-<script>window.__SRV_WANT='cf02195274';</script>
+<script>window.__SRV_WANT='eaf455d7a3';</script>
 <!--/SRV_FP-->
 <!-- 合図（tok）を、よそへ出ていくときに渡さない -->
 <meta name="referrer" content="no-referrer">
@@ -21,7 +21,7 @@
 <meta name="apple-mobile-web-app-title" content="Ism agent 事務所">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#0F6E5C">
-<script>window.__PAGE_VER=1798164237;</script>
+<script>window.__PAGE_VER=1798182966;</script>
 <!-- ==================================================================
      事務所の画面（パソコン・スマホ）。1枚で2つの開き方をする：
        アプリ … https://ishii-office.github.io/apps/collect/office.html
@@ -4751,8 +4751,8 @@
   function gsWait(fn) { return LONG_FN[fn] || (READ_FN[fn] ? 90000 : 330000); }
   function gsLateMsg(fn) { return READ_FN[fn] ? 'サーバの返事がありませんでした。もう一度どうぞ。' : 'サーバの返事が まだ ありません。入って いる かも しれないので、二度は 押さずに 少し 待って 画面を 開き直して 確かめて ください。'; }
   /* ★ S1209-08：シートが いっぱいで 書けなかった ときは、サーバが 空きを 作る。画面が ひとりでに 同じ 内容を 入れ直す（人に もう一度 押させない・打ち直させない）。4秒 → 8秒 → 15秒 */
-  const AGAIN_WAIT = [4000, 8000, 15000];
-  function againNote_(on, n) { let e = document.getElementById('againNote'); if (!on) { if (e) e.remove(); return; } if (!e) { e = document.createElement('div'); e.id = 'againNote'; e.setAttribute('role', 'status'); e.style.cssText = 'position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:99999;background:#0F6E56;color:#fff;padding:10px 16px;border-radius:10px;font-size:14px;max-width:92vw;box-shadow:0 2px 10px rgba(0,0,0,.25)'; document.body.appendChild(e); } e.textContent = '空きを 作って います。ひとりでに 入れ直します（' + n + '回め）。そのまま お待ち ください…'; }
+  const AGAIN_WAIT = [4000, 8000, 15000], BUSY_WAIT = [2000, 4000, 8000, 12000, 20000, 30000];   /* ★ S1225-01 BUSY＝ほかの 保存の 順番待ち */
+  function againNote_(on, n, busy) { let e = document.getElementById('againNote'); if (!on) { if (e) e.remove(); return; } if (!e) { e = document.createElement('div'); e.id = 'againNote'; e.setAttribute('role', 'status'); e.style.cssText = 'position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:99999;background:#0F6E56;color:#fff;padding:10px 16px;border-radius:10px;font-size:14px;max-width:92vw;box-shadow:0 2px 10px rgba(0,0,0,.25)'; document.body.appendChild(e); } e.textContent = busy ? '混み合って います。順番を 待って ひとりでに 入れます（' + n + '回め）。そのまま お待ち ください…' : '空きを 作って います。ひとりでに 入れ直します（' + n + '回め）。そのまま お待ち ください…'; }
   /* ★★★ S1213-07（石井「画面 かわったら Load failed では なくて、変わっても 進める ように」）：
      何度 送っても 同じ 結果に なる 保存は、通信が 切れても あきらめない。画面に 戻り・つながるのを 待って ひとりでに 送り直す（8回まで）。
      onWait は 待って いる 間の 知らせ（「Load failed」は 出さない）。okIf … この 断りは 入って いた しるし（二度目で「もう ◯◯です」と 返る もの） */
@@ -4771,7 +4771,7 @@
     const back = function () { return new Promise(function (ok) { const go = function () { if (document.visibilityState === 'visible' && navigator.onLine !== false) { document.removeEventListener('visibilitychange', go); window.removeEventListener('online', go); setTimeout(ok, 600); } }; document.addEventListener('visibilitychange', go); window.addEventListener('online', go); go(); }); };
     const once = function () { return gs.apply(null, [fn].concat(args)).catch(function (e) {
       if (o.okIf && o.okIf.test(e.message)) return { __already: true, msg: e.message };
-      if (!NETERR.test(e.message) || ++n > 8) throw e;
+      if (!(NETERR.test(e.message) || (e.busy && (e.busy > 1 || o.busy))) || ++n > (e.busy ? 3 : 8)) throw e;   /* ★ S1225-01 順番待ちも 送り直す（busy 2＝サーバが「まだ 何も 書いて いない」と 言った もの。o.busy＝何度 送っても 同じと 分かって いる マスターの 保存。LINE の 知らせ などは 送り直さない） */
       if (o.onWait) o.onWait(n);
       return back().then(function () { return new Promise(function (ok) { setTimeout(ok, Math.min(8000, 800 * n)); }); }).then(once); }); };
     return once();
@@ -4839,9 +4839,9 @@
           clearTimeout(tid);
           if (o && o.__auth) { signOut(o.msg); ng(new Error(o.msg || 'もう一度ログインしてください。')); return; }
           if (o && o.__must) { showChange(true); ng(new Error(o.msg)); return; }
-          if (o && o.__again && (again || 0) < AGAIN_WAIT.length) { const k = again || 0; againNote_(true, k + 1); setTimeout(function () { gs1(fn, args, k + 1).then(function (v) { againNote_(false); ok(v); }, function (e) { againNote_(false); ng(e); }); }, AGAIN_WAIT[k]); return; }
+          const AW = o && o.__busy ? BUSY_WAIT : AGAIN_WAIT; if (o && o.__again && (again || 0) < AW.length) { const k = again || 0; againNote_(true, k + 1, !!o.__busy); setTimeout(function () { gs1(fn, args, k + 1).then(function (v) { againNote_(false); ok(v); }, function (e) { againNote_(false); ng(e); }); }, AW[k]); return; }
           if (o && o.__err && (o.__nofn || /^(その操作は受け付けていません(（\w*）)?$|まだ 反映の 途中です)/.test(o.msg || ''))) throw new Error(HV.cur && HV.cur.ok ? 'この 操作は まだ 使えません。改善要望で お知らせ ください（' + fn + '）' : 'まだ 反映の 途中です。少し 待って もう一度 お願いします。');   /* ★ S1223-01 受け口に 無い（サーバが まだ 古い）。gsKeep は つながらない とき だけ 送り直すので、ここで 止まる */
-          if (!o || o.__err || !o.ok) throw new Error((o && o.msg) || 'うまくいきませんでした');
+          if (!o || o.__err || !o.ok) { const er = new Error((o && o.msg) || 'うまくいきませんでした'); if (o && o.__busy) er.busy = o.__again ? 2 : 1; throw er; }
           ok(o.r);
         })
         .catch(function (e) { clearTimeout(tid); ng(e instanceof Error ? e : new Error(String(e))); });
@@ -30194,7 +30194,7 @@ function mapStaffToEmps(staff){
     else KMQ.q.push({ code: code, fn: fn, args: args, sg: sg, merge: !!o.merge, raw: !!o.raw, subs: [sub] });
     kmBar(); if (!KMQ.now) kmRun(); return Promise.resolve(); }
   function kmRun() { const it = KMQ.now = KMQ.q.shift() || null; if (!it) return; GS_BTN = null; const a = it.args, del = a[1] && a[1].del || /Del$/.test(it.fn);
-    let p; try { p = KM_KEEP.test(it.fn) ? gsKeep(it.fn, a, { okIf: del ? /見つかりません/ : it.fn === 'uriTodoSet' ? /もう 立って います/ : null }) : gs.apply(null, [it.fn].concat(a)); } catch (e) { p = Promise.reject(e); }
+    let p; try { p = KM_KEEP.test(it.fn) ? gsKeep(it.fn, a, { busy: 1, okIf: del ? /見つかりません/ : it.fn === 'uriTodoSet' ? /もう 立って います/ : null }) : gs.apply(null, [it.fn].concat(a)); } catch (e) { p = Promise.reject(e); }
     p.then(function (q) { kmGot(it, q, null); }, function (e) { e = e || new Error('入りませんでした。'); if (it.fn === 'uriPayAdd' && (NETERR.test(e.message) || /返事が まだ|JSON|Unexpected token/i.test(e.message))) e = new Error('入ったか 分かりません。すぐ 上の 入金の 一覧を 見て ください（同じ 日・同じ 額で 入れ直しても 二重には なりません）'); kmGot(it, null, e); }).catch(function (e) { try { console.error(e); } catch (x) {} }).then(kmRun); }
   function kmGot(it, q, e) { const code = it.code; KMQ.n[code] = Math.max(0, (KMQ.n[code] || 0) - it.subs.length); KMQ.wrote[code] = Date.now(); const st = q && q.fields && q.plans ? q : null, warn = q && q.msg && q.msg.length ? (Array.isArray(q.msg) ? q.msg.join('／') : it.raw ? '' : String(q.msg)) : '';
     if (st) { KMQ.got[code] = st; KMQ.need[code] = false; try { warmSet('komonGet', [code], st); } catch (x) {} } if (e || (q && q.__already) || (it.raw && it.fn !== 'kmMemoSave')) KMQ.need[code] = true;
