@@ -11,7 +11,7 @@
      ================================================================== -->
 <script>window.__API_URL='https://script.google.com/macros/s/AKfycbxcRaVoS6NF2sedBw_pS28o-8349pj51kbF6yTnZYTOq4DF8RmcOgtwi2uKvJ0358mhpw/exec';</script>
 <!--SRV_FP この 画面が 前提に する サーバの 版の 指紋（node tools/build.mjs --write が 書く。手で 直さない・ぶつかったら 組み立て直す）-->
-<script>window.__SRV_WANT='16c5d56315';</script>
+<script>window.__SRV_WANT='79d70271b0';</script>
 <!--/SRV_FP-->
 <!-- 合図（tok）を、よそへ出ていくときに渡さない -->
 <meta name="referrer" content="no-referrer">
@@ -21,7 +21,7 @@
 <meta name="apple-mobile-web-app-title" content="Ism agent 事務所">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#0F6E5C">
-<script>window.__PAGE_VER=1798194501;</script>
+<script>window.__PAGE_VER=1798197203;</script>
 <!-- ==================================================================
      事務所の画面（パソコン・スマホ）。1枚で2つの開き方をする：
        アプリ … https://ishii-office.github.io/apps/collect/office.html
@@ -6749,7 +6749,7 @@
         '<td class="r num">' + amtIn + '</td>' +
         '<td class="c">' + rsel() + rt + '</td>' +
         '<td></td><td class="c">' + buyTxt + '</td><td></td></tr>' +
-        '<tr class="r2"><td class="c">999</td><td class="c">' + inp('tax', v.tax, 'c') + '</td>' +
+        '<tr class="r2"><td class="c">自動</td><td class="c">' + inp('tax', v.tax, 'c') + '</td>' +
         '<td colspan="2">' + inp('dr', v.dr) + '</td><td colspan="2">' + inp('cr', v.cr) + '</td>' +
         '<td class="r num">' + taxTxt + '</td>' +
         '<td colspan="4"><span class="dpparty">' + inp('party', v.party, 'c pcode') + inp('partyName', v.partyName) + '</span></td></tr>' +
@@ -6768,7 +6768,7 @@
     };
     const r = function (lbl, val) { return '<div class="spr"><span class="spl">' + lbl + '</span><span class="spv">' + val + '</span></div>'; };
     return '<div class="dp"><div class="dpsp">' +
-      r('年月日', dayIn + dayTxt + '<span class="spt">伝番 999／証番 999</span>') +
+      r('年月日', dayIn + dayTxt + '<span class="spt">伝番 自動／証番 999</span>') +
       '<div class="spdc">' + side('借 方', 'dr') + side('貸 方', 'cr') + '</div>' +
       r('取引金額', amtIn + '<span class="spt">内 消費税 ' + taxTxt + '／税抜 ' + netTxt + '</span>') +
       r('課税・事業・税率', inp('tax', v.tax, 'c') + inp('biz', v.biz, 'c') + rsel() + '<span class="spt">' + rt + ' ' + buyTxt + '</span>') +
@@ -15227,6 +15227,26 @@ function genkaCalc_(trend, ym, set) {
        税率が 要る 課税区分（売上 1・11・仕入れ側 12 と BUY_KINDS）で 税率が 空の 行か。対象外 0・非課税 8 と、免税の 先は 見ない */
   function ledNeedRate(l) { return d0biz().need !== false && /^(1|11|12|[567]|[567][123578])$/.test(half(String(l.tax || '')).trim()) && !(Number(half(String(l.rate || '')).replace(/%/g, '')) > 0); }
   function ledNoRate(sl) { return (sl.lines || []).map(function (l, i) { return ledNeedRate(l) ? i + 1 : 0; }).filter(Boolean); }
+  /* ★★★ S1225-柳田-07 取引先別管理の 科目（買掛金 など。サーバの ledPartyMgmt_）で 取引先コードが 空の 行 */
+  function ledNoParty(sl) { const pm = (LED.d && LED.d.pm) || {}; return (sl.lines || []).map(function (l, i) { return !String(l.party || '').trim() && (pm[l.drCode] || pm[l.crCode]) ? i + 1 : 0; }).filter(Boolean); }
+  function ledPc6(v) { const t = half(String(v || '')).trim(); return /^\d{1,5}$/.test(t) ? ('000000' + t).slice(-6) : t; }
+  /* コードを 打ったら 名前・名前を 変えたら コード（取引先の 表に 1つだけ あれば）。その 行の 取引先別管理の 科目か 科目なしの 行だけで 引く（サーバの ledPartyFill_ と 同じ）。
+     決められない ときは コードを 残す。空に するのは、表の 会社と はっきり ちがう 名前に 変えた とき だけ・表に まだ 無い コードを 人が 打ったら いつも 残す（1行 知らせる） */
+  function ledPartyPair(x) {
+    const k = x.dataset.k, r = x.dataset.r; if ((k !== 'party' && k !== 'partyName') || x.value === x._v) return;
+    const g = function (n) { return document.querySelector('#ledOv input.le[data-r="' + r + '"][data-k="' + n + '"]'); }, o = g(k === 'party' ? 'partyName' : 'party'); if (!o) return;
+    const pm = (LED.d && LED.d.pm) || {}, need = ['drCode', 'crCode'].map(function (n) { return half((g(n) || {}).value || '').trim(); }).filter(function (c) { return pm[c]; });
+    const P = (S.party || []).filter(function (p) { return !need.length || !p.acct || need.indexOf(p.acct) >= 0; }), nmOf = function (c) { return (P.find(function (p) { return p.code === c && p.name; }) || {}).name || ''; };
+    if (k === 'party') { x.value = ledPc6(x.value); x.dataset.hand = x.value ? '1' : ''; const n = nmOf(x.value); if (n) o.value = n; }
+    else {
+      const key = partyKey(x.value), cs = key ? P.filter(function (p) { return partyKey(p.name) === key; }).map(function (p) { return p.code; }).filter(function (c, i, a) { return a.indexOf(c) === i; }) : [];
+      const same = function (a, b) { return !!a && !!b && (a.indexOf(b) >= 0 || b.indexOf(a) >= 0); }, t = partyKey(nmOf(ledPc6(o.value)));
+      if (o.dataset.hand && !t) { /* 人が 打った、表に まだ 無い 新しい コードは そのまま */ }
+      else if (cs.length === 1) { o.value = cs[0]; o.dataset.hand = ''; }
+      else if (cs.indexOf(ledPc6(o.value)) < 0 && o.value && key && t && same(t, partyKey(x._v)) && !same(t, key)) { o.value = ''; ledMsg('取引先名を 変えたので、前の 取引先コードを 空に しました。いまの 取引先の コードを 入れて ください。'); }
+    }
+    x._v = x.value; o._v = o.value;
+  }
   function ledNoBiz(sl) { return !!d0biz().need && (sl.lines || []).some(function (l) { return /^(1|11)$/.test(String(l.tax || '').trim()) && !/^0?[1-9]$/.test(String(l.biz || '').trim()); }); }
   function ledStat() {
     if (!$('ledOv') || !ledReady()) return;   /* ★ S1224-柳田 元帳を 閉じた あとの 返事で 例外に しない（あとの 保存が 止まる） */
@@ -15629,6 +15649,7 @@ function genkaCalc_(trend, ym, set) {
     /* ★★★ S1224-柳田-04 売上の 業（事業区分）が 空なら 目立たせる */
     if (!LED.edit && ledNoBiz(sl)) D.appendChild(el('div', 'ltrf', '⚠ 売上の「業」（事業区分）が 空です。' + (d0biz().n ? '過去の 仕訳帳の 前例が 無いか、割れて いて 決められません。' : '過去の 仕訳帳に 事業区分が まだ 入って いません（［AIの考え方］で 仕訳帳を 入れ直すと ひとりでに 入ります）。') + '［訂正］で 入れて ください。' + '空の ままでは 取り込みファイルに できません。'));
     { const nr = LED.edit ? [] : ledNoRate(sl); if (nr.length) D.appendChild(el('div', 'ltrf', '⚠ ' + nr.join('・') + '行目の「税率」が 空です（課税区分 ' + sl.lines[nr[0] - 1].tax + ' は 税率が 必須）。［訂正］で 10 か 8 を 入れて ください。')); }   /* ★ S1224-柳田-12 */
+    { const np = LED.edit ? [] : ledNoParty(sl); if (np.length) D.appendChild(el('div', 'ltrf', '⚠ ' + np.join('・') + '行目の「取引先コード」が 空です（FX で 取引先別に 管理して いる 科目は 必須）。［訂正］で 入れて ください。FX に まだ 無い 取引先は、先に FX で 登録して コードを 決めます。')); }   /* ★ S1225-柳田-07 */
     if (!LED.edit && sl.lines.some(function (l) { return l.bizBy; })) D.appendChild(el('div', 'note', '業（事業区分）' + sl.lines.filter(function (l) { return l.bizBy; }).map(function (l) { return l.biz; }).filter(function (v, i, a) { return a.indexOf(v) === i; }).join('・') + ' は 過去の 仕訳帳の 前例から 入れました。' + (sl.bizNew && !sl.ok ? '✓ の あとに 入ったので、もう一度 確かめて ✓ して ください。' : '')));
     const taxIn = function (l) { const a = Number(l.amount) || 0, r = Number(l.rate) || 0; if (!r || l.tax === '0' || !l.tax) return null; const tx = Math.floor(a * r / (100 + r)); return [tx, a - tx]; };
     const ls = sl.lines;
@@ -15636,7 +15657,7 @@ function genkaCalc_(trend, ym, set) {
       const l = ls[k], tr = el('tr', 'tl');
       tr.appendChild(el('td', 'ln', String(k + 1)));
       if (LED.edit) {
-        const box = function (pairs) { const td = el('td'); pairs.forEach(function (p) { const x = el('input', 'le'); x.value = p[1] == null ? '' : String(p[1]); x.dataset.k = p[0]; x.dataset.r = k; x.placeholder = p[2]; if (p[3]) x.style.width = p[3]; td.appendChild(x); if (p[4]) td.appendChild(el('br')); }); return td; };
+        const box = function (pairs) { const td = el('td'); pairs.forEach(function (p) { const x = el('input', 'le'); x.value = p[1] == null ? '' : String(p[1]); x.dataset.k = p[0]; x.dataset.r = k; x.placeholder = p[2]; if (/^party/.test(p[0])) x._v = x.value; if (/^party/.test(p[0])) x.addEventListener('change', function () { ledPartyPair(x); }); if (p[3]) x.style.width = p[3]; td.appendChild(x); if (p[4]) td.appendChild(el('br')); }); return td; };
         const pl = !l || !(ledBS(l.drCode) && !ledBS(l.crCode));   /* 税は 損益の 側（はじめの 値だけ。どちらに 書いても よい） */
         ['dr', 'cr'].forEach(function (sd) {
           const side = sd === 'dr' ? pl : !pl;
@@ -15644,7 +15665,7 @@ function genkaCalc_(trend, ym, set) {
           tr.appendChild(box([[sd + 'Tax', side && l ? l.tax : '', '税', '3em', 1], [sd + 'Biz', side && l ? l.biz : '', '業', '3em', 1], [sd + 'Rate', side && l && l.rate ? l.rate : '', '税率', '3em']]));
           if (sd === 'dr') tr.appendChild(box([['amount', l && l.amount, '取引金額', '7.5em']])); else { const td = el('td', 'r'); td.appendChild(el('span', 'note', '（借方と同じ）')); tr.appendChild(td); }
         });
-        tr.appendChild(box([['partyName', l && l.partyName, '取引先名', '', 1], ['memo', l && l.memo, '元帳摘要']]));
+        tr.appendChild(box([['party', l && l.party, '取引先コード', '7.5em', 1], ['partyName', l && l.partyName, '取引先名', '', 1], ['memo', l && l.memo, '元帳摘要']]));
       } else if (l) {
         const sc = function (c, sb) { return el('td', 'ml', c + '\n' + ledName(c) + '\n' + (sb ? sb + ' ' + ledSubName(c, sb) : '')); };
         const bs2 = ledBS(l.drCode) && !ledBS(l.crCode), ti = taxIn(l);
@@ -15997,10 +16018,10 @@ function genkaCalc_(trend, ym, set) {
     const sl = ledCur(); if (!sl) return;
     if (sl.fs) { ledStep(1); ledMsg('📌 付箋の 伝票は 確認済みに せずに 進みました（済んだら［✓ 付箋を はがして 確認済みに］）。'); return; }   /* ★ S1224-柳田-03 */
     /* ★★ S1224-柳田-06・12 免税で ない 先で、売上の 業か、税率の 要る 行の 税率が 空なら 1回めは 注意だけ（✓ に しない）。もう一度 押したら ✓。両方 空でも 注意は 1回に まとめる。Enter の 押しっぱなしでは 進めない */
-    const nb = ledNoBiz(sl), nr = ledNoRate(sl);
-    if (!sl.ok && (nb || nr.length) && !(LED.bizW && LED.bizW.id === sl.id && Date.now() - LED.bizW.t > 700 && Date.now() - LED.bizW.t < 20000)) {
+    const nb = ledNoBiz(sl), nr = ledNoRate(sl), np = ledNoParty(sl);
+    if (!sl.ok && (nb || nr.length || np.length) && !(LED.bizW && LED.bizW.id === sl.id && Date.now() - LED.bizW.t > 700 && Date.now() - LED.bizW.t < 20000)) {
       if (!LED.bizW || LED.bizW.id !== sl.id || Date.now() - LED.bizW.t > 20000) LED.bizW = { id: sl.id, t: Date.now() };
-      ledMsg('⚠ ' + [nb ? '売上の「業」（事業区分）' : '', nr.length ? nr.join('・') + '行目の「税率」' : ''].filter(Boolean).join('と ') + 'が 空です。まだ 確認済みに して いません。［✎ 訂正］で 入れて ください（この まま 確認済みに する ときだけ もう一度 押す）。', true); return;
+      ledMsg('⚠ ' + [nb ? '売上の「業」（事業区分）' : '', nr.length ? nr.join('・') + '行目の「税率」' : '', np.length ? np.join('・') + '行目の「取引先コード」' : ''].filter(Boolean).join('と ') + 'が 空です。まだ 確認済みに して いません。［✎ 訂正］で 入れて ください（この まま 確認済みに する ときだけ もう一度 押す）。', true); return;
     }
     LED.bizW = null;
     if ($('ledTd') && !$('ledTd').querySelector('.lteach')) ledTdHide();
@@ -16064,6 +16085,7 @@ function genkaCalc_(trend, ym, set) {
   }
   function ledSaveEdit() {
     const sl = ledCur(), rows = {};
+    { const ae = document.activeElement; if (ae && ae.matches && ae.matches('#ledOv input.le')) ledPartyPair(ae); }   /* ★ S1225-柳田-07 打ちかけの まま Ctrl+Enter でも 名前と コードを そろえる */
     document.querySelectorAll('#ledOv input.le').forEach(function (x) { const r = x.dataset.r; rows[r] = rows[r] || {}; rows[r][x.dataset.k] = /(Tax|Biz|Rate)$/.test(x.dataset.k) ? half(x.value).replace(/[%％\s]/g, '') : x.value.trim(); });   /* 税・業・税率は 全角で 打っても 半角で 残す（全角の １０ が 0 に なって いた） */
     /* ★★★ S1224-柳田-12 税率が 要る 課税区分で 税率が 空なら 保存しない（打った 字は そのまま・空の マスへ 移り、ボタンの 上と 上の 帯に 出す） */
     { const D0 = document.getElementById('ledOv'), old = D0.querySelector('.ledRateW'); if (old) old.remove(); let f = null; const ng = [];
@@ -16071,8 +16093,11 @@ function genkaCalc_(trend, ym, set) {
         ['dr', 'cr'].forEach(function (sd) { if (!ledNeedRate({ tax: o[sd + 'Tax'], rate: o[sd + 'Rate'] })) return; ng.push((Number(r) + 1) + '行目（' + (sd === 'dr' ? '借方' : '貸方') + '・課税区分 ' + o[sd + 'Tax'] + '）'); if (!f) f = D0.querySelector('input.le[data-r="' + r + '"][data-k="' + sd + 'Rate"]'); }); });
       if (ng.length) { const m = '⚠ ' + ng.join('、') + 'の「税率」が 空です。税率は 必ず 要ります。10 か 8 を 入れてから もう一度 保存して ください（まだ 保存して いません）。';
         const w = el('div', 'ltrf ledRateW', m), sv = D0.querySelector('.ledSv'); w.setAttribute('role', 'alert'); if (sv) sv.parentNode.parentNode.insertBefore(w, sv.parentNode); ledMsg(m, true); if (f) f.focus(); return; } }
+    /* ★ S1225-柳田-07 取引先コードは 数字 6けたまで（打ちかけ・全角は 直す） */
+    { const bad = Object.keys(rows).filter(function (r) { const c = ledPc6(rows[r].party); return c && !/^\d{6}$/.test(c) && c !== String((sl.lines[r] || {}).party || ''); });
+      if (bad.length) { ledMsg('⚠ ' + (Number(bad[0]) + 1) + '行目の「取引先コード」は 6けたの 数字で 入れて ください（まだ 保存して いません）。', true); const f = document.querySelector('#ledOv input.le[data-r="' + bad[0] + '"][data-k="party"]'); if (f) f.focus(); return; } }
     const lines = Object.keys(rows).sort(function (a, b) { return a - b; }).map(function (r) { const o = rows[r], tx = function (s) { return !!((o[s + 'Tax'] && o[s + 'Tax'] !== '0') || o[s + 'Rate'] || o[s + 'Biz']); }, sd = tx('dr') ? 'dr' : tx('cr') ? 'cr' : o.drTax ? 'dr' : 'cr';   /* 借方に 0 が 残って いても、貸方に 入れた 税を 捨てない */
-       return { drCode: o.drCode, drSub: o.drSub, crCode: o.crCode, crSub: o.crSub, amount: o.amount, tax: o[sd + 'Tax'] || '', biz: o[sd + 'Biz'] || '', rate: Number(String(o[sd + 'Rate'] || '').replace(/%/, '')) || 0, partyName: o.partyName, memo: o.memo, partyCode: (sl.lines[r] || {}).party || '', invoiceNo: (sl.lines[r] || {}).invoiceNo || '', bizBy: (sl.lines[r] || {}).bizBy || '', was: sl.lines[r] }; }).map(function (l) {   /* ★ S1224-柳田-04 前例から 入った 業は、科目・口座・税を 直したら 引き直す（前の 科目の 番号を 残さない） */
+       return { drCode: o.drCode, drSub: o.drSub, crCode: o.crCode, crSub: o.crSub, amount: o.amount, tax: o[sd + 'Tax'] || '', biz: o[sd + 'Biz'] || '', rate: Number(String(o[sd + 'Rate'] || '').replace(/%/, '')) || 0, partyName: o.partyName, memo: o.memo, partyCode: ledPc6(o.party), invoiceNo: (sl.lines[r] || {}).invoiceNo || '', bizBy: (sl.lines[r] || {}).bizBy || '', was: sl.lines[r] }; }).map(function (l) {   /* ★ S1224-柳田-04 前例から 入った 業は、科目・口座・税を 直したら 引き直す（前の 科目の 番号を 残さない） */
       const w = l.was; delete l.was; if (!w || String(l.biz || '') !== String(w.biz || '')) { delete l.bizBy; return l; }   /* 業を 自分で 直した ＝ そのまま */
       /* エージェントや 人が 書いた 業も、売上の 科目・口座・税が 変わったら 引き直す。前例から 入った ものは 相手の 科目・摘要が 変わっても */
       const sk = function (x) { const c = /^4/.test(String(x.crCode || '')) || !/^4/.test(String(x.drCode || '')); return [c ? x.crCode : x.drCode, c ? x.crSub : x.drSub, x.tax, Number(x.rate) || 0].concat(l.bizBy ? [x.drCode, x.drSub, x.crCode, x.crSub, x.memo] : []).map(function (v) { return String(v == null ? '' : v).trim(); }).join('|'); };
@@ -16158,7 +16183,7 @@ function genkaCalc_(trend, ym, set) {
     if ((k === 'n' || k === 'N') && !ev.ctrlKey && !ev.metaKey && !ev.altKey) { ev.preventDefault(); ledAddNew(); return; }
     if (k === 'Escape') { ev.preventDefault(); if (LED.lv === 'slip') LED.lv = ledUpLv(); else if (LED.lv === 'pick') { LED.pick = ''; LED.lv = 'acct'; } else if (LED.lv === 'ledger') LED.lv = Object.keys(LED.agg.accts[LED.acct] || {}).some(Boolean) ? 'sub' : 'acct'; else if (LED.lv === 'sub') LED.lv = 'acct'; else { ledClose(); return; } ledDraw(); return; }
     if (LED.lv === 'slip') {
-      if (k === 'Enter' && ev.repeat && ledCur() && (ledNoBiz(ledCur()) || ledNoRate(ledCur()).length)) { ev.preventDefault(); return; }   /* 押しっぱなしで 業の 注意を 通り過ぎない（S1224-柳田-06） */
+      if (k === 'Enter' && ev.repeat && ledCur() && (ledNoBiz(ledCur()) || ledNoRate(ledCur()).length || ledNoParty(ledCur()).length)) { ev.preventDefault(); return; }   /* 押しっぱなしで 業の 注意を 通り過ぎない（S1224-柳田-06） */
       if (k === 'Enter') { ev.preventDefault(); ledCheckNext(); }
       else if (k === '0' || k === 'ArrowLeft') { ev.preventDefault(); ledStep(-1); }
       else if (k === 'ArrowRight') { ev.preventDefault(); ledStep(1); }
@@ -16177,7 +16202,7 @@ function genkaCalc_(trend, ym, set) {
     const b = $('ledExp'); b.disabled = true; ledMsg('取り込みファイル（FX の 一括読み込み）を 作っています…');
     gs('ledgerExport', S.code, LED.d.ym).then(function (r) { AGP.at = 0; try { agpLine(false); } catch (q) {}
       (r.dl || []).forEach(function (f) { try { const bin = atob(f.b64), u8 = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i); const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([u8], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' })); a.download = f.name; document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 30000); } catch (e) {} });
-      ledMsg('📤 取り込みファイルに しました（伝票 ' + r.slips + '枚・' + r.count + '行・直した ' + r.edited + '枚）。' + (r.part ? 'もう 取り込みファイルに した 伝票 ' + r.part + '枚は 入れて いません（FX に 二重に 入れない ため）。' : '') + (r.again ? '⚠ この 月の 伝票は もう 全部 取り込みファイルに して います（作り直しです）。FX に 入れ直すと 二重に なります。' : '') + (r.gone ? '⚠ 新しく 戻した 結果で 入れ替わった 前の 伝票 ' + r.gone + '枚は もう FX 用に 出して います。FX で 前の 分を 消してから 取り込んで ください。' : '') +   /* S1221-柳田-02 */ (r.boxes.length ? '使った資料の 箱（' + r.boxes.join('・') + '）は 処理済ボックスへ。' : '') + ' 控えは 顧問先フォルダの「一括読み込みエクセル」に あります。');
+      ledMsg('📤 取り込みファイルに しました（伝票 ' + r.slips + '枚・' + r.count + '行・直した ' + r.edited + '枚）。FX には 1行ずつの 単式仕訳で 入ります。' + (r.part ? 'もう 取り込みファイルに した 伝票 ' + r.part + '枚は 入れて いません（FX に 二重に 入れない ため）。' : '') + (r.again ? '⚠ この 月の 伝票は もう 全部 取り込みファイルに して います（作り直しです）。FX に 入れ直すと 二重に なります。' : '') + (r.gone ? '⚠ 新しく 戻した 結果で 入れ替わった 前の 伝票 ' + r.gone + '枚は もう FX 用に 出して います。FX で 前の 分を 消してから 取り込んで ください。' : '') +   /* S1221-柳田-02 */ (r.boxes.length ? '使った資料の 箱（' + r.boxes.join('・') + '）は 処理済ボックスへ。' : '') + ' 控えは 顧問先フォルダの「一括読み込みエクセル」に あります。');
       b.disabled = false;
     }, function (e) { b.disabled = false; ledMsg('作れませんでした。' + e.message, true); });
   }
