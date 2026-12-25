@@ -11,7 +11,7 @@
      ================================================================== -->
 <script>window.__API_URL='https://script.google.com/macros/s/AKfycbxcRaVoS6NF2sedBw_pS28o-8349pj51kbF6yTnZYTOq4DF8RmcOgtwi2uKvJ0358mhpw/exec';</script>
 <!--SRV_FP この 画面が 前提に する サーバの 版の 指紋（node tools/build.mjs --write が 書く。手で 直さない・ぶつかったら 組み立て直す）-->
-<script>window.__SRV_WANT='09ecdb0167';</script>
+<script>window.__SRV_WANT='b4c91c911f';</script>
 <!--/SRV_FP-->
 <!-- 合図（tok）を、よそへ出ていくときに渡さない -->
 <meta name="referrer" content="no-referrer">
@@ -21,7 +21,7 @@
 <meta name="apple-mobile-web-app-title" content="Ism agent 事務所">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#0F6E5C">
-<script>window.__PAGE_VER=1798118445;</script>
+<script>window.__PAGE_VER=1798160507;</script>
 <!-- ==================================================================
      事務所の画面（パソコン・スマホ）。1枚で2つの開き方をする：
        アプリ … https://ishii-office.github.io/apps/collect/office.html
@@ -22182,6 +22182,8 @@
     m.className = 'jlsave'; m.textContent = S.saving ? '保存中…（' + S.saving + '）' : '';
   }
   /* 免税で ない 先の 売上（課税区分 1・11）で 業（事業区分）が 空か（サーバの bizNo_ と 同じ 読み方） */
+  /* 税率が 要る 課税区分で 税率が 空か（ledNeedRate・サーバの rateLack_ と 同じ 決まり） */
+  function rateEmpty(v) { return /^(1|11|12|[567]|[567][123578])$/.test(half(String(v.tax || '')).trim()) && !(Number(half(String(v.rate || '')).replace(/%/g, '')) > 0) && (S.fxConf || {}).taxm !== '免税'; }
   function bizEmpty(v) { return /^(1|11)$/.test(String(v.tax || '').trim()) && !/^第?0?[1-9](種(事業)?)?$/.test(half(String(v.biz || '')).trim()) && (S.fxConf || {}).taxm !== '免税'; }
   function confirmEntry(it, more) {
     const row = rowOf(it.id); if (!row) return;
@@ -22202,10 +22204,11 @@
       const v = slipVals(it.id, ln);
       if (!v.drCode && !v.crCode && !v.dr && !v.cr) { fmsg((ln + 1) + '行目の科目を入れてください', 'err'); go1(row, 'drCode', ln); return; }
       const w = c.L.length > 1 ? (ln + 1) + '行目：' : '';
-      /* ★ 簡易課税の顧問先が先なので、止めるのは売上（4 で始まる科目）の行だけ。サーバの taxNeed_ と同じ */
+      /* ★ 課税区分の 空を 止めるのは 売上（4 で始まる科目）の行だけ。税率の 空は 仕入・経費も 止める（S1225-柳田-01・FX と 同じ）。サーバの taxNeed_ と同じ */
       const sale = /^4/.test(String(v.drCode || '')) || /^4/.test(String(v.crCode || ''));
       if (sale && String(v.tax || '').trim() === '') { fmsg(w + '売上の行に 課税区分が入っていません', 'err'); go1(row, 'tax', ln); return; }
       if (sale && !taxFree(v.tax) && !(Number(v.rate) > 0)) { fmsg(w + '売上の行に 税率が入っていません（課税区分 ' + v.tax + '）', 'err'); go1(row, 'rate', ln); return; }
+      if (!sale && !v.red && rateEmpty(v)) { fmsg(w + '税率が入っていません（課税区分 ' + v.tax + '）。10 か 8 を 入れて ください', 'err'); go1(row, 'rate', ln); return; }
       /* ★★★ S1224-柳田-07 免税で ない 先は 売上の 業（事業区分）も 要る（書き出しでも サーバが 止める） */
       if (bizEmpty(v)) { fmsg(w + '売上の「業」（事業区分）が 入っていません', 'err'); go1(row, 'biz', ln); return; }
     }
