@@ -11,7 +11,7 @@
      ================================================================== -->
 <script>window.__API_URL='https://script.google.com/macros/s/AKfycbxcRaVoS6NF2sedBw_pS28o-8349pj51kbF6yTnZYTOq4DF8RmcOgtwi2uKvJ0358mhpw/exec';</script>
 <!--SRV_FP この 画面が 前提に する サーバの 版の 指紋（node tools/build.mjs --write が 書く。手で 直さない・ぶつかったら 組み立て直す）-->
-<script>window.__SRV_WANT='441224ce39';</script>
+<script>window.__SRV_WANT='ca8169760f';</script>
 <!--/SRV_FP-->
 <!-- 合図（tok）を、よそへ出ていくときに渡さない -->
 <meta name="referrer" content="no-referrer">
@@ -21,7 +21,7 @@
 <meta name="apple-mobile-web-app-title" content="Ism agent 事務所">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#0F6E5C">
-<script>window.__PAGE_VER=1798455428;</script>
+<script>window.__PAGE_VER=1798458114;</script>
 <!-- ==================================================================
      事務所の画面（パソコン・スマホ）。1枚で2つの開き方をする：
        アプリ … https://ishii-office.github.io/apps/collect/office.html
@@ -6235,7 +6235,7 @@
     node.addEventListener('drop', function (ev) {
       ev.preventDefault(); ev.stopPropagation(); fdDropClear();
       if (FD.drag) { const its = FD.drag; FD.drag = null; if (FD.data && FD.data.lock) fdCopy(its.filter(function (x) { return x.kind === 'file'; }), folderId); else fdMove(its, folderId); return; }   /* ★ 回収資料（見るだけ）から つかんで落とすと コピー */
-      const fs = ev.dataTransfer && ev.dataTransfer.files; if (fs && fs.length) fdUpload(fs, folderId);
+      const fs = ev.dataTransfer && ev.dataTransfer.files; if (fs && fs.length) dBig(fs, fdMsg).then(function (L) { fdUpload(L, folderId); });
     });
   }
   /* id の フォルダが anc の 中（何段 下でも）に あるか。左の 木で 読んだ 分だけで 見る（読んでいない 所は サーバが 断る） */
@@ -6601,7 +6601,7 @@
     /* パソコンから ファイルを落とす → いま開いているフォルダへ */
     w.addEventListener('dragover', function (ev) { if (FD.drag || !FD.data || !ev.dataTransfer || Array.prototype.indexOf.call(ev.dataTransfer.types || [], 'Files') < 0) return; ev.preventDefault(); w.classList.add('over'); });
     w.addEventListener('dragleave', function (ev) { if (ev.target === w) w.classList.remove('over'); });
-    w.addEventListener('drop', function (ev) { if (FD.drag || !FD.data) return; if (FD.data.lock) { ev.preventDefault(); fdDropClear(); fdMsg('回収資料は ここでは 見るだけです。', 'err'); return; } if (FD.data.top) { ev.preventDefault(); fdDropClear(); fdMsg('いちばん上には 入れられません。中のフォルダを開いてからにしてください。', 'err'); return; } const fs = ev.dataTransfer && ev.dataTransfer.files; if (!fs || !fs.length) return; ev.preventDefault(); fdDropClear(); fdUpload(fs, FD.cur); });
+    w.addEventListener('drop', function (ev) { if (FD.drag || !FD.data) return; if (FD.data.lock) { ev.preventDefault(); fdDropClear(); fdMsg('回収資料は ここでは 見るだけです。', 'err'); return; } if (FD.data.top) { ev.preventDefault(); fdDropClear(); fdMsg('いちばん上には 入れられません。中のフォルダを開いてからにしてください。', 'err'); return; } const fs = ev.dataTransfer && ev.dataTransfer.files; if (!fs || !fs.length) return; ev.preventDefault(); fdDropClear(); const to0 = FD.cur; dBig(fs, fdMsg).then(function (L) { fdUpload(L, to0); }); });
   })();
 
   /* ================= ★★ 事務所フォルダ：まとめる・変換・外へ出す（2026-11-15） =================
@@ -10105,8 +10105,8 @@ function genkaCalc_(trend, ym, set) {
     const fi = el('input'); fi.type = 'file'; fi.multiple = true; fi.accept = '.pdf,.png,.jpg,.jpeg,.gif,.webp,.csv,.xlsx,.xls'; fi.hidden = true;
     const add = el('button', 'dmon-b', '＋ ファイルを 入れる'); add.type = 'button';
     const memo = el('input'); memo.placeholder = 'メモ（任意。例：2026年7月に 借り換えたあとの 表）'; memo.style.minWidth = '18em';
-    const send = function (fs) {
-      if (!fs.length) return; add.disabled = true; dcMsg('入れています…');
+    const send = async function (fs) {
+      if (!fs.length) return; add.disabled = true; const c0 = S.code; fs = await dBig(fs, dcMsg); { const x = fs.find(function (f) { return f.__err; }); if (x || c0 !== S.code) { add.disabled = false; if (x) dcMsg('入れられませんでした。' + x.name + '：' + x.__err, true); return; } } dcMsg('入れています…');
       const mimeOf = function (f) { if (f.type) return f.type; const e = (f.name.split('.').pop() || '').toLowerCase(); return { pdf: 'application/pdf', csv: 'text/csv', xlsx: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', xls: 'application/vnd.ms-excel', png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg' }[e] || ''; };
       let p = Promise.resolve(null);
       fs.forEach(function (f) { p = p.then(function () { return new Promise(function (ok, ng) { const rd = new FileReader(); rd.onload = function () { ok(String(rd.result).split(',')[1] || ''); }; rd.onerror = function () { ng(new Error('読めませんでした')); }; rd.readAsDataURL(f); }); }).then(function (b64) { return gs('agentDocAdd', S.code, { kind: k, memo: memo.value, name: f.name, mime: mimeOf(f), b64: b64 }); }); });
@@ -18657,15 +18657,16 @@ function genkaCalc_(trend, ym, set) {
   function dLocalThumb(f) { if (!/^image\/(jpeg|png|webp)$/.test(f.type || '')) return Promise.resolve(''); return new Promise(function (ok) { const u = URL.createObjectURL(f), im = new Image(); im.onload = function () { try { const r = Math.min(1, 400 / Math.max(im.width, im.height)), c = document.createElement('canvas'); c.width = Math.max(1, Math.round(im.width * r)); c.height = Math.max(1, Math.round(im.height * r)); c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); let d = c.toDataURL('image/jpeg', 0.6); if (d.length > 44000) d = c.toDataURL('image/jpeg', 0.4); ok(d.length > 44000 ? '' : d); } catch (e) { ok(''); } URL.revokeObjectURL(u); }; im.onerror = function () { URL.revokeObjectURL(u); ok(''); }; im.src = u; }); }
   function dPutNow(code, r, f, th) { if (!r || !r.id || code !== S.code || !S.docs || S.docs.some(function (x) { return x.id === r.id; })) return; const nm = String(r.name || f.name), now = new Date();
     S.docs.push({ id: r.id, url: '', name: nm, t: now.getTime(), at: r.at || '', box: r.box, period: r.period, memo: '事務所が入れました（' + (S.me || '') + '）', pdf: /\.pdf$/i.test(nm), status: 'todo', note: '', entries: [], gone: false, redo: '', ord: 0, scan: String(r.scan || ''), set: '', setN: 0, setOf: 0, setName: '', rn: S.docs.length, chk: '', mark: [], skip: false, back: '', backRe: '', backSt: '', day: '', dayAi: 0, orig: '', rot: 0, lab: '', fusen: null, rd: 0, mynum: !!r.mynum });
-    if (th && !r.mynum) THUMB[r.id] = th; try { docsDraw(); } catch (e) {} }
+    if (th && !r.mynum) THUMB[r.id] = th; const go = function () { DPUT_T = 0; try { docsDraw(); } catch (e) {} dPendPaint(); }; if (DPEND.filter(function (p) { return p.st === 'run'; }).length > 15) { if (!DPUT_T) DPUT_T = setTimeout(go, 1500); } else if (!DPUT_T) { try { docsDraw(); } catch (e) {} } }   /* ★ S1228-10 何百枚も 入れて いる 間は 1.5秒に 1回だけ 並べ直す */
+  let DPUT_T = 0;
   /* ★★ S1218-細谷（2026-12-18 細谷「PDF を 入れても 出るまで 長く、入って いないと 思って もう一度 落とし、同じ ものが 2つ 入る」）：
    *   サーバ（Google ドライブへ 置く）が 返るまで 何も 出て いなかった。落とした その場で その箱・月分に「⟳ 読み込み中…」の 札（DPEND）と
    *   箱の 上の 帯「📥 ◯件 入れています…」を 出す。入ったら 本物の 札に 替わり（帯は「✓ 入れました」）、しくじったら 赤と 理由と［もう一度］。
    *   同じ ファイル（名前・大きさ・更新日）を 入れて いる 途中・入れた あとに もう一度 落としても 送らない（DSEEN）。
    *   サーバも 落として 入れた もの（合図 oupd）は 同じ 箱・月分に 同じ 名前・同じ 中身が もう あれば 二度 入れない */
   const DPEND = [], DSEEN = {}, DSEEN_MS = 30 * 60000;
-  const DLATE_RE = /まだ ありません|入って いる かも|受け取っている途中/;   /* サーバの 返事が 遅い（gsLateMsg）・同じ 1枚を まだ 受け取って いる 途中 */
-  let DLATE_WAIT = 20000, DLATE_MAX = 18;   /* 20秒 おきに 18回（6分）まで 同じ 合図で 確かめる */
+  const DLATE_RE = /まだ ありません|入って いる かも|受け取っている途中|短時間に送信が集中/;   /* サーバの 返事が 遅い（gsLateMsg）・同じ 1枚を まだ 受け取って いる 途中 */
+  let DLATE_WAIT = 20000, DLATE_MAX = 36;   /* 20秒 おきに 18回（6分）まで 同じ 合図で 確かめる */
   let DPEND_T = 0;
   function dSeenKey(code, box, per, f) { return [code, box, per, f.name, f.size, f.lastModified || 0].join('|'); }
   /* DSEEN[k] … run（送って いる）／done（入った。id・box・per）／ng（だめ。op＝前の 合図。もう一度 落としても 同じ 合図で 送るので サーバが 二重に しない） */
@@ -18749,7 +18750,28 @@ function genkaCalc_(trend, ym, set) {
     w.appendChild(z); w.appendChild(fi);
     return w;
   }
+  /* ★★ S1228-10（石井「20MB を 超えても 分けて 吸収して、ドラッグ 1回で 入る ように」）：1つで 20MB を 超える PDF は、この 端末で ページごとに 分けて（◯_1of3.pdf）送る。中身は 写すだけ（字も 残る） */
+  const BIG_PDF = 18 * 1048576, PART_PDF = 14 * 1048576;
+  async function pdfParts(f) {
+    const lib = await pdflib(); let src; try { src = await lib.PDFDocument.load(new Uint8Array(await new Response(f).arrayBuffer())); } catch (e) { throw new Error(/encrypt/i.test(String(e && e.message)) ? 'パスワードや 鍵の かかった PDF で 20MB を 超えて いるので 分けられません。鍵を 外して から 入れて ください' : 'この PDF は 20MB を 超えて いて、分ける ことが できませんでした'); }
+    const n = src.getPageCount(), out = [], step = Math.max(1, Math.floor(n * PART_PDF / f.size));
+    const make = async function (a, b) { const d = await lib.PDFDocument.create(), ix = []; for (let i = a; i < b; i++) ix.push(i); (await d.copyPages(src, ix)).forEach(function (p) { d.addPage(p); }); const u = await d.save();
+      if (u.length > BIG_PDF && b - a > 1) { const m = (a + b) >> 1; await make(a, m); await make(m, b); return; } if (u.length > 20 * 1048576) throw new Error((a + 1) + 'ページめが 1枚で 20MB を 超えて いるので 送れません。その ページを 写真で 撮って 入れて ください'); out.push(u); };
+    for (let i = 0; i < n; i += step) await make(i, Math.min(n, i + step));
+    const base = String(f.name || '資料.pdf').replace(/\.pdf$/i, '');
+    return out.map(function (u, i) { const x = new File([u], base + (out.length > 1 ? '_' + (i + 1) + 'of' + out.length : '') + '.pdf', { type: 'application/pdf', lastModified: f.lastModified || 0 }); x.__spl = 1; return x; });
+  }
+  /* 落とした・選んだ ファイルの うち 1つで 20MB を 超える ものを 小さく する：PDF は 分ける・写真は 軽くする。ほかの 形は そのまま（送る ときに わけを 出す）。→ [ファイル…]（だめだった ものは __err 付き） */
+  function dBigImg(f) { return new Promise(function (ok) { const u = URL.createObjectURL(f), im = new Image(), end = function (v) { URL.revokeObjectURL(u); ok(v); }; im.onerror = function () { end(f); }; im.onload = function () { try { const r = Math.min(1, 4000 / Math.max(im.width, im.height)), c = document.createElement('canvas'); c.width = Math.round(im.width * r); c.height = Math.round(im.height * r); const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(im, 0, 0, c.width, c.height); c.toBlob(function (b) { c.width = c.height = 0; end(b ? new File([b], String(f.name || '写真').replace(/\.[^.]+$/, '') + '.jpg', { type: 'image/jpeg', lastModified: f.lastModified || 0 }) : f); }, 'image/jpeg', 0.88); } catch (e) { end(f); } }; im.src = u; }); }
+  async function dBig(files, say) {
+    files = Array.prototype.slice.call(files || []); if (!files.some(function (f) { return f.size > BIG_PDF && !f.__spl; })) return files; const out = [];
+    for (const f of files) { const pdf = f.type === 'application/pdf' || /\.pdf$/i.test(f.name || ''); if (f.size <= BIG_PDF || f.__spl) { out.push(f); continue; }
+      if (pdf) { if (say) say('大きい PDF を 分けて います…（' + f.name + '）'); try { (await pdfParts(f)).forEach(function (x) { out.push(x); }); } catch (e) { f.__err = e.message; out.push(f); } }
+      else if (/^image\//.test(f.type || '')) out.push(await dBigImg(f)); else out.push(f); }
+    return out;
+  }
   async function dDropIn(files, box, per) {
+    { const code0 = S.code; files = await dBig(files, dcMsg); if (code0 !== S.code) { dcMsg('顧問先を 切り替えたので 入れて いません。もとの 顧問先を 開いて 入れて ください。', true); return; } }
     const code = S.code; if (!code || !files.length) return;
     const skip = [], ps = [];
     files.forEach(function (f) {
@@ -18771,7 +18793,7 @@ function genkaCalc_(trend, ym, set) {
       const f = p.f, ext = (String(f.name).match(/\.([^.]+)$/) || ['', ''])[1].toLowerCase();
       const mime = DIN_MIME[ext] || f.type;
       try {
-        if (!mime || f.size > 20 * 1024 * 1024) throw new Error(!mime ? 'この形式は入れられません' : '20MB より大きい');
+        if (f.__err) throw new Error(f.__err); if (!mime || f.size > 20 * 1024 * 1024) throw new Error(!mime ? 'この形式は入れられません' : '20MB を 超えて います（PDF と 写真は ひとりでに 分けますが、この 形は 分けられません）');
         const b64 = await dFileB64(f), th = await dLocalThumb(f);
         /* ★ 返事が 遅い（サーバの 時間切れ）・まだ 受け取って いる 途中の ときは、同じ 合図で 少し 待って 聞き直す（入って いれば 前の 答えが 返る。二重に ならない） */
         let r = null;
