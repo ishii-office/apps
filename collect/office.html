@@ -11,7 +11,7 @@
      ================================================================== -->
 <script>window.__API_URL='https://script.google.com/macros/s/AKfycbxcRaVoS6NF2sedBw_pS28o-8349pj51kbF6yTnZYTOq4DF8RmcOgtwi2uKvJ0358mhpw/exec';</script>
 <!--SRV_FP この 画面が 前提に する サーバの 版の 指紋（node tools/build.mjs --write が 書く。手で 直さない・ぶつかったら 組み立て直す）-->
-<script>window.__SRV_WANT='fb042b72e7';</script>
+<script>window.__SRV_WANT='affcfa72b3';</script>
 <!--/SRV_FP-->
 <!-- 合図（tok）を、よそへ出ていくときに渡さない -->
 <meta name="referrer" content="no-referrer">
@@ -21,7 +21,7 @@
 <meta name="apple-mobile-web-app-title" content="Ism agent 事務所">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#0F6E5C">
-<script>window.__PAGE_VER=1798527408;</script>
+<script>window.__PAGE_VER=1798530479;</script>
 <!-- ==================================================================
      事務所の画面（パソコン・スマホ）。1枚で2つの開き方をする：
        アプリ … https://ishii-office.github.io/apps/collect/office.html
@@ -1041,6 +1041,8 @@
   .dpendbar .dpspin { width: 16px; height: 16px; border-width: 2px; border-color: #fff; border-right-color: transparent; }
   .dpendbar.done { background: #e3f4ea; color: #0b4f3e; }
   .dpendbar.ng { background: #fdf0ee; color: #a12a1e; }
+  .dtile.dpend.dup, .dpendbar.dup { border: 2px solid #E6C27A; background: #FFF8E8; color: var(--ink); }
+  .dtile.dpend.dup .dpend-im { color: inherit; } .dpendbar.dup { flex-wrap: wrap; }
   .alock { border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; background: #fff; }
   .alock .st { margin: 0 0 8px; font-weight: 700; }
   .alock .st.ok { color: var(--accent, #0F6E56); }
@@ -18715,6 +18717,13 @@ function genkaCalc_(trend, ym, set) {
   function dDefPer() { const d = new Date(); if (d.getDate() <= 15) d.setMonth(d.getMonth() - 1); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0'); }
   function dFileB64(f) { return new Promise(function (ok, ng) { const r = new FileReader(); r.onload = function () { ok(String(r.result).split(',')[1] || ''); }; r.onerror = function () { ng(new Error('ファイルが読めません')); }; r.readAsDataURL(f); }); }
   const DIN_MIME = { pdf: 'application/pdf', jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png', webp: 'image/webp', heic: 'image/heic', heif: 'image/heif', xlsx: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', xls: 'application/vnd.ms-excel', xlsm: 'application/vnd.ms-excel.sheet.macroEnabled.12', csv: 'text/csv', docx: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', doc: 'application/msword', pptx: 'application/vnd.openxmlformats-officedocument.presentationml.presentation', ppt: 'application/vnd.ms-powerpoint', txt: 'text/plain' };
+  /* ★★★ S1229-08（石井「DocuWorks で 1枚ずつに して 62枚 落としたら、ほとんど『ファイルが読めません』」）：DocuWorks などは 落とす ときに 一時ファイルを 作り すぐ 消す。
+   *   3件ずつ 順に 読んで いたので 後ろの 分は もう 無かった。落とした その場で 全部を 読み取って おく（f._b＝中身の 約束。入ったら 手放す。合わせて DGRAB_MAX を 超える 分は これまでどおり 順に 読む） */
+  const DGRAB_MAX = 1200 * 1048576; let DGRAB_N = 0;
+  function dGrab(files) { Array.prototype.forEach.call(files || [], function (f) { if (!f || f._b || f.__err || !f.arrayBuffer || DGRAB_N + f.size > DGRAB_MAX) return; DGRAB_N += f.size;
+    f._b = f.arrayBuffer().then(function (b) { return new Blob([b], { type: f.type }); }); f._b.catch(function () { dDropGrab(f); }); }); return files; }
+  function dDropGrab(f) { if (f && f._b) { f._b = null; DGRAB_N = Math.max(0, DGRAB_N - f.size); } }
+  const DNOREAD = 'ファイルが読めません（DocuWorks などから 直接 落とすと、もとの ファイルが 先に 消える ことが あります。いったん デスクトップなどの フォルダに 出してから 落として ください）';
   /* ★ K-0221（2026-11-19）：フォルダごと 箱へ落とせるように。落としたものが フォルダなら 中のファイル（その下のフォルダの中も）を 全部出す。
        名前の順（1, 2, 10 の順）に並べる。隠しファイル（. で始まる・Thumbs.db・desktop.ini）は 入れない。
        フォルダの中身は 落とした その場でしか 読めない（webkitGetAsEntry）ので、drop の中で すぐ呼ぶ */
@@ -18791,6 +18800,19 @@ function genkaCalc_(trend, ym, set) {
     if (!s.id) { delete DSEEN[k]; return ''; }   /* どれか 分からない ものは 止めない（サーバの 見張りに まかせる） */
     if (!(S.docs || []).some(function (x) { return x.id === s.id && !x.gone && x.box === s.box && (!s.per || x.period === s.per); })) { delete DSEEN[k]; return ''; }   /* 入れた あと 破棄・別の 箱や 月分へ 移した ものは また 入れられる */
     return 'done'; }
+  /* ★★ S1229-07（石井「全く 同じ サイズの 全く 同じ 名前の ものを 連続で 入れようと したら、何回も 入れて いませんかと 聞く」）：
+   *   同じ 名前・同じ 大きさの ものが いま 入れて いる 途中・この 画面で もう 入れた・この 24時間に 届いて いる（こちらは 大きさが 分からないので 名前で）なら、送らずに 黄色い 札で 聞く（［それでも 入れる］［入れない］）。箱・月分が ちがっても 聞く */
+  function dDupOf(code, f) {
+    const at = function (s) { return boxLabel(s.box) + (s.per ? '・' + perLabel(s.per) : ''); }, tm = function (t) { const d = new Date(t); return (d.getMonth() + 1) + '/' + d.getDate() + ' ' + d.getHours() + ':' + String(d.getMinutes()).padStart(2, '0'); }, docs = S.docs || [], other = {};
+    for (const k in DSEEN) { const s = DSEEN[k]; if (s.code !== code || s.name !== f.name || s.st === 'ng') continue;
+      if (s.size !== f.size) { if (s.id) other[s.id] = 1; continue; }
+      if (s.st === 'run') return 'いま 入れて いる 途中です（' + at(s) + '）';
+      const x = docs.find(function (y) { return y.id === s.id && !y.gone; }); if (x) return 'もう 入って います（' + tm(s.t) + '・' + at(x.box ? { box: x.box, per: x.period } : s) + '）'; }
+    const x = docs.find(function (y) { return !y.gone && !other[y.id] && Date.now() - (+y.t || 0) < 86400000 && String(y.name || '').replace(/^\d{8}_\d{6}_/, '') === String(f.name).replace(/[\\\/:*?"<>|\r\n]/g, '_').slice(0, 80); });
+    if (!x) { const bs = String(f.name).replace(/\.[^.]+$/, '').replace(/[\\\/:*?"<>|\r\n]/g, '_') + '-p', pg = docs.filter(function (y) { const n = String(y.name || '').replace(/^\d{8}_\d{6}_/, ''); return !y.gone && n.indexOf(bs) === 0 && /^\d{3}\.pdf$/i.test(n.slice(bs.length)) && Date.now() - (+y.t || 0) < 7 * 86400000; });   /* 入れた あと 1枚ずつに 分けた PDF を また 落とした */
+      if (pg.length) return '1枚ずつに 分けた ものが もう 入って います（' + pg.length + '枚・' + tm(+pg[0].t) + '・' + at({ box: pg[0].box, per: pg[0].period }) + '）'; }
+    return x ? '同じ 名前の ものが もう 入って います（' + tm(+x.t) + '・' + at({ box: x.box, per: x.period }) + '）' : '';
+  }
   function dPendPaint() {
     const body = $('dBody'); if (!body) return;
     body.querySelectorAll('.dpend, .dpendrow, .dpendbar').forEach(function (e) { e.remove(); });
@@ -18815,25 +18837,35 @@ function genkaCalc_(trend, ym, set) {
       if (!into) { into = el('div', 'dpendrow'); const hd = h.mon ? h.mon.querySelector('.dmon-hd') : h.sec ? (h.sec.querySelector(':scope > .dinz') || h.sec.querySelector('.dbox-h')) : null; if (hd) hd.after(into); else body.insertBefore(into, body.firstChild); }
       h.list.forEach(function (p) {
         if (p.st === 'ok' && p.id && body.querySelector('.dtile[data-id="' + qs(p.id) + '"]')) return;   /* 本物の 札が もう 出て いる */
-        const t = el('div', 'dtile dpend' + (p.st === 'ng' ? ' ng' : p.st === 'ok' ? ' ok' : '')); t.setAttribute('role', 'status');
+        const t = el('div', 'dtile dpend' + (p.st === 'ng' ? ' ng' : p.st === 'dup' ? ' dup' : p.st === 'ok' ? ' ok' : '')); t.setAttribute('role', 'status');
         const im = el('div', 'dpend-im');
         if (p.st === 'run') { im.appendChild(el('span', 'dpspin')); const x = dRunTxt(p); im.appendChild(el('b', null, x[0])); im.appendChild(el('small', null, x[1])); t._p = p; t.setAttribute('data-run', '1'); if (!DRUN_T) DRUN_T = setInterval(dRunTick, 3000); }
+        else if (p.st === 'dup') {
+          im.appendChild(el('b', null, '同じ ものを 何回も 入れて いませんか？')); im.appendChild(el('small', null, p.err + '。まだ 送って いません'));
+          const bt = el('div', 'dpend-bt'), nb = el('button', 'btn ghost sm', '入れない'), yb = el('button', 'btn ghost sm', 'それでも 入れる'); nb.type = yb.type = 'button';
+          const off = function () { const i = DPEND.indexOf(p); if (i >= 0) DPEND.splice(i, 1); };
+          nb.addEventListener('click', function () { off(); dDropGrab(p.f); dPendPaint(); }); yb.addEventListener('click', function () { off(); dDropIn([p.f], p.box, p.per, true); });
+          bt.appendChild(nb); if (!p.busy) bt.appendChild(yb); im.appendChild(bt);
+        }
         else if (p.st === 'ok') { im.appendChild(el('b', null, p.same ? '✓ もう 入って いました' : '✓ 入りました')); im.appendChild(el('small', null, '並べています…')); }
         else {
           im.appendChild(el('b', null, '⚠ 入れられませんでした')); im.appendChild(el('small', null, p.err || ''));
           const bt = el('div', 'dpend-bt'), rb = el('button', null, '↻ もう一度'), xb = el('button', null, '✕ 消す'); rb.type = xb.type = 'button';
-          rb.addEventListener('click', function () { const i = DPEND.indexOf(p); if (i >= 0) DPEND.splice(i, 1); dDropIn([p.f], p.box, p.per); });
-          xb.addEventListener('click', function () { const i = DPEND.indexOf(p); if (i >= 0) DPEND.splice(i, 1); dPendPaint(); });
+          rb.addEventListener('click', function () { const i = DPEND.indexOf(p); if (i >= 0) DPEND.splice(i, 1); dDropIn([p.f], p.box, p.per, true); });
+          xb.addEventListener('click', function () { const i = DPEND.indexOf(p); if (i >= 0) DPEND.splice(i, 1); dDropGrab(p.f); dPendPaint(); });
           bt.appendChild(rb); bt.appendChild(xb); im.appendChild(bt);
         }
         t.appendChild(im); t.appendChild(el('div', 'dpend-nm', p.name));
         into.insertBefore(t, first);
       });
       if (!into.children.length && into.classList.contains('dpendrow')) into.remove();
-      const bk = h.sec || body; let b = bars.find(function (x) { return x.at === bk; }); if (!b) { b = { at: bk, run: 0, ok: 0, ng: 0 }; bars.push(b); }
-      h.list.forEach(function (p) { b[p.st]++; });
+      const bk = h.sec || body; let b = bars.find(function (x) { return x.at === bk; }); if (!b) { b = { at: bk, run: 0, ok: 0, ng: 0, dup: 0, D: [] }; bars.push(b); }
+      h.list.forEach(function (p) { b[p.st]++; if (p.st === 'dup') b.D.push(p); });
     });
     bars.forEach(function (b) {
+      if (b.dup) { const br = el('div', 'dpendbar dup'); br.setAttribute('role', 'status'); br.appendChild(el('span', null, '⚠ ' + b.dup + '件は 同じ 名前・同じ 大きさの ものが もう あるので 送って いません'));
+        if (b.dup > 1) { const nb = el('button', 'btn ghost sm', b.dup + '件とも 入れない'); nb.type = 'button'; nb.addEventListener('click', function () { b.D.forEach(function (p) { const i = DPEND.indexOf(p); if (i >= 0) DPEND.splice(i, 1); dDropGrab(p.f); }); dPendPaint(); }); br.appendChild(nb); }
+        const h0 = b.at === body ? null : b.at.querySelector('.dbox-h'); if (h0) h0.after(br); else body.insertBefore(br, body.firstChild); if (!b.run && !b.ng && !b.ok) return; }
       const bar = el('div', 'dpendbar' + (b.run ? '' : b.ng ? ' ng' : ' done')); bar.setAttribute('role', 'status');
       if (b.run) { bar.appendChild(el('span', 'dpspin')); bar.appendChild(el('span', null, '📥 ' + b.run + '件 入れています…（しばらく お待ちください）' + (b.ok ? '　✓ ' + b.ok + '件 入りました' : ''))); }
       else if (b.ng) bar.appendChild(el('span', null, '⚠ ' + b.ng + '件 入れられませんでした（札の［↻ もう一度］）' + (b.ok ? '　✓ ' + b.ok + '件 入れました' : '')));
@@ -18886,15 +18918,18 @@ function genkaCalc_(trend, ym, set) {
       else if (/^image\//.test(f.type || '')) out.push(await dBigImg(f)); else out.push(f); }
     return out;
   }
-  async function dDropIn(files, box, per) {
-    { const code0 = S.code; files = await dBig(files, dcMsg); if (code0 !== S.code) { dcMsg('顧問先を 切り替えたので 入れて いません。もとの 顧問先を 開いて 入れて ください。', true); return; } }
+  async function dDropIn(files, box, per, force) {
+    files = Array.prototype.slice.call(dGrab(files) || []);
+    { const code0 = S.code; for (let i = 0; i < files.length; i++) { const f = files[i]; if (f.size > BIG_PDF && f._b && !f.__spl) try { files[i] = new File([await f._b], f.name, { type: f.type, lastModified: f.lastModified }); dDropGrab(f); } catch (e) {} }   /* 分ける 大きい ものも 読み取った ほうから */
+      files = await dBig(files, dcMsg); if (code0 !== S.code) { dcMsg('顧問先を 切り替えたので 入れて いません。もとの 顧問先を 開いて 入れて ください。', true); return; } }
     const code = S.code; if (!code || !files.length) return;
     const skip = [], ps = [];
     files.forEach(function (f) {
       const k = dSeenKey(code, box, per, f), bz = dSeenBusy(k);
-      if (bz) { skip.push(f.name + (bz === 'run' ? '（同じ ファイルを いま 入れて います）' : '（もう 入って います）')); return; }
+      const why = force && bz !== 'run' ? '' : dDupOf(code, f) || (bz ? 'もう 入って います' : '');
+      if (why) { skip.push(f.name + (bz === 'run' ? '（同じ ファイルを いま 入れて います）' : '（もう 入って います）')); if (!DPEND.some(function (p) { return p.st === 'dup' && p.code === code && p.name === f.name && p.f.size === f.size && p.box === box && p.per === per; })) DPEND.push({ k: k, code: code, box: box, per: per, name: f.name, f: f, st: 'dup', err: why, busy: bz === 'run', t: Date.now() }); return; }
       const op = (DSEEN[k] && DSEEN[k].op) || 'oupd' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);   /* ★ だめだった ものを もう一度 送る ときは 同じ 合図（あとから 前の 分が 入って いても サーバが 二重に しない） */
-      DSEEN[k] = { st: 'run', t: Date.now(), op: op };
+      DSEEN[k] = { st: 'run', t: Date.now(), op: op, code: code, name: f.name, size: f.size, box: box, per: per };
       const p = { k: k, code: code, box: box, per: per, name: f.name, f: f, st: 'run', err: '', t: Date.now(), op: op }; DPEND.push(p); ps.push(p);
     });
     if (ps.length && box !== LINE_BOX && per) {   /* 入れた 月分の 束と 年分は すぐ 開く（入って いる 札が 見える） */
@@ -18910,10 +18945,11 @@ function genkaCalc_(trend, ym, set) {
       const mime = DIN_MIME[ext] || f.type;
       try {
         if (f.__err) throw new Error(f.__err); if (!mime || f.size > 20 * 1024 * 1024) throw new Error(!mime ? 'この形式は入れられません' : '大きすぎて 入りませんでした（' + dMb(f.size) + '・1つ 20MB まで。PDF と 写真は ひとりでに 分けますが、この 形は 分けられません）');
-        const b64 = await dFileB64(f), th = await dLocalThumb(f);
+        let src = f; if (f._b) try { src = await f._b; } catch (e2) { throw new Error(DNOREAD); }
+        const b64 = await dFileB64(src).catch(function () { throw new Error(DNOREAD); }), th = await dLocalThumb(src);
         const r = await dSendOne(p, function () { return gs('officeUpload', code, f.name, mime, b64, box, per, p.op, '', th); });   /* 返事が 失われても 入ったかを 確かめる（二重に ならない） */
-        ok++; p.st = 'ok'; p.late = false; p.t = Date.now(); p.id = (r && r.id) || ''; p.same = !!(r && r.same); DSEEN[p.k] = { st: 'done', t: Date.now(), id: p.id, box: box, per: per };
-        dPutNow(code, r, f, th);
+        ok++; p.st = 'ok'; p.late = false; p.t = Date.now(); p.id = (r && r.id) || ''; p.same = !!(r && r.same); DSEEN[p.k] = { st: 'done', t: Date.now(), id: p.id, code: code, name: f.name, size: f.size, box: box, per: per };
+        dDropGrab(f); dPutNow(code, r, f, th);
       } catch (e) { p.st = 'ng'; p.late = false; p.err = e.message; DSEEN[p.k] = { st: 'ng', t: Date.now(), op: p.op }; ng.push(f.name + '（' + e.message + '）'); }
       fin++; dPendPaint(); dcMsg('箱に入れています… ' + fin + ' / ' + ps.length + '（入った ものから 並べます）');
     };
@@ -18937,6 +18973,7 @@ function genkaCalc_(trend, ym, set) {
       e.preventDefault(); e.stopPropagation();
       const mon = e.target.closest('.dmon');
       const box = sec.dataset.box, per = box === LINE_BOX ? '' : (mon && mon.dataset.per) || sec.dataset.inper || (/^\d{4}-\d{2}$/.test(S.per || '') ? S.per : dDefPer());   /* ★ S1218-細谷：月分の 束の 外は 箱の 上で 選んだ 月分へ */   /* ★ S1216-細谷-08（細谷「10月分を 選んで PDF を 入れても 入らない」）：月の 束の 外に 落としたら 上で 選んで いる 月分へ（選んで いなければ これまでどおり） */
+      dGrab(e.dataTransfer.files);   /* S1229-08 この 場で 読み取り始める */
       dropFilesOf(e.dataTransfer).then(function (fs) { dDropIn(fs, box, per); });   /* フォルダごと落としても 中のファイルが入る（K-0221） */
     });
   })();
